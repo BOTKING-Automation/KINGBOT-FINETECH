@@ -260,7 +260,7 @@ export function registerGrowthChallengeRoutes(app, { requireUser, pool }) {
     if (!pool) return res.status(503).json({ ok: false, error: "DATABASE_UNAVAILABLE" });
     try {
       const result = await pool.query(
-        "SELECT * FROM kingbot_growth_challenges WHERE user_id=$1 AND status='ACTIVE' ORDER BY created_at DESC LIMIT 1",
+        "SELECT * FROM kingbot_growth_challenges WHERE user_id=$1 ORDER BY CASE WHEN status='ACTIVE' THEN 0 ELSE 1 END, created_at DESC LIMIT 1",
         [user.id]
       );
       const challenge = result.rows[0];
