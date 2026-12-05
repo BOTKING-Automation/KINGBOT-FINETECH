@@ -260,21 +260,24 @@ tr:last-child td{border-bottom:0}
 
   function render(payload){
     state.payload=payload;
-    const active=Boolean(payload.challenge);
+    const hasChallenge=Boolean(payload.challenge);
+    const active=hasChallenge&&String(payload.challenge.status).toUpperCase()==="ACTIVE";
     $("setupPanel").classList.toggle("hidden",active);
     $("recordPanel").classList.toggle("hidden",!active);
     $("finishBtn").hidden=!active; $("finishBtnSecondary").hidden=!active;
-    $("challengeLabel").textContent=active?(payload.challenge.symbol+" · "+payload.challenge.targetDays+" DAYS · "+payload.challenge.status):"NO ACTIVE CHALLENGE";
-    $("chartMode").textContent=active?"ACTUAL VS STRETCH PLAN":"TARGET PREVIEW";
-    if(active){
+    $("challengeLabel").textContent=hasChallenge?(payload.challenge.symbol+" · "+payload.challenge.targetDays+" DAYS · "+payload.challenge.status):"NO ACTIVE CHALLENGE";
+    $("chartMode").textContent=hasChallenge?"ACTUAL VS STRETCH PLAN":"TARGET PREVIEW";
+    if(hasChallenge){
       $("riskPct").value=Number(payload.challenge.initialRiskPct).toFixed(2);
       $("riskPct").max=String(payload.challenge.initialRiskPct);
       $("riskHint").textContent="Maximum allowed: "+Number(payload.challenge.initialRiskPct).toFixed(2)+"% of current recorded equity.";
+      $("startBtn").textContent=active?"CHALLENGE ACTIVE":"START A NEW CHALLENGE";
       setKpis(payload);
       renderDaily(payload);
       renderTrades(payload);
       renderChart(payload);
     }else{
+      $("startBtn").textContent="START CHALLENGE";
       setKpis(payload);$("dailyRows").innerHTML='<tr><td colspan="9" class="empty">Start the challenge to create your 10-day track record.</td></tr>';
       $("tradeRows").innerHTML='<tr><td colspan="8" class="empty">No closed trades recorded yet.</td></tr>';
       $("tradeCountTag").textContent="0 RECORDS";
