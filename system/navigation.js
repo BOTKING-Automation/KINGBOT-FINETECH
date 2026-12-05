@@ -57,6 +57,7 @@
     ["broker-connect.html","Broker Connect","⚡","Secure broker execution"],
     ["partner-revenue.html","Partner Revenue","◌","Broker referral intelligence"],
     ["analytics.html","Analytics","▦","Performance intelligence"],
+    ["growth-challenge.html","Growth Challenge","◈","10-day capital growth tracker"],
     ["ai.html","AI Intelligence","✦","AI intelligence layer"],
     ["scanner.html","AI Scanner","◫","Live AI market scanner"],
     ["gold-signals.html","Gold Signals","◆","Live XAUUSD signal desk"],
