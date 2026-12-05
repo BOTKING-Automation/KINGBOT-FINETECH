@@ -179,7 +179,14 @@ tr:last-child td{border-bottom:0}
   function message(text, bad=false){ $("message").textContent=text||""; $("message").style.color=bad?"#ff9daf":"#a4b4cc"; }
   async function api(path, options={}) {
     if(!window.KINGBOT_API?.json) throw new Error("KINGBOT_API_NOT_READY");
-    return window.KINGBOT_API.json(path,{cache:"no-store",...options});
+    try {
+      return await window.KINGBOT_API.json(path,{cache:"no-store",...options});
+    } catch (error) {
+      if (error instanceof TypeError && /Failed to fetch/i.test(error.message)) {
+        throw new Error("PREVIEW_API_NOT_CONNECTED: this preview cannot reach the Growth Challenge API. The new endpoints have not yet been deployed to an isolated backend. No challenge or trade data was saved.");
+      }
+      throw error;
+    }
   }
   function setBusy(value){ state.busy=Boolean(value); ["refreshBtn","startBtn","recordBtn","finishBtn","finishBtnSecondary"].forEach(id=>{const el=$(id);if(el)el.disabled=state.busy;}); }
 
