@@ -13,8 +13,10 @@ function classifyRow(row = {}) {
   const timeframeVerified = row.multiTimeframeVerified === true ||
     (frameRows.length === 5 && frameRows.every(frame => frame?.ok === true && frame?.fresh === true));
   const quoteAgeMs = finite(quote.venueAgeMs ?? quote.ageMs ?? quote.quoteAgeMs);
+  const quotePrice = finite(quote.price);
   const quoteVerified = quote.available === true &&
     quote.timestampVerified === true &&
+    quotePrice !== null && quotePrice > 0 &&
     quoteAgeMs !== null && quoteAgeMs >= 0 && quoteAgeMs <= 2500 &&
     finite(quote.bid) !== null && finite(quote.ask) !== null &&
     finite(quote.bid) > 0 && finite(quote.ask) >= finite(quote.bid);
