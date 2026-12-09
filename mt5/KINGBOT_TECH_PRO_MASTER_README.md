@@ -19,6 +19,8 @@ Copy both files into MQL5/Experts/KINGBOT/ with the include file beside the MQ5.
 - Priority watchlist: XAUUSD, XAGUSD, EURUSD, GBPUSD, BTCUSD.
 - Risk per trade: 12.5% of current broker equity (requested Gold Journey profile). Inputs reject a risk setting above 12.5%.
 - Minimum gross reward-to-risk: 1:4.
+- Maximum market-order deviation: 25 points by default (adjust to broker execution conditions).
+- RestrictToGold defaults false; set it true to enforce XAU/GOLD symbols only.
 - Maximum account positions: 1.
 - Daily equity drawdown lock: 12.5%.
 - Peak equity drawdown lock: 25%.
