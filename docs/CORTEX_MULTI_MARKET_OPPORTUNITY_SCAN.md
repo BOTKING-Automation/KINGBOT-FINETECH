@@ -6,6 +6,10 @@ This feature adds a read-only cross-market opportunity scan on top of the existi
 ## Endpoint
 `GET /api/ai/market-scanner/opportunities`
 
+The endpoint requires an authenticated KINGBOT user session. If the auth dependency is not wired, it fails closed with `OPPORTUNITY_SCAN_AUTH_NOT_CONFIGURED`.
+
+The current five-timeframe history and venue quote pipeline uses the existing Deriv public market feed. Charting.com MCP remains a separate private read-only research connection until its supported data interface and personal-use terms are verified for this connector.
+
 Optional query parameters:
 - `symbols`: comma-separated supported provider symbols. Defaults to the existing scanner list: XAUUSD, EURUSD, GBPUSD, USDJPY, BTCUSD.
 - `focusSymbol`: not required; all requested symbols are independently evaluated.
