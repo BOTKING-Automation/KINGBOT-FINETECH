@@ -1778,7 +1778,7 @@ function registerPublicDerivChartStream(server) {
   return { wss, clients };
 }
 
-export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, server, cortexRunner = null }) {
+export function registerAiMarketScanner(app, { pool, requireUser = null, rateLimit, twelveData, server, cortexRunner = null }) {
   const stream = new AiMarketScannerStream({ server, pool, twelveData, cortexRunner });
   const chartStream = registerPublicDerivChartStream(server);
   startAiStrategyModelTraining(twelveData);
@@ -2180,7 +2180,15 @@ export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, serv
       });
     }
   };
-  app.get("/api/ai/market-scanner/opportunities",limiter,opportunitiesHandler);
+  const privateOpportunitiesHandler=async(req,res)=>{
+    if(typeof requireUser!=="function"){
+      return res.status(503).json({ok:false,error:"OPPORTUNITY_SCAN_AUTH_NOT_CONFIGURED",executionAuthority:"NONE"});
+    }
+    const user=await requireUser(pool,req,res);
+    if(!user)return;
+    return opportunitiesHandler(req,res);
+  };
+  app.get("/api/ai/market-scanner/opportunities",limiter,privateOpportunitiesHandler);
 
   const scanHandler=async(req,res)=>{ await runMarketScan({pool,twelveData,req,res}); };
   app.get("/api/ai/market-scanner",limiter,scanHandler);
