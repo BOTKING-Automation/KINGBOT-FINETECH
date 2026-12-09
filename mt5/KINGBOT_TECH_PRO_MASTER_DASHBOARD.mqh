@@ -47,7 +47,7 @@ struct KB_DashboardData
 
 int  g_kb_dash_x = 14;
 int  g_kb_dash_y = 22;
-bool g_kb_dash_paused = false;
+bool g_kb_dash_paused = true;
 
 color KB_DASH_BG       = C'8,12,18';
 color KB_DASH_PANEL    = C'15,21,29';
@@ -163,7 +163,8 @@ void KB_DashboardInit(const int x=14,const int y=22)
 {
    g_kb_dash_x=x;
    g_kb_dash_y=y;
-   g_kb_dash_paused=false;
+   g_kb_dash_paused=true;
+   ChartSetInteger(0,CHART_EVENT_OBJECT_CLICK,true);
 
    int px=g_kb_dash_x;
    int py=g_kb_dash_y;
@@ -220,7 +221,7 @@ void KB_DashboardInit(const int x=14,const int y=22)
    KB_DashLabel("GATE_BROKER","BROKER · BLOCK",px+158,py+522,8,KB_DASH_RED);
 
    KB_DashRect("FOOTER",px+10,py+553,286,58,KB_DASH_PANEL,KB_DASH_BORDER);
-   KB_DashButton("PAUSE ENGINE",px+20,py+564,112,27);
+   KB_DashButton("RESUME ENGINE",px+20,py+564,112,27);
    KB_DashLabel("AUTHORITY","ENGINE: OFF / NOT ARMED",px+143,py+566,7,KB_DASH_CYAN,"Arial Bold");
    KB_DashLabel("LAST_EVENT","LAST EVENT: —",px+143,py+581,7,KB_DASH_MUTED);
    ChartRedraw(0);
