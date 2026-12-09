@@ -22,6 +22,7 @@ input double RiskPercentPerTrade=12.5;
 input double MaxRiskPercentPerTrade=12.5;
 input double MinimumRewardRisk=4.0;
 input int MaximumSpreadPoints=300;
+input int MaximumDeviationPoints=25;
 input int MaximumOpenPositions=1;
 input double MaximumDailyDrawdownPercent=12.5;
 input double MaximumPeakDrawdownPercent=25.0;
@@ -657,6 +658,8 @@ void ExecuteModify(string id,string cmd)
       if(sl<=tick.ask||tp>=tick.ask||(oldSL>0&&sl>oldSL))
       {Ack(id,"REJECTED","{}","SELL protection is invalid or would loosen the existing stop.");MarkDone(id);return;}
    }
+   if((ulong)PositionGetInteger(POSITION_MAGIC)!=MagicNumber)
+   {Ack(id,"REJECTED","{}","Position is not owned by this KINGBOT EA magic number.");MarkDone(id);return;}
    Trade.SetExpertMagicNumber(MagicNumber);
    bool ok=Trade.PositionModify(ticket,sl,tp);uint rc=Trade.ResultRetcode();
    if(!ok||!TradeOK(rc)){Ack(id,"REJECTED","{}","Position protection update failed.");MarkDone(id);return;}
@@ -669,6 +672,8 @@ void ExecuteClose(string id,string cmd)
    if(!AllowRemoteTrading){Ack(id,"REJECTED","{}","Remote trading is disabled.");MarkDone(id);return;}
    ulong ticket=(ulong)StringToInteger(JsonString(cmd,"positionId"));
    if(ticket==0||!PositionSelectByTicket(ticket)){Ack(id,"REJECTED","{}","MT5 position is not open.");MarkDone(id);return;}
+   if((ulong)PositionGetInteger(POSITION_MAGIC)!=MagicNumber)
+   {Ack(id,"REJECTED","{}","Position is not owned by this KINGBOT EA magic number.");MarkDone(id);return;}
    string symbol=PositionGetString(POSITION_SYMBOL);double volume=PositionGetDouble(POSITION_VOLUME);
    Trade.SetExpertMagicNumber(MagicNumber);Trade.SetTypeFillingBySymbol(symbol);
    bool ok=Trade.PositionClose(ticket);uint rc=Trade.ResultRetcode();
@@ -754,9 +759,10 @@ int OnInit()
    if(StringFind(Upper(BridgeURL),"HTTPS://",0)!=0||StringFind(Upper(AckURL),"HTTPS://",0)!=0){Print("[KINGBOT MASTER] HTTPS required.");return INIT_PARAMETERS_INCORRECT;}
    if(RiskPercentPerTrade<=0||RiskPercentPerTrade>MaxRiskPercentPerTrade||MaxRiskPercentPerTrade>12.5)
    {Print("[KINGBOT MASTER] Risk inputs invalid. Risk must be positive and <= 12.5%.");return INIT_PARAMETERS_INCORRECT;}
-   if(MinimumRewardRisk<=0||MaximumOpenPositions<1)
+   if(MinimumRewardRisk<=0||MaximumOpenPositions<1||MaximumDailyDrawdownPercent<0||MaximumPeakDrawdownPercent<0)
    {Print("[KINGBOT MASTER] RR and position-limit inputs invalid.");return INIT_PARAMETERS_INCORRECT;}
    Trade.SetExpertMagicNumber(MagicNumber);
+   Trade.SetDeviationInPoints((ulong)MathMax(0,MaximumDeviationPoints));
    KB_DashboardInit(14,22);
    KB_DashboardSetPaused(true);
    EventSetMillisecondTimer(MathMax(250,PollMilliseconds));
