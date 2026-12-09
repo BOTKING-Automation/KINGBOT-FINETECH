@@ -164,7 +164,6 @@ void KB_DashboardInit(const int x=14,const int y=22)
    g_kb_dash_x=x;
    g_kb_dash_y=y;
    g_kb_dash_paused=true;
-   ChartSetInteger(0,CHART_EVENT_OBJECT_CLICK,true);
 
    int px=g_kb_dash_x;
    int py=g_kb_dash_y;
