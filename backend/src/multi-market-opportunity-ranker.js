@@ -26,12 +26,17 @@ function classifyRow(row = {}) {
   const side = String(decision.side || "").toUpperCase();
   const entry = finite(decision.entry);
   const stop = finite(decision.sl);
+  const targetOne = finite(decision.tp1);
   const target = finite(decision.tp2);
   const rr = finite(decision.riskReward);
   const spreadAtrRatio = finite(decision.spreadAtrRatio);
   const confluence = finite(decision.confluenceScore);
-  const correctPriceGeometry = entry !== null && stop !== null && target !== null &&
-    (side === "BUY" ? stop < entry && target > entry : side === "SELL" ? stop > entry && target < entry : false);
+  const correctPriceGeometry = entry !== null && stop !== null && targetOne !== null && target !== null &&
+    (side === "BUY"
+      ? stop < entry && targetOne > entry && target > targetOne
+      : side === "SELL"
+        ? stop > entry && targetOne < entry && target < targetOne
+        : false);
   const qualified = decision.entryEligible === true &&
     decision.signal === "ENTRY_CONFIRMING" &&
     (side === "BUY" || side === "SELL") &&
@@ -74,7 +79,13 @@ function classifyRow(row = {}) {
     tp1: qualified ? finite(decision.tp1) : null,
     tp2: qualified ? target : null,
     riskReward: qualified ? rr : null,
+    bias: decision.bias || "NEUTRAL",
     confluenceScore: confluence,
+    gates: decision.gates || {},
+    frameSummary: decision.frameSummary || [],
+    dataStatus: row.multiTimeframeAnalysis?.entryDecision?.dataStatus || (timeframeVerified ? "VERIFIED" : "INCOMPLETE"),
+    targetBasis: decision.targetBasis || null,
+    invalidation: decision.invalidation || null,
     rankingScore,
     rankingScoreMeaning: qualified
       ? "Deterministic opportunity-ranking heuristic; not a probability, win rate, or expected return."
