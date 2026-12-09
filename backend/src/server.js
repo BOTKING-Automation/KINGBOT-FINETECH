@@ -693,6 +693,7 @@ function firstFinite(...values){
 registerTerminalSnapshot(app, { requireUser, pool, broker, firstFinite });
 registerAiMarketScanner(app, {
   pool,
+  requireUser,
   rateLimit,
   twelveData,
   server:httpServer,

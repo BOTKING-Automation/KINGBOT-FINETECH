@@ -11,6 +11,7 @@ import { getBotDefinitions } from "./bot-engines.js";
 import { trainMlStrategyModel, mlSignalServiceStatus, probeMlSignalService } from "./ml-signal-client.js";
 import { calculateMarketIndicators } from "./worker-market-perception.js";
 import { CORTEX_MTF_TIMEFRAMES, evaluateCortexMultiTimeframeEntry, toCouncilMultiTimeframe, applyCortexCouncilApproval } from "./cortex-mtf-entry-engine.js";
+import { rankMarketOpportunities } from "./multi-market-opportunity-ranker.js";
 
 const DEFAULT_SYMBOLS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD"];
 const DEFAULT_TF = "5m";
@@ -267,6 +268,9 @@ async function buildCortexMultiTimeframeForSymbol(symbol,{
   quote=null,reuseTimeframe=null,reuseBars=null,nowMs=Date.now()
 }={}) {
   const frames={};
+  // Quote collection starts beside the five timeframe-history requests so
+  // the slowest market-data request, not the sum, controls this stage.
+  const quotePromise=quote?Promise.resolve(quote):getCortexDerivQuote(symbol);
   const results=await Promise.all(CORTEX_MTF_TIMEFRAMES.map(async timeframe=>{
     try {
       const bars=String(reuseTimeframe||"").toLowerCase()===timeframe&&Array.isArray(reuseBars)
@@ -282,7 +286,7 @@ async function buildCortexMultiTimeframeForSymbol(symbol,{
     }
   }));
   for(const [timeframe,frame] of results)frames[timeframe]=frame;
-  const marketQuote=quote||await getCortexDerivQuote(symbol);
+  const [marketQuote]=await Promise.all([quotePromise]);
   const entryDecision=evaluateCortexMultiTimeframeEntry({frames,quote:marketQuote});
   return {
     ok:true,symbol,timeframes:CORTEX_MTF_TIMEFRAMES,
@@ -1774,7 +1778,7 @@ function registerPublicDerivChartStream(server) {
   return { wss, clients };
 }
 
-export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, server, cortexRunner = null }) {
+export function registerAiMarketScanner(app, { pool, requireUser = null, rateLimit, twelveData, server, cortexRunner = null }) {
   const stream = new AiMarketScannerStream({ server, pool, twelveData, cortexRunner });
   const chartStream = registerPublicDerivChartStream(server);
   startAiStrategyModelTraining(twelveData);
@@ -2032,6 +2036,159 @@ export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, serv
 
   app.get("/api/ai/market-scanner/chart",chartLimiter,chartHandler);
   app.get("/api/market-scanner/chart",chartLimiter,chartHandler);
+
+  // Cross-market opportunity ranking is deliberately analysis-only.
+  // Each symbol gets an independent 1d/4h/1h/15m/5m scan and Council review.
+  const opportunityConcurrency=Math.max(1,Math.min(4,Number(process.env.KINGBOT_OPPORTUNITY_SCAN_CONCURRENCY||2)));
+  const scanOpportunityForSymbol=async symbol=>{
+    const startedAt=Date.now();
+    try{
+      const analysis=await buildCortexMultiTimeframeForSymbol(symbol);
+      const quote=analysis.quote||{};
+      const frames=analysis.frames||{};
+      const frameRows=Object.values(frames);
+      const multiTimeframeVerified=frameRows.length===CORTEX_MTF_TIMEFRAMES.length&&
+        CORTEX_MTF_TIMEFRAMES.every(timeframe=>frames[timeframe]?.ok===true&&frames[timeframe]?.fresh===true);
+      let entryDecision=analysis.entryDecision||{
+        signal:"WAIT",entryEligible:false,entry:null,sl:null,tp1:null,tp2:null,
+        reason:"CORTEX multi-timeframe analysis did not return an entry decision.",
+        blockedReasons:["ENTRY_DECISION_UNAVAILABLE"]
+      };
+      let councilError=null;
+      if(entryDecision.entryEligible===true){
+        let council=null;
+        if(typeof cortexRunner==="function"){
+          const executionFrame=frames["5m"]||{};
+          const executionTechnical=executionFrame.technical||{};
+          const quoteTimestamp=quote.epoch!==null&&quote.epoch!==undefined&&
+            Number.isFinite(Number(quote.epoch))&&Number(quote.epoch)>0
+              ?new Date(Number(quote.epoch)*1000).toISOString():null;
+          const councilMultiTimeframe=toCouncilMultiTimeframe(frames,entryDecision);
+          const cortexMarket={
+            symbol,timeframe:"5m",
+            price:quote.price??executionTechnical.close??null,
+            bid:quote.bid,ask:quote.ask,spread:quote.spread,
+            atr:executionTechnical.atr14??executionTechnical.atr,
+            atr14:executionTechnical.atr14??executionTechnical.atr,
+            trend:executionTechnical.trend||"NEUTRAL",
+            momentum:executionTechnical.momentum,
+            volatility:executionTechnical.volatility,
+            volume:executionTechnical.volume,
+            structure:executionTechnical.structure||"unknown",
+            bos:executionTechnical.bos,bosDirection:executionTechnical.bosDirection,
+            choch:executionTechnical.choch,
+            liquiditySweep:executionTechnical.liquiditySweepDirection,
+            liquiditySweepDirection:executionTechnical.liquiditySweepDirection,
+            displacement:executionTechnical.displacementDirection,
+            displacementDirection:executionTechnical.displacementDirection,
+            fairValueGap:Boolean(executionTechnical.fvg),
+            fairValueGapDirection:executionTechnical.fairValueGapDirection,
+            orderBlock:executionTechnical.orderBlock,
+            breakout:executionTechnical.breakout,
+            breakoutDirection:executionTechnical.breakoutDirection,
+            retest:executionTechnical.retest,
+            retestDirection:executionTechnical.retestDirection,
+            emaFast:executionTechnical.emaFast??executionTechnical.ema20,
+            emaSlow:executionTechnical.emaSlow??executionTechnical.ema50,
+            rsi:executionTechnical.rsi14??executionTechnical.rsi,
+            adx:executionTechnical.adx14??executionTechnical.adx,
+            candleCount:executionFrame.barCount||0,
+            quoteTimestamp,
+            timestamp:quoteTimestamp,
+            receivedAt:quoteTimestamp,
+            quoteFreshnessMaxAgeMs:2500,
+            freshnessMaxAgeMs:2500,
+            verifiedQuote:quote.available===true&&quote.timestampVerified===true,
+            multiTimeframe:councilMultiTimeframe,
+            multiTimeframeAnalysis:analysis,
+            entryDecision
+          };
+          try{
+            council=await cortexRunner(cortexMarket);
+          }catch(error){
+            councilError=String(error?.message||"CORTEX_COUNCIL_UNAVAILABLE").slice(0,180);
+          }
+        }else{
+          councilError="CORTEX_COUNCIL_UNAVAILABLE";
+        }
+        entryDecision=applyCortexCouncilApproval(entryDecision,council);
+      }
+      return {
+        symbol,price:quote.price??null,quote,frames,
+        multiTimeframeAnalysis:analysis,
+        multiTimeframeVerified,
+        entryDecision,
+        scanWarnings:councilError?[councilError]:[],
+        scanDurationMs:Date.now()-startedAt
+      };
+    }catch(error){
+      return {
+        symbol,price:null,quote:{available:false,timestampVerified:false},
+        frames:{},multiTimeframeVerified:false,
+        entryDecision:{
+          signal:"DATA_INSUFFICIENT",entryEligible:false,entry:null,sl:null,tp1:null,tp2:null,
+          reason:"CORTEX could not complete the requested symbol scan.",
+          waitFor:"Restore verified historical candles and quote access.",
+          blockedReasons:[String(error?.message||"MULTI_MARKET_SCAN_FAILED").slice(0,180)]
+        },
+        scanError:String(error?.message||"MULTI_MARKET_SCAN_FAILED").slice(0,180),
+        scanDurationMs:Date.now()-startedAt
+      };
+    }
+  };
+  const scanWithConcurrency=async(symbols,limit,worker)=>{
+    const results=new Array(symbols.length);
+    let cursor=0;
+    const count=Math.min(limit,symbols.length);
+    await Promise.all(Array.from({length:count},async()=>{
+      while(true){
+        const index=cursor++;
+        if(index>=symbols.length)return;
+        results[index]=await worker(symbols[index]);
+      }
+    }));
+    return results;
+  };
+  const opportunitiesHandler=async(req,res)=>{
+    const startedAt=Date.now();
+    const requested=req.query?.symbols||req.body?.symbols;
+    const supplied=cleanSymbols(requested);
+    if(requested&&String(Array.isArray(requested)?requested.join(","):requested).trim()&&!supplied.length){
+      return res.status(400).json({ok:false,error:"NO_VALID_MARKET_SYMBOLS",executionAuthority:"NONE"});
+    }
+    const symbols=supplied.length?supplied:DEFAULT_SYMBOLS;
+    try{
+      const rows=await scanWithConcurrency(symbols,opportunityConcurrency,scanOpportunityForSymbol);
+      const ranked=rankMarketOpportunities(rows);
+      return res.json({
+        ok:true,
+        scanner:"KINGBOT CORTEX MULTI-MARKET OPPORTUNITY RANKER",
+        mode:"ANALYSIS_ONLY",
+        symbols,
+        generatedAt:new Date().toISOString(),
+        latencyMs:Date.now()-startedAt,
+        marketDataProvider:"Deriv public OHLC and quote feed",
+        opportunityScanConcurrency:opportunityConcurrency,
+        ...ranked
+      });
+    }catch(error){
+      console.error("[KINGBOT OPPORTUNITY SCAN]",error?.message||error);
+      return res.status(503).json({
+        ok:false,error:"MULTI_MARKET_OPPORTUNITY_SCAN_UNAVAILABLE",
+        reason:String(error?.message||"MULTI_MARKET_OPPORTUNITY_SCAN_UNAVAILABLE").slice(0,180),
+        executionAuthority:"NONE"
+      });
+    }
+  };
+  const privateOpportunitiesHandler=async(req,res)=>{
+    if(typeof requireUser!=="function"){
+      return res.status(503).json({ok:false,error:"OPPORTUNITY_SCAN_AUTH_NOT_CONFIGURED",executionAuthority:"NONE"});
+    }
+    const user=await requireUser(pool,req,res);
+    if(!user)return;
+    return opportunitiesHandler(req,res);
+  };
+  app.get("/api/ai/market-scanner/opportunities",limiter,privateOpportunitiesHandler);
 
   const scanHandler=async(req,res)=>{ await runMarketScan({pool,twelveData,req,res}); };
   app.get("/api/ai/market-scanner",limiter,scanHandler);
