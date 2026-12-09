@@ -125,7 +125,8 @@ double NormalizeVolume(string symbol,double volume)
    double maxV=SymbolInfoDouble(symbol,SYMBOL_VOLUME_MAX);
    double step=SymbolInfoDouble(symbol,SYMBOL_VOLUME_STEP);
    if(minV<=0||maxV<=0||step<=0)return 0.0;
-   if(volume<minV-1e-12||volume>maxV+1e-12)return 0.0;
+   if(volume<minV-1e-12)return 0.0;
+   if(volume>maxV)volume=maxV;
    double v=minV+MathFloor((volume-minV)/step+1e-10)*step;
    if(v<minV-1e-12||v>maxV+1e-12)return 0.0;
    return NormalizeDouble(v,VolumeDigits(step));
@@ -573,12 +574,12 @@ void ExecuteOpen(string id,string cmd)
    string side=Upper(JsonString(cmd,"side"));
    string requested=Upper(JsonString(cmd,"symbol"));
    string symbol=ResolveSymbol(requested);
-   double sl=NormalizePrice(symbol,JsonDouble(cmd,"stopLoss",0));
-   double tp=NormalizePrice(symbol,JsonDouble(cmd,"takeProfit",0));
    string comment=Clean(JsonString(cmd,"comment"),100);
 
    if(symbol==""||(side!="BUY"&&side!="SELL"))
    {LastEventMessage="ENTRY BLOCKED: INVALID SYMBOL / SIDE";Ack(id,"REJECTED","{}","Invalid MT5 symbol or side.");MarkDone(id);return;}
+   double sl=NormalizePrice(symbol,JsonDouble(cmd,"stopLoss",0));
+   double tp=NormalizePrice(symbol,JsonDouble(cmd,"takeProfit",0));
    if(RestrictToGold && StringFind(Upper(symbol),"XAU")<0 && StringFind(Upper(symbol),"GOLD")<0)
    {LastEventMessage="ENTRY BLOCKED: GOLD-ONLY MODE";Ack(id,"REJECTED","{}","This profile permits XAUUSD only.");MarkDone(id);return;}
    if(CountAllOpenPositions()>=MaximumOpenPositions)
@@ -587,7 +588,9 @@ void ExecuteOpen(string id,string cmd)
    MqlTick tick;
    if(!SymbolInfoTick(symbol,tick)||tick.bid<=0||tick.ask<=0)
    {LastEventMessage="ENTRY BLOCKED: QUOTE UNAVAILABLE";Ack(id,"REJECTED","{}","MT5 two-sided quote unavailable.");MarkDone(id);return;}
-   if(TimeCurrent()-tick.time>5)
+   datetime referenceTime=TimeTradeServer();
+   if(referenceTime<=0)referenceTime=TimeCurrent();
+   if(referenceTime-tick.time>5)
    {LastEventMessage="ENTRY BLOCKED: STALE QUOTE";Ack(id,"REJECTED","{}","Quote is older than five seconds.");MarkDone(id);return;}
    double point=SymbolInfoDouble(symbol,SYMBOL_POINT);
    if(point<=0)
@@ -784,5 +787,3 @@ void OnTick()
 {
    // The timer owns bridge polling and dashboard refresh to avoid per-tick HTTP requests.
 }
-
-void OnTick(){}
