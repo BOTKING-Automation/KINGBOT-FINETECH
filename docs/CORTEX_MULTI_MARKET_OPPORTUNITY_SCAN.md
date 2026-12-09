@@ -11,8 +11,8 @@ The endpoint requires an authenticated KINGBOT user session. If the auth depende
 The current five-timeframe history and venue quote pipeline uses the existing Deriv public market feed. Charting.com MCP remains a separate private read-only research connection until its supported data interface and personal-use terms are verified for this connector.
 
 Optional query parameters:
-- `symbols`: comma-separated supported provider symbols. Defaults to the existing scanner list: XAUUSD, EURUSD, GBPUSD, USDJPY, BTCUSD.
-- `focusSymbol`: not required; all requested symbols are independently evaluated.
+- `symbols`: comma-separated supported provider symbols, up to 12. Defaults to the existing scanner list: XAUUSD, EURUSD, GBPUSD, USDJPY, BTCUSD.
+- Cross-symbol concurrency defaults to 2 and can be configured from 1 to 4 with `KINGBOT_OPPORTUNITY_SCAN_CONCURRENCY`.
 
 The response includes:
 - `rankedOpportunities`: only candidates with a complete fresh 1d/4h/1h/15m/5m stack, verified two-sided quote, every technical entry gate passed, structural stop and at least 1.8R, and an explicit matching Strategy Council approval.
