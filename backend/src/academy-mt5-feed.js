@@ -205,7 +205,10 @@ export function createAcademyMt5FeedRouter({ pool } = {}) {
 
       await pool.query(
         `UPDATE kingbot_academy_mt5_feed_tokens
-         SET last_seen_at=NOW(),broker_symbol=$2,broker_server=$3,last_payload=$4::jsonb,last_payload_at=NOW(),updated_at=NOW()
+         SET last_seen_at=NOW(),broker_symbol=$2,broker_server=$3,
+             last_payload=CASE WHEN last_payload_at IS NULL OR last_payload_at<NOW()-INTERVAL '2 seconds' THEN $4::jsonb ELSE last_payload END,
+             last_payload_at=CASE WHEN last_payload_at IS NULL OR last_payload_at<NOW()-INTERVAL '2 seconds' THEN NOW() ELSE last_payload_at END,
+             updated_at=NOW()
          WHERE id=$1`,
         [auth.rows[0].id, checked.brokerSymbol, safePayload.brokerServer, JSON.stringify(safePayload)]
       );
@@ -231,6 +234,9 @@ export function createAcademyMt5FeedRouter({ pool } = {}) {
       const lastSeenMs = row.last_seen_at ? new Date(row.last_seen_at).getTime() : 0;
       const online = !row.revoked && new Date(row.expires_at).getTime() > Date.now() && Date.now() - lastSeenMs <= TERMINAL_ONLINE_WINDOW_MS;
       const health = payload?.health || {};
+      const quoteTimeMsc = Number(payload?.quote?.timeMsc);
+      const quoteAgeMs = Number.isFinite(quoteTimeMsc) ? Date.now() - quoteTimeMsc : null;
+      const quoteFresh = online && Number.isFinite(quoteAgeMs) && quoteAgeMs >= -3000 && quoteAgeMs <= MAX_QUOTE_AGE_MS;
       return res.json({
         ok: true,
         configured: !row.revoked && new Date(row.expires_at).getTime() > Date.now(),
@@ -245,9 +251,11 @@ export function createAcademyMt5FeedRouter({ pool } = {}) {
         feedHealth: {
           ...health,
           terminalOnline: online && health.terminalOnline === true,
+          quoteFresh,
+          quoteAgeMs: Number.isFinite(quoteAgeMs) ? Math.max(0, quoteAgeMs) : null,
           signalPublicationAllowed: false
         },
-        reason: online ? (!health.quoteFresh ? "MT5_QUOTE_STALE_OR_MARKET_CLOSED" : "FEED_ONLINE") : "MT5_FEED_OFFLINE"
+        reason: online ? (!quoteFresh ? "MT5_QUOTE_STALE_OR_MARKET_CLOSED" : "FEED_ONLINE") : "MT5_FEED_OFFLINE"
       });
     } catch (error) {
       console.error("[GIBSONFX ACADEMY MT5 FEED] status failed:", error?.message || error);
