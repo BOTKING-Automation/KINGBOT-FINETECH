@@ -214,7 +214,7 @@ bool PublishSnapshot()
 
    ResetLastError();
    g_last_http_code = WebRequest("POST", IngestURL, headers, HTTPTimeoutMs,
-                                 data, ArraySize(data), result, result_headers);
+                                 data, result, result_headers);
    if(g_last_http_code < 0)
    {
       int error_code = GetLastError();
