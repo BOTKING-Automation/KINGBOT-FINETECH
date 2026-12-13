@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { validateAcademyMarketPayload } from "../src/academy-mt5-feed.js";
 
 function validPayload() {
-  const rows = [
+  const makeRows = () => [
     { time: 1700000000, open: 2000.0, high: 2001.0, low: 1999.0, close: 2000.5, tickVolume: 100, closed: true },
     { time: 1700000060, open: 2000.5, high: 2002.0, low: 2000.0, close: 2001.5, tickVolume: 110, closed: true }
   ];
@@ -12,7 +12,7 @@ function validPayload() {
     brokerSymbol: "XAUUSDm",
     quote: { bid: 2000.0, ask: 2000.2, timeMsc: Date.now(), spreadPoints: 20, point: 0.01, digits: 2 },
     specs: { point: 0.01, tickSize: 0.01, tickValue: 1, contractSize: 100, digits: 2, stopsLevel: 0 },
-    candles: { M1: rows, M5: rows, M15: rows, H1: rows, H4: rows, D1: rows },
+    candles: { M1: makeRows(), M5: makeRows(), M15: makeRows(), H1: makeRows(), H4: makeRows(), D1: makeRows() },
     health: { terminalConnected: true }
   };
 }
