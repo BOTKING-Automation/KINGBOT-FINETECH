@@ -37,7 +37,7 @@ import { createFintechOpsRouter, ensureFintechOpsSchema } from "./fintech-operat
 import { ensureGlobalRiskSchema, getGlobalRiskState } from "./global-risk.js";
 import { registerGoldSignals, ensureGoldSignalsSchema } from "./gold-signals.js";
 import { syntheticCatalog, CORE_SYNTHETIC_FAMILIES } from "./synthetic-markets.js";
-import { registerIntelligenceOrchestrator, ensureIntelligenceOrchestratorSchema } from "./intelligence-orchestrator.js";
+import { registerIntelligenceOrchestrator, ensureIntelligenceOrchestratorSchema, orchestrateKingbotIntelligence } from "./intelligence-orchestrator.js";
 import { KingbotEventBus, registerKingbotEventRoutes } from "./kingbot-event-bus.js";
 import { ensureCommercialLedgerSchema, registerCommercialLedgerRoutes } from "./commercial-ledger.js";
 import { ensureUserMemorySchema } from "./kingbot-user-memory.js";
