@@ -1,0 +1,89 @@
+/* KINGBOT FINETECH — seasonal Christmas atmosphere for the public landing page.
+   Decorative only: no changes to trading, navigation, authentication or pricing logic. */
+
+body.kb-public-landing > .kb-christmas-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .46;
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.52) 18%, rgba(0,0,0,.34) 50%, rgba(0,0,0,.52) 82%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0,0,0,.52) 18%, rgba(0,0,0,.34) 50%, rgba(0,0,0,.52) 82%, #000 100%);
+}
+
+body.kb-public-landing > .kb-christmas-layer::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(ellipse at 5% 12%, rgba(182, 34, 48, .20), transparent 25%),
+    radial-gradient(ellipse at 94% 17%, rgba(30, 112, 75, .19), transparent 25%),
+    radial-gradient(ellipse at 8% 88%, rgba(213, 183, 122, .15), transparent 24%),
+    radial-gradient(ellipse at 94% 86%, rgba(168, 44, 53, .13), transparent 25%);
+  filter: blur(18px);
+  animation: kb-christmas-glow 11s ease-in-out infinite alternate;
+}
+
+body.kb-public-landing > .kb-christmas-layer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  opacity: .78;
+  background:
+    radial-gradient(circle, rgba(236, 215, 169, .95) 0 2px, rgba(213, 183, 122, .20) 3px 5px, transparent 6px) 0 1px / 68px 18px repeat-x,
+    linear-gradient(180deg, rgba(213, 183, 122, .28), transparent 1px) top / 100% 2px no-repeat;
+  animation: kb-christmas-lights 4.8s ease-in-out infinite alternate;
+}
+
+.kb-christmas-snowflake {
+  position: absolute;
+  top: -12vh;
+  left: var(--kb-x);
+  width: var(--kb-size);
+  height: var(--kb-size);
+  border-radius: 50%;
+  background: rgba(239, 246, 255, var(--kb-opacity));
+  box-shadow: 0 0 7px rgba(220, 235, 255, .30);
+  animation: kb-christmas-fall var(--kb-duration) linear var(--kb-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes kb-christmas-fall {
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  to { transform: translate3d(var(--kb-drift), 112vh, 0) rotate(360deg); }
+}
+
+@keyframes kb-christmas-glow {
+  0% { transform: translate3d(-1%, -1%, 0) scale(.98); opacity: .72; }
+  100% { transform: translate3d(1%, 1%, 0) scale(1.03); opacity: 1; }
+}
+
+@keyframes kb-christmas-lights {
+  0% { opacity: .48; filter: saturate(.85); }
+  100% { opacity: .92; filter: saturate(1.18); }
+}
+
+@media (max-width: 600px) {
+  body.kb-public-landing > .kb-christmas-layer {
+    opacity: .34;
+    -webkit-mask-image: linear-gradient(90deg, #000, rgba(0,0,0,.28) 50%, #000);
+    mask-image: linear-gradient(90deg, #000, rgba(0,0,0,.28) 50%, #000);
+  }
+  body.kb-public-landing > .kb-christmas-layer::after {
+    background-size: 54px 18px, 100% 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.kb-public-landing > .kb-christmas-layer::before,
+  body.kb-public-landing > .kb-christmas-layer::after,
+  .kb-christmas-snowflake {
+    animation: none !important;
+  }
+  .kb-christmas-snowflake { display: none; }
+}
