@@ -8,14 +8,13 @@
 "use strict";
 const HOSTED_API_BASE="https://kingbot-fintech-api-etfv.onrender.com/api";
 const LOCAL_API_BASE=new URL("/api",window.location.origin).href;
-const requestedApi=new URLSearchParams(window.location.search).get("kb-api")||"";
 const LOCAL_DEVELOPMENT_HOSTS=new Set(["localhost","127.0.0.1","[::1]","::1"]);
 const isLocalDevelopmentHost=LOCAL_DEVELOPMENT_HOSTS.has(String(window.location.hostname||"").toLowerCase());
-// Never accept an API host from a URL parameter: authenticated Firebase tokens
-// must only be sent to the fixed production API or the local API on localhost.
-const API_BASE=requestedApi==="local"&&isLocalDevelopmentHost
- ? LOCAL_API_BASE
- : HOSTED_API_BASE;
+// On local development hosts, always use the local API. This keeps normal
+// navigation links working even when they do not preserve a kb-api query string.
+// Production hosts continue using the fixed hosted API; no URL parameter can
+// redirect authenticated Firebase tokens to an arbitrary origin.
+const API_BASE=isLocalDevelopmentHost ? LOCAL_API_BASE : HOSTED_API_BASE;
 const API_ORIGIN=new URL(API_BASE).origin;
 const state={checked:false,checking:false,authenticated:false,user:null,error:null,checkedAt:0};
 let activeCheck=null;
