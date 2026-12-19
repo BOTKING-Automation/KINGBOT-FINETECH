@@ -1,0 +1,412 @@
+/* =========================================================
+   KINGBOT FINETECH — TERMINAL ENERGY SKIN
+   Visual-only overrides for terminal.html.
+   No API, stream, account, chart, risk or execution logic.
+========================================================= */
+:root{
+  --kte-cyan:#20e6ff;
+  --kte-blue:#4b83ff;
+  --kte-violet:#a66bff;
+  --kte-pink:#ff4fd8;
+  --kte-gold:#f6bd4a;
+  --kte-green:#35f0b0;
+  --kte-ink:#030713;
+}
+body.kb-terminal-page{
+  color:#eef5ff!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(32,230,255,.13),transparent 29%),
+    radial-gradient(ellipse at 92% 4%,rgba(166,107,255,.14),transparent 31%),
+    radial-gradient(ellipse at 52% 58%,rgba(255,79,216,.045),transparent 38%),
+    linear-gradient(180deg,#030713 0%,#070d1c 54%,#030713 100%)!important;
+  font-family:Inter,system-ui,sans-serif!important;
+}
+body.kb-terminal-page .topbar{
+  position:sticky;
+  border-bottom-color:rgba(32,230,255,.19)!important;
+  background:rgba(3,7,19,.88)!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.38),0 1px 0 rgba(166,107,255,.12)!important;
+  backdrop-filter:blur(22px) saturate(150%)!important;
+}
+body.kb-terminal-page .topbar::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--kte-cyan),var(--kte-violet),var(--kte-pink),var(--kte-gold),transparent);
+  background-size:220% 100%;
+  opacity:.65;
+  pointer-events:none;
+  animation:kteHeaderEnergy 8s linear infinite!important;
+}
+@keyframes kteHeaderEnergy{to{background-position:220% 0}}
+body.kb-terminal-page .brand-mark{
+  color:#07101a!important;
+  background:linear-gradient(135deg,#f6bd4a,#20e6ff 48%,#a66bff)!important;
+  box-shadow:0 0 18px rgba(32,230,255,.22),0 0 34px rgba(166,107,255,.12)!important;
+  animation:kteBrandPulse 3.8s ease-in-out infinite!important;
+}
+@keyframes kteBrandPulse{0%,100%{box-shadow:0 0 15px rgba(32,230,255,.18),0 0 26px rgba(166,107,255,.08)}50%{box-shadow:0 0 24px rgba(32,230,255,.34),0 0 42px rgba(166,107,255,.18)}}
+body.kb-terminal-page .brand-text strong{
+  color:#fff!important;
+  font-family:Orbitron,Inter,sans-serif!important;
+  letter-spacing:.13em!important;
+  text-shadow:0 0 16px rgba(32,230,255,.2);
+}
+body.kb-terminal-page .brand-text span{
+  color:#91a5c3!important;
+  letter-spacing:.14em!important;
+}
+body.kb-terminal-page .nav a{
+  color:#aab8d0!important;
+  border:1px solid transparent;
+  transition:color .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+body.kb-terminal-page .nav a:hover,
+body.kb-terminal-page .nav a.active{
+  color:#eafaff!important;
+  border-color:rgba(32,230,255,.17);
+  background:linear-gradient(110deg,rgba(32,230,255,.08),rgba(166,107,255,.07))!important;
+  box-shadow:inset 0 0 18px rgba(32,230,255,.035),0 0 18px rgba(32,230,255,.045);
+}
+body.kb-terminal-page .live-status{
+  border-color:rgba(53,240,176,.23)!important;
+  background:linear-gradient(100deg,rgba(53,240,176,.075),rgba(32,230,255,.035))!important;
+  color:#bbffe8!important;
+  box-shadow:0 0 22px rgba(53,240,176,.055);
+}
+body.kb-terminal-page .live-dot{
+  box-shadow:0 0 10px rgba(53,240,176,.85),0 0 22px rgba(53,240,176,.36)!important;
+}
+body.kb-terminal-page .clock{color:#9aaac4!important}
+
+/* Main hero: controlled spectral lighting, not a flashing dashboard. */
+body.kb-terminal-page .hero-main,
+body.kb-terminal-page .hero-engine{
+  position:relative;
+  isolation:isolate;
+  border:1px solid rgba(32,230,255,.19)!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(32,230,255,.09),transparent 43%),
+    radial-gradient(ellipse at 100% 100%,rgba(166,107,255,.075),transparent 45%),
+    linear-gradient(145deg,rgba(11,19,42,.96),rgba(4,8,22,.985))!important;
+  box-shadow:0 22px 62px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045),inset 0 0 34px rgba(32,230,255,.02)!important;
+  animation:none!important;
+}
+body.kb-terminal-page .hero-main::before,
+body.kb-terminal-page .hero-engine::before{
+  background:linear-gradient(112deg,transparent,rgba(32,230,255,.5),rgba(166,107,255,.48),rgba(255,79,216,.28),transparent)!important;
+  background-size:230% 230%!important;
+  animation:borderFlow 10s ease-in-out infinite!important;
+  opacity:.48;
+}
+body.kb-terminal-page .hero-main::after{
+  border-color:rgba(32,230,255,.19)!important;
+  box-shadow:inset 0 0 100px rgba(32,230,255,.055),0 0 80px rgba(166,107,255,.055)!important;
+  animation:kteHeroPulse 7s ease-in-out infinite!important;
+  pointer-events:none;
+}
+@keyframes kteHeroPulse{0%,100%{opacity:.35;transform:scale(.98)}50%{opacity:.75;transform:scale(1.025)}}
+body.kb-terminal-page .eyebrow{
+  color:#9cefff!important;
+  letter-spacing:.16em!important;
+}
+body.kb-terminal-page .eyebrow i{
+  background:var(--kte-cyan)!important;
+  box-shadow:0 0 12px var(--kte-cyan)!important;
+}
+body.kb-terminal-page .hero h1{
+  color:#f4f7ff!important;
+  text-shadow:0 0 25px rgba(32,230,255,.12),0 10px 40px rgba(0,0,0,.36);
+}
+body.kb-terminal-page .hero h1 .gradient{
+  background:linear-gradient(100deg,#fff0c7 0%,#f6bd4a 24%,#ff70d5 45%,#a66bff 67%,#20e6ff 88%,#35f0b0 100%)!important;
+  background-size:220% 100%!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  color:transparent!important;
+  animation:kteHeadingSpectrum 10s ease-in-out infinite!important;
+}
+@keyframes kteHeadingSpectrum{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+body.kb-terminal-page .hero-copy{
+  color:#aebdd6!important;
+}
+body.kb-terminal-page .hero-tags .hero-tag{
+  border-color:rgba(32,230,255,.16)!important;
+  color:#9eb8d5!important;
+  background:linear-gradient(100deg,rgba(32,230,255,.045),rgba(166,107,255,.045))!important;
+  box-shadow:inset 0 0 14px rgba(32,230,255,.02)!important;
+}
+
+/* Active engine panel becomes the terminal's animated energy core. */
+body.kb-terminal-page #engineHero{
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 83% 13%,rgba(32,230,255,.16),transparent 38%),
+    radial-gradient(ellipse at 94% 93%,rgba(255,79,216,.10),transparent 39%),
+    radial-gradient(ellipse at 13% 100%,rgba(166,107,255,.10),transparent 44%),
+    linear-gradient(145deg,#0c1731,#050a1d 83%)!important;
+}
+body.kb-terminal-page #engineHero::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:52%;right:-118px;
+  width:330px;height:330px;
+  border:1px solid rgba(32,230,255,.24);
+  border-radius:50%;
+  background:
+    radial-gradient(circle,rgba(32,230,255,.12),rgba(166,107,255,.04) 38%,transparent 68%);
+  box-shadow:0 0 32px rgba(32,230,255,.1),inset 0 0 36px rgba(166,107,255,.08);
+  transform:translateY(-50%);
+  pointer-events:none;
+  animation:kteCoreOrbit 18s linear infinite!important;
+}
+body.kb-terminal-page #engineHero .engine-head,
+body.kb-terminal-page #engineHero .engine-name,
+body.kb-terminal-page #engineHero .engine-grid,
+body.kb-terminal-page #engineHero .engine-foot{
+  position:relative;z-index:1;
+}
+@keyframes kteCoreOrbit{to{transform:translateY(-50%) rotate(360deg)}}
+body.kb-terminal-page #engineHero .engine-lock{color:#91edff!important}
+body.kb-terminal-page #engineHero .engine-name{
+  color:#f4f7ff!important;
+  text-shadow:0 0 22px rgba(32,230,255,.16);
+}
+body.kb-terminal-page #engineHero .state-pill{
+  border-color:rgba(53,240,176,.24)!important;
+  background:rgba(53,240,176,.075)!important;
+  box-shadow:0 0 18px rgba(53,240,176,.065);
+}
+body.kb-terminal-page #engineHero .engine-cell{
+  border-color:rgba(32,230,255,.12)!important;
+  background:rgba(5,13,31,.68)!important;
+  box-shadow:inset 0 0 18px rgba(32,230,255,.025);
+}
+body.kb-terminal-page #engineHero .engine-cell strong{color:#e7f2ff!important}
+body.kb-terminal-page #engineHero .engine-foot{
+  border-top-color:rgba(32,230,255,.14)!important;
+}
+
+/* Connection cards, health telemetry and account metrics. */
+body.kb-terminal-page .sync{
+  border:1px solid rgba(32,230,255,.13)!important;
+  border-radius:14px!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(166,107,255,.07),transparent 52%),
+    linear-gradient(145deg,rgba(10,18,40,.94),rgba(4,9,24,.96))!important;
+  box-shadow:inset 0 0 20px rgba(32,230,255,.02),0 10px 28px rgba(0,0,0,.2)!important;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+body.kb-terminal-page .sync:hover{
+  border-color:rgba(32,230,255,.29)!important;
+  box-shadow:0 0 22px rgba(32,230,255,.06),0 14px 30px rgba(0,0,0,.24)!important;
+}
+body.kb-terminal-page .sync-label,
+body.kb-terminal-page .metric-label{color:#8399b9!important}
+body.kb-terminal-page .sync-main{color:#dceaff!important}
+body.kb-terminal-page .sync-time{color:#7385a3!important}
+body.kb-terminal-page .sync-state.live{color:#4df2b4!important}
+body.kb-terminal-page .sync-state.syncing{color:#f6bd4a!important}
+body.kb-terminal-page .sync-state.down{color:#ff748f!important}
+body.kb-terminal-page .metric{
+  border:1px solid rgba(32,230,255,.14)!important;
+  border-radius:15px!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(32,230,255,.065),transparent 48%),
+    linear-gradient(145deg,rgba(12,21,45,.96),rgba(5,10,26,.98))!important;
+  box-shadow:0 13px 34px rgba(0,0,0,.28),inset 0 0 23px rgba(32,230,255,.02)!important;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+body.kb-terminal-page .metric:hover{
+  transform:translateY(-2px);
+  border-color:rgba(166,107,255,.32)!important;
+  box-shadow:0 18px 42px rgba(0,0,0,.34),0 0 22px rgba(166,107,255,.06)!important;
+}
+body.kb-terminal-page .metric-value.gold{color:#f8d68e!important}
+body.kb-terminal-page .metric-value.cyan{color:#78efff!important}
+body.kb-terminal-page .metric-value.green{color:#58f2ba!important}
+body.kb-terminal-page .metric-note{color:#7185a2!important}
+
+/* IT telemetry and all terminal panels. */
+body.kb-terminal-page .it-panel,
+body.kb-terminal-page .panel,
+body.kb-terminal-page .history-panel{
+  border-color:rgba(32,230,255,.14)!important;
+  border-radius:17px!important;
+  background:
+    radial-gradient(ellipse at 95% 0%,rgba(166,107,255,.055),transparent 42%),
+    linear-gradient(145deg,rgba(9,17,39,.96),rgba(4,9,23,.985))!important;
+  box-shadow:0 16px 44px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+body.kb-terminal-page .it-panel::before{
+  background:linear-gradient(90deg,transparent,rgba(32,230,255,.04),transparent)!important;
+  animation:ktePanelSweep 8s ease-in-out infinite!important;
+}
+@keyframes ktePanelSweep{0%,20%{transform:translateX(-100%)}70%,100%{transform:translateX(100%)}}
+body.kb-terminal-page .panel-head{
+  border-bottom-color:rgba(32,230,255,.12)!important;
+}
+body.kb-terminal-page .section-title{
+  color:#eef6ff!important;
+  font-family:Orbitron,Inter,sans-serif!important;
+  letter-spacing:.085em!important;
+  text-shadow:0 0 16px rgba(32,230,255,.11);
+}
+body.kb-terminal-page .section-sub{color:#8295b4!important}
+body.kb-terminal-page .section-code{color:#8d8bb8!important}
+body.kb-terminal-page .panel-badge,
+body.kb-terminal-page .it-chip{
+  border-color:rgba(32,230,255,.18)!important;
+  background:linear-gradient(100deg,rgba(32,230,255,.06),rgba(166,107,255,.045))!important;
+  color:#a8edff!important;
+}
+body.kb-terminal-page .it-cell,
+body.kb-terminal-page .it-mini{
+  border-color:rgba(32,230,255,.10)!important;
+  background:rgba(5,12,30,.66)!important;
+}
+body.kb-terminal-page .it-cell .k,
+body.kb-terminal-page .it-mini span{color:#8194b2!important}
+body.kb-terminal-page .it-cell .v,
+body.kb-terminal-page .it-mini strong{color:#e0eaff!important}
+body.kb-terminal-page .it-cell .v.good{color:#54efb7!important}
+body.kb-terminal-page .it-cell .v.warn{color:#f4c76a!important}
+body.kb-terminal-page .it-cell .v.bad{color:#ff748f!important}
+body.kb-terminal-page .it-progress{background:rgba(255,255,255,.10)!important}
+body.kb-terminal-page .it-progress i{
+  background:linear-gradient(90deg,var(--kte-cyan),var(--kte-violet),var(--kte-pink))!important;
+  box-shadow:0 0 12px rgba(32,230,255,.24);
+}
+body.kb-terminal-page .it-tape{
+  border-color:rgba(32,230,255,.11)!important;
+  background:rgba(3,8,22,.72)!important;
+}
+body.kb-terminal-page .it-tape-item{border-right-color:rgba(32,230,255,.10)!important}
+body.kb-terminal-page .it-tape-item span{color:#7f91af!important}
+body.kb-terminal-page .it-tape-item strong{color:#e2edff!important}
+body.kb-terminal-page .it-log-row{border-bottom-color:rgba(32,230,255,.075)!important}
+body.kb-terminal-page .it-log-row .msg{color:#afc1da!important}
+
+/* Chart, market snapshot and bot data surfaces. */
+body.kb-terminal-page .live-chart-wrap{
+  background:
+    radial-gradient(ellipse at 72% 10%,rgba(32,230,255,.075),transparent 40%),
+    radial-gradient(ellipse at 12% 100%,rgba(166,107,255,.06),transparent 45%),
+    linear-gradient(180deg,rgba(5,12,29,.98),rgba(2,6,18,.99))!important;
+}
+body.kb-terminal-page .live-chart-overlay{
+  border-color:rgba(32,230,255,.17)!important;
+  background:rgba(4,10,28,.86)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24),0 0 20px rgba(32,230,255,.055);
+}
+body.kb-terminal-page .live-chart-overlay strong{color:#f6cf7c!important}
+body.kb-terminal-page .big-status{
+  border-color:rgba(32,230,255,.15)!important;
+  background:linear-gradient(130deg,rgba(32,230,255,.045),rgba(166,107,255,.035),rgba(255,255,255,.012))!important;
+}
+body.kb-terminal-page .signal-box{
+  border-color:rgba(166,107,255,.23)!important;
+  background:linear-gradient(135deg,rgba(32,230,255,.055),rgba(166,107,255,.065),rgba(255,79,216,.035))!important;
+}
+body.kb-terminal-page .signal-name{color:#8cefff!important;text-shadow:0 0 20px rgba(32,230,255,.25)}
+body.kb-terminal-page .telemetry-cell,
+body.kb-terminal-page .plan,
+body.kb-terminal-page .quote,
+body.kb-terminal-page .id-cell,
+body.kb-terminal-page .identity-main{
+  border-color:rgba(32,230,255,.11)!important;
+  background:rgba(5,12,29,.65)!important;
+}
+body.kb-terminal-page .telemetry-cell span,
+body.kb-terminal-page .plan-title,
+body.kb-terminal-page .plan-item span,
+body.kb-terminal-page .quote span,
+body.kb-terminal-page .id-cell span{color:#8294b1!important}
+body.kb-terminal-page .telemetry-cell strong,
+body.kb-terminal-page .plan-item strong,
+body.kb-terminal-page .quote strong,
+body.kb-terminal-page .id-cell strong{color:#dce9ff!important}
+body.kb-terminal-page .market-price{color:#f6d17f!important;text-shadow:0 0 14px rgba(246,189,74,.18)}
+body.kb-terminal-page .identity-state{color:#68f0bb!important;text-shadow:0 0 15px rgba(53,240,176,.16)}
+
+/* Trading tables: restrained color and readable numbers. */
+body.kb-terminal-page .table th,
+body.kb-terminal-page .history-table th,
+body.kb-terminal-page .position-table th{
+  color:#8a9bb8!important;
+  background:rgba(7,14,33,.96)!important;
+  border-bottom-color:rgba(32,230,255,.14)!important;
+}
+body.kb-terminal-page .table td,
+body.kb-terminal-page .history-table td,
+body.kb-terminal-page .position-table td{
+  color:#d0dced!important;
+  border-bottom-color:rgba(255,255,255,.055)!important;
+}
+body.kb-terminal-page :is(.table tbody tr,.history-table tbody tr,.position-table tbody tr):hover td{
+  background:rgba(32,230,255,.035)!important;
+}
+body.kb-terminal-page .position-toolbar{
+  border-bottom-color:rgba(32,230,255,.09)!important;
+  background:rgba(32,230,255,.018)!important;
+}
+body.kb-terminal-page .position-led{
+  border-color:rgba(53,240,176,.17)!important;
+  background:rgba(53,240,176,.045)!important;
+}
+body.kb-terminal-page .position-table td.symbol{color:#f1f6ff!important}
+body.kb-terminal-page .position-table td.type-buy,
+body.kb-terminal-page .position-table td.pnl-positive{color:#53efb4!important}
+body.kb-terminal-page .position-table td.type-sell,
+body.kb-terminal-page .position-table td.pnl-negative{color:#ff7c97!important}
+body.kb-terminal-page .risk-meter{background:rgba(255,255,255,.085)!important}
+body.kb-terminal-page .risk-meter i{
+  background:linear-gradient(90deg,var(--kte-cyan),var(--kte-violet),var(--kte-pink))!important;
+  box-shadow:0 0 12px rgba(32,230,255,.22);
+}
+body.kb-terminal-page .risk-value{color:#e4edff!important}
+body.kb-terminal-page .risk-name{color:#d3def1!important}
+body.kb-terminal-page .risk-detail{color:#899bb8!important}
+body.kb-terminal-page .activity time{color:#8395b2!important}
+body.kb-terminal-page .activity span{color:#b7c7de!important}
+body.kb-terminal-page .terminal-footer{
+  border-color:rgba(32,230,255,.13)!important;
+  background:linear-gradient(100deg,rgba(9,17,40,.97),rgba(4,9,24,.98))!important;
+}
+body.kb-terminal-page .terminal-footer-brand{color:#f1d18a!important}
+body.kb-terminal-page .terminal-footer-center{color:#92a6c4!important}
+body.kb-terminal-page .terminal-footer-status{color:#8cefc7!important}
+
+/* Toast remains above the visual treatment and keeps its JS behaviour. */
+body.kb-terminal-page .toast{
+  border-color:rgba(32,230,255,.20)!important;
+  background:rgba(7,12,31,.97)!important;
+  box-shadow:0 18px 50px rgba(0,0,0,.48),0 0 24px rgba(32,230,255,.07)!important;
+}
+
+/* Preserve all existing interaction states and layouts on smaller screens. */
+@media(max-width:1180px){
+  body.kb-terminal-page .hero{grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr)}
+}
+@media(max-width:900px){
+  body.kb-terminal-page .hero{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  body.kb-terminal-page .hero-main{padding:23px 19px}
+  body.kb-terminal-page #engineHero::after{right:-172px;width:300px;height:300px;opacity:.7}
+  body.kb-terminal-page .section-title{font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-terminal-page .topbar::after,
+  body.kb-terminal-page .brand-mark,
+  body.kb-terminal-page .hero-main::after,
+  body.kb-terminal-page .hero h1 .gradient,
+  body.kb-terminal-page #engineHero::after,
+  body.kb-terminal-page .it-panel::before{
+    animation:none!important;
+  }
+  body.kb-terminal-page .sync,
+  body.kb-terminal-page .metric{transition:none!important}
+}
