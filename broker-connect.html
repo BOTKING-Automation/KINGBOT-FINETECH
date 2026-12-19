@@ -477,8 +477,8 @@ function textFor(){
   if(selected!=="deriv")$("flowStatus").textContent=step===1?"Waiting for broker account confirmation.":step===2?(selected==="exness"?"Create or manage the Exness API key in Key Management, then return with the issued credentials.":(native?"Native API authorization is selected for this broker.":"Bridge credential entry is ready.")):(step===3?"Choose one account to continue.":"Account authorization is ready.");
 }
 function selectBroker(slug){
-  if(activeConnection?.connected){
-    setStatus("BROKER LOCK ACTIVE · Disconnect "+String(activeConnection.broker||"the current broker").toUpperCase()+" account before connecting another broker or account.");
+  if(activeConnection?.connected && slug!=="mt5-bridge"){
+    setStatus("BROKER LOCK ACTIVE · Disconnect "+String(activeConnection.broker||"the current broker").toUpperCase()+" account before connecting another broker or account. The MT5 tile remains available so you can review the explicit switch flow.");
     return;
   }
   const card=document.querySelector('.broker[data-broker="'+slug+'"]');
@@ -1109,7 +1109,7 @@ function applyExecutionMode(){
     const demo=card.dataset.capDemo==="yes",live=card.dataset.capLive==="yes";
     const connect=card.querySelector(".connect");
     const allowed=selectedExecution==="LIVE"?live:demo;
-    connect.disabled=!allowed || Boolean(activeConnection?.connected);
+    connect.disabled=!allowed || (Boolean(activeConnection?.connected) && card.dataset.broker!=="mt5-bridge");
     connect.textContent=allowed
       ? (selectedExecution==="LIVE"?"CONNECT LIVE":"CONNECT DEMO")
       : (selectedExecution==="LIVE"?"LIVE ADAPTER":"DEMO UNAVAILABLE");
