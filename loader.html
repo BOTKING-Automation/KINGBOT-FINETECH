@@ -404,12 +404,12 @@ import "./system/session.js";
       const state=await session.check({force:true});
 
       if(state?.authenticated && state?.user?.verified){
-        go("index.html?kb-startup=complete");
+        go("command-center.html");
         return;
       }
 
       if(state?.authenticated && state?.user && !state.user.verified){
-        go("verify.html?return="+encodeURIComponent("index.html?kb-startup=complete"));
+        go("verify.html?return="+encodeURIComponent("command-center.html"));
         return;
       }
 
