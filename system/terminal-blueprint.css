@@ -1,0 +1,513 @@
+/* =========================================================
+   KINGBOT FINETECH — TERMINAL BLUEPRINT / TOUCH-FIRST UI
+   Layout and visual system derived from the approved concept.
+   All data and action wiring stays in terminal.html.
+========================================================= */
+:root{
+  --kb-blueprint-ink:#030713;
+  --kb-blueprint-panel:#09152d;
+  --kb-blueprint-cyan:#20e6ff;
+  --kb-blueprint-blue:#347dff;
+  --kb-blueprint-violet:#a66bff;
+  --kb-blueprint-pink:#ff4fd8;
+  --kb-blueprint-gold:#f6bd4a;
+  --kb-blueprint-green:#35f0b0;
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px}
+body.kb-terminal-page{
+  background:
+    radial-gradient(ellipse at 7% 3%,rgba(32,230,255,.13),transparent 28%),
+    radial-gradient(ellipse at 93% 5%,rgba(166,107,255,.15),transparent 30%),
+    radial-gradient(ellipse at 50% 72%,rgba(255,79,216,.045),transparent 38%),
+    linear-gradient(180deg,#030713 0%,#081127 48%,#030713 100%)!important;
+  color:#f0f5ff!important;
+  font-size:14px!important;
+}
+body.kb-terminal-page::before{
+  content:"";display:block!important;position:fixed;inset:0;z-index:-2;pointer-events:none;
+  opacity:.34;
+  background-image:linear-gradient(rgba(32,230,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(32,230,255,.055) 1px,transparent 1px);
+  background-size:52px 52px;
+  transform:none!important;
+  animation:none!important;
+}
+body.kb-terminal-page::after{opacity:.07!important}
+
+/* Top header */
+body.kb-terminal-page .topbar{
+  position:sticky;top:0;z-index:100;
+  border-bottom:1px solid rgba(32,230,255,.18)!important;
+  background:rgba(3,7,19,.91)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.34),0 1px 0 rgba(166,107,255,.08)!important;
+  backdrop-filter:blur(24px) saturate(150%)!important;
+}
+body.kb-terminal-page .topbar-inner{
+  width:calc(100% - 270px)!important;
+  max-width:1740px!important;
+  min-height:78px!important;
+  margin-left:auto!important;
+  margin-right:24px!important;
+  gap:18px!important;
+}
+body.kb-terminal-page .brand{min-width:225px!important;gap:13px!important}
+body.kb-terminal-page .brand-mark{
+  width:46px!important;height:46px!important;border-radius:14px!important;
+  color:#06111d!important;
+  background:linear-gradient(135deg,#f6bd4a 0%,#20e6ff 52%,#a66bff 100%)!important;
+  box-shadow:0 0 20px rgba(32,230,255,.28),0 0 36px rgba(166,107,255,.14)!important;
+  font:900 20px Orbitron,sans-serif!important;
+}
+body.kb-terminal-page .brand-text strong{
+  color:#fff!important;font:900 14px Orbitron,sans-serif!important;
+  letter-spacing:.13em!important;text-shadow:0 0 17px rgba(32,230,255,.23);
+}
+body.kb-terminal-page .brand-text span{
+  color:#9aaac9!important;font:700 9px "JetBrains Mono",monospace!important;
+  letter-spacing:.14em!important;
+}
+body.kb-terminal-page .top-actions{gap:12px!important}
+body.kb-terminal-page .live-status{
+  min-height:38px;padding:9px 13px!important;
+  border-color:rgba(53,240,176,.26)!important;
+  background:linear-gradient(100deg,rgba(53,240,176,.08),rgba(32,230,255,.035))!important;
+  color:#c5ffe9!important;font-size:9px!important;
+  box-shadow:0 0 22px rgba(53,240,176,.055);
+}
+body.kb-terminal-page .live-dot{width:8px!important;height:8px!important}
+body.kb-terminal-page .clock{color:#b4c2dc!important;font-size:10px!important}
+
+/* Sidebar navigation — every item is a real route/anchor. */
+body.kb-terminal-page .nav{
+  position:fixed!important;
+  z-index:90!important;
+  left:17px!important;top:96px!important;bottom:18px!important;
+  width:214px!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:7px!important;
+  padding:17px 12px!important;
+  overflow:auto!important;
+  border:1px solid rgba(32,230,255,.18)!important;
+  border-radius:18px!important;
+  background:
+    radial-gradient(ellipse at 0 0,rgba(32,230,255,.09),transparent 45%),
+    linear-gradient(180deg,rgba(8,17,40,.97),rgba(4,9,24,.98))!important;
+  box-shadow:0 20px 55px rgba(0,0,0,.35),inset 0 0 28px rgba(32,230,255,.025)!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(32,230,255,.25) transparent;
+}
+body.kb-terminal-page .nav::before{
+  content:"COMMAND DECK";
+  display:block;padding:0 10px 12px;margin-bottom:4px;
+  border-bottom:1px solid rgba(32,230,255,.15);
+  color:#7ca0c8;font:800 8px "JetBrains Mono",monospace;
+  letter-spacing:.2em;
+}
+body.kb-terminal-page .nav a{
+  min-height:46px!important;
+  display:flex!important;align-items:center!important;gap:12px!important;
+  padding:10px 11px!important;
+  border:1px solid transparent!important;border-radius:11px!important;
+  color:#aebdd7!important;
+  font:800 9px "JetBrains Mono",monospace!important;
+  letter-spacing:.07em!important;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease!important;
+}
+body.kb-terminal-page .nav a::before{
+  content:"";width:6px;height:6px;flex:0 0 6px;border-radius:50%;
+  background:#53688d;box-shadow:0 0 0 4px rgba(83,104,141,.10);
+}
+body.kb-terminal-page .nav a:hover{
+  transform:translateX(2px)!important;
+  color:#ecfbff!important;
+  border-color:rgba(32,230,255,.20)!important;
+  background:linear-gradient(90deg,rgba(32,230,255,.085),rgba(166,107,255,.045))!important;
+  box-shadow:0 0 20px rgba(32,230,255,.055)!important;
+}
+body.kb-terminal-page .nav a.active{
+  color:#fff!important;
+  border-color:rgba(32,230,255,.38)!important;
+  background:linear-gradient(100deg,rgba(32,230,255,.14),rgba(71,125,255,.07),rgba(166,107,255,.07))!important;
+  box-shadow:inset 3px 0 0 #20e6ff,0 0 24px rgba(32,230,255,.085)!important;
+}
+body.kb-terminal-page .nav a.active::before{
+  background:#20e6ff;box-shadow:0 0 12px #20e6ff,0 0 0 4px rgba(32,230,255,.12);
+}
+@media(min-width:761px){
+  body.kb-terminal-page #kb-compact-nav{display:none!important}
+}
+
+/* Main canvas reserves space for the side rail. */
+body.kb-terminal-page .shell{
+  width:calc(100% - 274px)!important;
+  max-width:1740px!important;
+  margin:0 22px 0 auto!important;
+  padding:22px 0 38px!important;
+}
+body.kb-terminal-page .section{margin-top:18px!important}
+body.kb-terminal-page .section-head{margin-bottom:12px!important}
+body.kb-terminal-page .section-title{
+  color:#f0f6ff!important;font:900 15px Orbitron,sans-serif!important;
+  letter-spacing:.075em!important;text-shadow:0 0 17px rgba(32,230,255,.11);
+}
+body.kb-terminal-page .section-sub{
+  color:#97a9c7!important;font-size:12px!important;line-height:1.55!important;
+}
+body.kb-terminal-page .section-code{
+  color:#9c9cc4!important;font-size:9px!important;
+}
+
+/* Hero: robot energy stage occupies a fixed position, separate from live data. */
+body.kb-terminal-page .hero{
+  grid-template-columns:minmax(0,1.32fr) minmax(330px,.68fr)!important;
+  gap:15px!important;margin-top:0!important;
+}
+body.kb-terminal-page .hero-main,
+body.kb-terminal-page .hero-engine{
+  min-height:310px!important;
+  border:1px solid rgba(32,230,255,.22)!important;
+  border-radius:21px!important;
+  background:
+    radial-gradient(ellipse at 6% 0%,rgba(32,230,255,.10),transparent 45%),
+    radial-gradient(ellipse at 100% 95%,rgba(166,107,255,.085),transparent 48%),
+    linear-gradient(145deg,rgba(11,21,47,.97),rgba(4,9,24,.99))!important;
+  box-shadow:0 22px 62px rgba(0,0,0,.37),inset 0 1px 0 rgba(255,255,255,.055),inset 0 0 35px rgba(32,230,255,.025)!important;
+  animation:none!important;
+}
+body.kb-terminal-page .hero-main{
+  padding:clamp(24px,2.7vw,38px)!important;
+  padding-right:38%!important;
+  justify-content:center;
+}
+body.kb-terminal-page .hero-main .eyebrow,
+body.kb-terminal-page .hero-main h1,
+body.kb-terminal-page .hero-main .hero-copy,
+body.kb-terminal-page .hero-main .hero-actions,
+body.kb-terminal-page .hero-main .hero-tags{
+  position:relative;z-index:3;
+}
+body.kb-terminal-page .hero-main .eyebrow{
+  color:#9cefff!important;font-size:10px!important;letter-spacing:.15em!important;
+}
+body.kb-terminal-page .hero-main h1{
+  max-width:760px!important;
+  font:900 clamp(34px,3.4vw,52px)/1.06 Orbitron,sans-serif!important;
+  letter-spacing:-.045em!important;color:#f6f8ff!important;
+  text-shadow:0 0 23px rgba(32,230,255,.12);
+}
+body.kb-terminal-page .hero-main .gradient{
+  background:linear-gradient(100deg,#fff0c6,#f6bd4a 25%,#ff75d6 48%,#a66bff 72%,#61edff)!important;
+  background-size:220% 100%!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+  animation:kbBlueprintSpectrum 9s ease-in-out infinite!important;
+}
+@keyframes kbBlueprintSpectrum{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+body.kb-terminal-page .hero-main .hero-copy{
+  max-width:650px!important;color:#b4c4df!important;
+  font-size:14px!important;line-height:1.75!important;
+}
+body.kb-terminal-page .hero-main .hero-tag{
+  padding:7px 10px!important;border-color:rgba(32,230,255,.18)!important;
+  color:#a8c4de!important;font-size:8px!important;
+  background:linear-gradient(100deg,rgba(32,230,255,.055),rgba(166,107,255,.045))!important;
+}
+body.kb-terminal-page .terminal-hero-visual{
+  position:absolute;z-index:1;
+  top:50%;right:-2%;width:40%;height:112%;
+  display:grid;place-items:center;
+  transform:translateY(-50%);
+  pointer-events:none;isolation:isolate;
+}
+body.kb-terminal-page .terminal-hero-visual::before{
+  content:"";position:absolute;z-index:-1;
+  width:92%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(32,230,255,.22),rgba(166,107,255,.09) 42%,transparent 70%);
+  filter:blur(22px);
+  animation:kbBlueprintCorePulse 5s ease-in-out infinite!important;
+}
+@keyframes kbBlueprintCorePulse{0%,100%{opacity:.52;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+body.kb-terminal-page .terminal-hero-visual img{
+  position:relative;z-index:2;width:100%;height:100%;
+  object-fit:contain;object-position:center;
+  filter:drop-shadow(0 0 15px rgba(32,230,255,.45)) drop-shadow(0 0 34px rgba(166,107,255,.24)) drop-shadow(0 20px 30px rgba(0,0,0,.43));
+  animation:kbBlueprintRobotFloat 6s ease-in-out infinite!important;
+}
+@keyframes kbBlueprintRobotFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.018)}}
+body.kb-terminal-page .terminal-hero-orbit{
+  position:absolute;z-index:1;width:96%;aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(32,230,255,.26);
+  box-shadow:0 0 25px rgba(32,230,255,.07),inset 0 0 24px rgba(166,107,255,.055);
+  animation:kbBlueprintOrbit 30s linear infinite!important;
+}
+body.kb-terminal-page .terminal-hero-orbit::before{
+  content:"";position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid transparent;border-top-color:#20e6ff;border-right-color:rgba(166,107,255,.7);
+  filter:drop-shadow(0 0 8px rgba(32,230,255,.85));
+}
+body.kb-terminal-page .terminal-hero-orbit.orbit-two{
+  width:74%;border-style:dashed;border-color:rgba(255,79,216,.24);
+  animation:kbBlueprintOrbitReverse 24s linear infinite!important;
+}
+body.kb-terminal-page .terminal-hero-orbit.orbit-two::before{
+  border-top-color:#ff4fd8;border-right-color:rgba(246,189,74,.7);
+  filter:drop-shadow(0 0 8px rgba(255,79,216,.75));
+}
+@keyframes kbBlueprintOrbit{to{transform:rotate(360deg)}}
+@keyframes kbBlueprintOrbitReverse{to{transform:rotate(-360deg)}}
+body.kb-terminal-page .terminal-hero-spark{
+  position:absolute;z-index:3;width:7px;height:7px;border-radius:50%;
+  background:#b8f8ff;box-shadow:0 0 10px #20e6ff,0 0 24px rgba(32,230,255,.75);
+  animation:kbBlueprintSpark 2.7s ease-in-out infinite!important;
+}
+body.kb-terminal-page .terminal-hero-spark.spark-two{
+  background:#ffc5ef;box-shadow:0 0 10px #ff4fd8,0 0 23px rgba(255,79,216,.75);animation-delay:-1.1s!important;
+}
+body.kb-terminal-page .terminal-hero-spark.spark-three{
+  background:#ffe8aa;box-shadow:0 0 10px #f6bd4a,0 0 23px rgba(246,189,74,.7);animation-delay:-1.8s!important;
+}
+@keyframes kbBlueprintSpark{0%,100%{opacity:.32;transform:scale(.7)}50%{opacity:1;transform:scale(1.35)}}
+
+/* Active engine stays a real account-bound data panel. */
+body.kb-terminal-page .hero-engine{
+  padding:22px!important;
+  background:
+    radial-gradient(ellipse at 92% 10%,rgba(32,230,255,.16),transparent 39%),
+    radial-gradient(ellipse at 100% 100%,rgba(255,79,216,.09),transparent 42%),
+    linear-gradient(145deg,#0c1935,#050a1e)!important;
+}
+body.kb-terminal-page .engine-head,
+body.kb-terminal-page .engine-name,
+body.kb-terminal-page .engine-grid,
+body.kb-terminal-page .engine-foot{position:relative;z-index:2}
+body.kb-terminal-page .engine-name{font-size:24px!important;color:#f4f8ff!important}
+body.kb-terminal-page .engine-lock{font-size:9px!important;color:#9cefff!important}
+body.kb-terminal-page .engine-cell{
+  border-color:rgba(32,230,255,.15)!important;
+  background:rgba(4,11,29,.72)!important;padding:12px!important;
+}
+body.kb-terminal-page .engine-cell span{font-size:9px!important;color:#8ca3c4!important}
+body.kb-terminal-page .engine-cell strong{font-size:12px!important;color:#edf6ff!important}
+
+/* Live source strip */
+body.kb-terminal-page .sync-grid{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important;margin-top:14px!important;
+}
+body.kb-terminal-page .sync{
+  min-height:94px!important;padding:14px!important;
+  border-color:rgba(32,230,255,.15)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,rgba(12,22,48,.96),rgba(5,10,27,.98))!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.24),inset 0 0 22px rgba(32,230,255,.02)!important;
+}
+body.kb-terminal-page .sync-label,
+body.kb-terminal-page .sync-state,
+body.kb-terminal-page .sync-time{font-size:9px!important}
+body.kb-terminal-page .sync-main{font-size:11px!important;color:#e1edff!important}
+
+/* IT console / bot fleet */
+body.kb-terminal-page .it-panel,
+body.kb-terminal-page .panel,
+body.kb-terminal-page .history-panel{
+  border-color:rgba(32,230,255,.16)!important;border-radius:18px!important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(166,107,255,.055),transparent 45%),
+    linear-gradient(145deg,rgba(10,19,43,.97),rgba(4,9,25,.99))!important;
+  box-shadow:0 16px 44px rgba(0,0,0,.29),inset 0 1px rgba(255,255,255,.04)!important;
+}
+body.kb-terminal-page .panel-head{border-bottom-color:rgba(32,230,255,.13)!important}
+body.kb-terminal-page .panel-head .section-title{font-size:14px!important}
+body.kb-terminal-page .it-title{font-size:12px!important;letter-spacing:.1em!important}
+body.kb-terminal-page .it-sub{font-size:9px!important;color:#8ca1c1!important}
+body.kb-terminal-page .it-cell .k,
+body.kb-terminal-page .it-mini span{font-size:9px!important;color:#91a5c4!important}
+body.kb-terminal-page .it-cell .v,
+body.kb-terminal-page .it-mini strong{font-size:13px!important;color:#e3ecff!important}
+body.kb-terminal-page .it-cell .micro,
+body.kb-terminal-page .it-command{font-size:8px!important}
+body.kb-terminal-page .it-tape-item span{font-size:8px!important;color:#8ea1bf!important}
+body.kb-terminal-page .it-tape-item strong{font-size:11px!important;color:#e5efff!important}
+body.kb-terminal-page .it-log-row{font-size:9px!important}
+body.kb-terminal-page .it-log-row .msg{color:#b4c5e0!important}
+body.kb-terminal-page #botFleetGrid .fleet-name{font-size:9px!important}
+body.kb-terminal-page #botFleetGrid .fleet-state{font-size:8px!important}
+body.kb-terminal-page #botFleetGrid .fleet-meta{font-size:8px!important}
+
+/* Larger account values and status labels */
+body.kb-terminal-page .metric{
+  border-color:rgba(32,230,255,.15)!important;border-radius:17px!important;
+  padding:18px!important;
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(32,230,255,.07),transparent 47%),
+    linear-gradient(145deg,rgba(13,23,49,.97),rgba(5,10,27,.99))!important;
+  box-shadow:0 13px 35px rgba(0,0,0,.28),inset 0 0 24px rgba(32,230,255,.02)!important;
+}
+body.kb-terminal-page .metric-label{font-size:10px!important;color:#8ea4c4!important;letter-spacing:.11em!important}
+body.kb-terminal-page .metric-icon{font-size:12px!important;color:#8eefff!important}
+body.kb-terminal-page .metric-value{font-size:clamp(22px,1.7vw,30px)!important;color:#f2f6ff}
+body.kb-terminal-page .metric-note{font-size:8px!important;color:#8498b8!important}
+body.kb-terminal-page .metric-value.gold{color:#f7d487!important}
+body.kb-terminal-page .metric-value.cyan{color:#7ceeff!important}
+body.kb-terminal-page .metric-value.green{color:#5af0b6!important}
+
+/* Chart becomes a primary workspace region. */
+body.kb-terminal-page .live-chart-panel{border-radius:19px!important}
+body.kb-terminal-page .live-chart-wrap{
+  min-height:405px!important;height:405px!important;
+  background:
+    radial-gradient(ellipse at 70% 10%,rgba(32,230,255,.07),transparent 42%),
+    linear-gradient(180deg,rgba(5,13,32,.98),rgba(2,7,20,.99))!important;
+}
+body.kb-terminal-page #tickChart{width:100%!important;height:100%!important;min-height:380px!important}
+body.kb-terminal-page .live-chart-overlay{
+  border-color:rgba(32,230,255,.2)!important;border-radius:12px!important;
+  background:rgba(4,10,29,.90)!important;backdrop-filter:blur(14px);
+}
+body.kb-terminal-page .live-chart-overlay span{font-size:9px!important}
+body.kb-terminal-page .live-chart-overlay strong{font-size:22px!important;color:#f8d486!important}
+
+/* Broker / active bot / market blocks */
+body.kb-terminal-page .big-status,
+body.kb-terminal-page .signal-box,
+body.kb-terminal-page .identity-main,
+body.kb-terminal-page .identity-grid .id-cell,
+body.kb-terminal-page .telemetry-cell,
+body.kb-terminal-page .plan,
+body.kb-terminal-page .quote{
+  border-color:rgba(32,230,255,.13)!important;
+  background:rgba(5,12,30,.72)!important;
+}
+body.kb-terminal-page .status-word{font-size:13px!important}
+body.kb-terminal-page .status-note{font-size:9px!important;color:#91a3c2!important}
+body.kb-terminal-page .signal-name{font-size:24px!important;color:#8cefff!important;text-shadow:0 0 20px rgba(32,230,255,.25)}
+body.kb-terminal-page .signal-label{font-size:9px!important;color:#8a9fbe!important}
+body.kb-terminal-page .signal-score{font-size:10px!important;color:#a4b4cf!important}
+body.kb-terminal-page .telemetry-cell span,
+body.kb-terminal-page .plan-item span{font-size:8px!important;color:#91a5c4!important}
+body.kb-terminal-page .telemetry-cell strong,
+body.kb-terminal-page .plan-item strong{font-size:11px!important;color:#e5efff!important}
+body.kb-terminal-page .identity-state{font-size:20px!important;color:#5af0b6!important}
+body.kb-terminal-page .identity-note{font-size:9px!important;color:#98a9c7!important}
+body.kb-terminal-page .id-cell span,
+body.kb-terminal-page .quote span{font-size:8px!important;color:#8da1c1!important}
+body.kb-terminal-page .id-cell strong,
+body.kb-terminal-page .quote strong{font-size:10px!important;color:#e5efff!important}
+body.kb-terminal-page .market-symbol{font-size:21px!important}
+body.kb-terminal-page .market-price{font-size:22px!important;color:#f6d17f!important}
+
+/* Table reading and touch targets */
+body.kb-terminal-page .table th,
+body.kb-terminal-page .history-table th,
+body.kb-terminal-page .position-table th{
+  padding:12px 13px!important;font-size:9px!important;
+  color:#91a6c7!important;background:rgba(6,13,32,.97)!important;
+  border-bottom-color:rgba(32,230,255,.15)!important;
+}
+body.kb-terminal-page .table td,
+body.kb-terminal-page .history-table td,
+body.kb-terminal-page .position-table td{
+  padding:13px!important;font-size:10px!important;line-height:1.5!important;
+  color:#d9e3f5!important;border-bottom-color:rgba(255,255,255,.06)!important;
+}
+body.kb-terminal-page .pill{font-size:8px!important;padding:5px 7px!important}
+body.kb-terminal-page .close-position-btn{
+  min-height:34px!important;padding:7px 11px!important;font-size:8px!important;
+}
+body.kb-terminal-page .history-select,
+body.kb-terminal-page .history-refresh,
+body.kb-terminal-page .sync-button{
+  min-height:40px!important;padding:9px 13px!important;font-size:9px!important;
+}
+body.kb-terminal-page .risk-name{font-size:10px!important;color:#e0eaff!important}
+body.kb-terminal-page .risk-detail{font-size:9px!important;color:#94a8c7!important}
+body.kb-terminal-page .risk-value{font-size:12px!important;color:#f2f6ff!important}
+body.kb-terminal-page .activity time{font-size:8px!important}
+body.kb-terminal-page .activity span{font-size:9px!important;line-height:1.6!important}
+body.kb-terminal-page .empty strong{font-size:11px!important}
+body.kb-terminal-page .empty span{font-size:9px!important;line-height:1.6!important}
+body.kb-terminal-page .btn{min-height:44px!important;padding:12px 16px!important;font-size:10px!important}
+body.kb-terminal-page :is(button,a,select,input){touch-action:manipulation}
+body.kb-terminal-page :is(button,a,select){-webkit-tap-highlight-color:rgba(32,230,255,.12)}
+body.kb-terminal-page :is(button,a,select):focus-visible{
+  outline:2px solid #20e6ff!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(32,230,255,.12)!important;
+}
+
+/* Footer */
+body.kb-terminal-page .terminal-footer{
+  border-color:rgba(32,230,255,.15)!important;
+  background:linear-gradient(100deg,rgba(8,17,40,.97),rgba(4,9,24,.98))!important;
+}
+body.kb-terminal-page .terminal-footer-brand{color:#f4d184!important;font-size:10px!important}
+body.kb-terminal-page .terminal-footer-center,
+body.kb-terminal-page .terminal-footer-status{font-size:8px!important}
+
+/* Tablet: compact rail, maintain useful chart area. */
+@media(max-width:1180px) and (min-width:761px){
+  body.kb-terminal-page .nav{width:68px!important;padding:12px 8px!important;align-items:center!important;overflow:visible!important}
+  body.kb-terminal-page .nav::before{content:"KB";font-size:9px;text-align:center;padding:0 0 12px}
+  body.kb-terminal-page .nav a{width:48px!important;justify-content:center!important;padding:10px!important;font-size:0!important}
+  body.kb-terminal-page .nav a::before{width:8px;height:8px;flex-basis:8px}
+  body.kb-terminal-page .shell{width:calc(100% - 110px)!important;margin-right:18px!important}
+  body.kb-terminal-page .topbar-inner{width:calc(100% - 110px)!important;margin-right:18px!important}
+  body.kb-terminal-page .hero{grid-template-columns:minmax(0,1.1fr) minmax(290px,.9fr)!important}
+  body.kb-terminal-page .hero-main{padding-right:34%!important}
+  body.kb-terminal-page .hero-main h1{font-size:clamp(30px,3.2vw,40px)!important}
+  body.kb-terminal-page .sync-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.kb-terminal-page .live-chart-wrap{height:350px!important;min-height:350px!important}
+}
+/* Mobile: drawer from the shared KINGBOT nav, no clipped page content. */
+@media(max-width:760px){
+  body.kb-terminal-page .topbar-inner{
+    width:calc(100% - 26px)!important;margin:0 auto!important;min-height:68px!important;
+  }
+  body.kb-terminal-page .brand{min-width:0!important}
+  body.kb-terminal-page .brand-mark{width:40px!important;height:40px!important}
+  body.kb-terminal-page .brand-text strong{font-size:11px!important}
+  body.kb-terminal-page .brand-text span{font-size:7px!important}
+  body.kb-terminal-page .nav{display:none!important}
+  body.kb-terminal-page .shell{
+    width:calc(100% - 24px)!important;max-width:none!important;
+    margin:0 auto!important;padding:14px 0 26px!important;
+  }
+  body.kb-terminal-page .hero{grid-template-columns:1fr!important;gap:11px!important}
+  body.kb-terminal-page .hero-main{
+    min-height:360px!important;padding:23px 19px!important;padding-right:28%!important;
+  }
+  body.kb-terminal-page .hero-main h1{font-size:clamp(28px,7.3vw,42px)!important}
+  body.kb-terminal-page .hero-main .hero-copy{font-size:12px!important}
+  body.kb-terminal-page .terminal-hero-visual{width:54%;height:88%;right:-5%;opacity:.68}
+  body.kb-terminal-page .hero-engine{min-height:0!important;padding:18px!important}
+  body.kb-terminal-page .sync-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  body.kb-terminal-page .it-console,
+  body.kb-terminal-page .main-grid,
+  body.kb-terminal-page .history-console,
+  body.kb-terminal-page .tables,
+  body.kb-terminal-page .risk-grid{grid-template-columns:1fr!important}
+  body.kb-terminal-page .side-stack{grid-template-columns:1fr!important}
+  body.kb-terminal-page .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.kb-terminal-page .live-chart-wrap{height:300px!important;min-height:300px!important}
+  body.kb-terminal-page #tickChart{min-height:280px!important}
+  body.kb-terminal-page .terminal-footer{grid-template-columns:1fr!important;gap:9px!important}
+  body.kb-terminal-page .terminal-footer-center,
+  body.kb-terminal-page .terminal-footer-status{text-align:left!important}
+  body.kb-terminal-page #kb-compact-nav .kb-fintech-logo{display:none!important}
+  body.kb-terminal-page #kb-compact-nav{top:10px!important;right:10px!important}
+  body.kb-terminal-page .top-actions{padding-right:54px!important}
+}
+@media(max-width:440px){
+  body.kb-terminal-page .hero-main{min-height:390px!important;padding-right:20%!important}
+  body.kb-terminal-page .terminal-hero-visual{width:62%;right:-9%;opacity:.48}
+  body.kb-terminal-page .metric-value{font-size:20px!important}
+  body.kb-terminal-page .metric{padding:14px!important}
+  body.kb-terminal-page .section-title{font-size:12px!important}
+  body.kb-terminal-page .section-sub{font-size:10px!important}
+  body.kb-terminal-page .sync-grid{gap:7px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-terminal-page .nav a,
+  body.kb-terminal-page .metric,
+  body.kb-terminal-page .sync{transition:none!important}
+  body.kb-terminal-page .hero-main .gradient,
+  body.kb-terminal-page .terminal-hero-visual::before,
+  body.kb-terminal-page .terminal-hero-visual img,
+  body.kb-terminal-page .terminal-hero-orbit,
+  body.kb-terminal-page .terminal-hero-spark{animation:none!important}
+}
