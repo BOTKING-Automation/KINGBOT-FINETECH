@@ -454,8 +454,8 @@ async function check(){
    sessionStorage.removeItem("verification_email");sessionStorage.removeItem("signup_email");
    try{sessionStorage.setItem("KINGBOT_AUTH_HANDOFF","1");}catch{}
    show("Email verified successfully. Opening KINGBOT...","success");
-   const rawReturn=new URLSearchParams(location.search).get("return")||"index.html";
-   let destination="index.html";
+   const rawReturn=new URLSearchParams(location.search).get("return")||"command-center.html";
+   let destination="command-center.html";
    try{
     const u=new URL(rawReturn,location.href);
     const lower=u.pathname.toLowerCase();
