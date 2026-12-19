@@ -15,6 +15,15 @@
     const from=window.KINGBOT_API?.baseUrl||window.KINGBOT_FIREBASE?.API_BASE||"";
     return String(from||"").replace(/\/$/,"");
   };
+  const apiUrl=(path)=>{
+    const base=apiBase();
+    if(!base)throw new Error("KINGBOT_API_BASE_UNAVAILABLE");
+    const value=String(path||"");
+    // The configured base already ends in /api. Absolute /api/... routes
+    // must be resolved from the origin to avoid a duplicated /api/api prefix.
+    if(value.startsWith("/api/"))return new URL(value,new URL(base).origin).href;
+    return base+(value.startsWith("/")?value:"/"+value);
+  };
   const emit=(reason)=>{
     state.updatedAt=Date.now();
     const snapshot=Object.freeze({
@@ -39,7 +48,7 @@
       const headers=new Headers(opts.headers||{});
       headers.set("Accept","application/json");
       if(t)headers.set("Authorization","Bearer "+t);
-      const res=await fetch(apiBase()+path,{...opts,headers,cache:"no-store"});
+      const res=await fetch(apiUrl(path),{...opts,headers,cache:"no-store"});
       if(!res.ok)throw new Error("HTTP_"+res.status+"_"+path);
       return res.json();
     })().finally(()=>inflight.delete(key));
