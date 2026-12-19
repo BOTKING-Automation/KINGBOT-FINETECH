@@ -739,7 +739,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
-  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=1">
+  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261219-ref">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -747,19 +747,10 @@ body.kb-terminal-page > .toast{position:fixed!important}
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html" aria-label="KINGBOT home">
-      <div class="brand-mark">K</div>
-      <div class="brand-text"><strong>KINGBOT FINETECH</strong><span>INSTITUTIONAL AI TRADING</span></div>
+      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 48" role="presentation"><path d="M5 12 L18 25 L28 5 L38 25 L51 12 L56 34 L8 34 Z" fill="#f7c64d" stroke="#fff0a6" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 36 H56 L52 42 H12 Z" fill="#b97719" stroke="#ffd66d" stroke-width="1.2"/><circle cx="5" cy="10" r="3.4" fill="#fff2ae"/><circle cx="28" cy="4" r="3.4" fill="#fff2ae"/><circle cx="51" cy="10" r="3.4" fill="#fff2ae"/></svg></div>
+      <div class="brand-text"><strong>KINGBOT FINETECH</strong><span>TRADE SMARTER · WIN BIGGER</span></div>
     </a>
-    <nav class="nav" aria-label="Primary">
-      <a href="command-center.html">DASHBOARD</a>
-      <a href="markets.html">MARKETS</a>
-      <a href="bots.html">BOT CONTROL</a>
-      <a href="broker-connect.html">BROKER CONNECT</a>
-      <a href="ai.html">AI INTELLIGENCE</a>
-      <a href="analytics.html">ANALYTICS</a>
-      <a href="terminal.html" class="active" aria-current="page">TERMINAL</a>
-      <a href="settings.html">SETTINGS</a>
-    </nav>
+nav>
     <div class="top-actions">
       <div class="live-status"><i class="live-dot"></i><span id="topStatus">CONNECTING</span></div>
       <span class="clock mono" id="clock">--:--:--</span>
@@ -771,9 +762,9 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <section class="hero">
     <div class="hero-main">
       <div class="terminal-hero-copy">
-      <div class="eyebrow"><i></i>INSTITUTIONAL AI TRADING TERMINAL</div>
-            <h1>Trade smarter.<br><span class="gradient">See the market differently.</span><br>Stay in control.</h1>
-            <p class="hero-copy">One command center for live broker connectivity, AI bot intelligence, account performance, market movement and risk. Every displayed trading value is sourced from your connected systems.</p>
+      <div class="eyebrow"><i></i>TRADE SMARTER · WIN BIGGER</div>
+            <h1><span class="gradient">KINGBOT AI</span> TRADING TERMINAL</h1>
+            <p class="hero-copy">Live broker data · AI intelligence · risk-aware execution</p>
             <div class="hero-actions">
               <a class="btn primary" href="bots.html">MANAGE BOTS →</a>
               <a class="btn secondary" href="broker-connect.html">MANAGE BROKER</a>
@@ -783,6 +774,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
               <span class="hero-tag">LIVE DATA FIRST</span><span class="hero-tag">NO FAKE BALANCES</span><span class="hero-tag">BROKER PRICES</span><span class="hero-tag">AUTO REFRESH</span>
             </div>
       </div>
+            <div class="terminal-world-globe" aria-hidden="true"><span></span></div>
             <div class="terminal-hero-visual" aria-hidden="true">
         <svg class="terminal-energy-rings" viewBox="0 0 640 640" aria-hidden="true">
           <defs>
@@ -856,12 +848,17 @@ body.kb-terminal-page > .toast{position:fixed!important}
       </div>
     </div>
 
-    <div class="hero-engine" id="engineHero">
-      <div class="engine-head">
-        <div><div class="kicker">ACTIVE BOT</div><div class="engine-lock">SAVED TO YOUR ACCOUNT</div></div>
+    <aside class="hero-engine" id="engineHero" aria-label="Live broker account summary">
+      <div class="account-hero-heading">
+        <div><div class="kicker">ACCOUNT BALANCE</div><div class="hero-account-balance" id="heroBalance">—</div></div>
         <div class="state-pill" id="heroStatePill"><span class="mini-dot"></span><span id="heroState">SYNCING</span></div>
       </div>
-      <div class="engine-name" id="heroEngineName">READING SAVED ENGINE…</div>
+      <div class="hero-account-grid">
+        <div class="hero-account-cell"><span>EQUITY</span><strong id="heroEquity">—</strong></div>
+        <div class="hero-account-cell"><span>FLOATING P/L</span><strong id="heroFloating">—</strong></div>
+        <div class="hero-account-cell"><span>MARGIN USED</span><strong id="heroMargin">—</strong></div>
+      </div>
+      <div class="hero-bot-heading"><span>ACTIVE KINGBOT</span><strong id="heroEngineName">READING ENGINE…</strong></div>
       <div class="engine-grid">
         <div class="engine-cell"><span>Symbol</span><strong id="heroSymbol">—</strong></div>
         <div class="engine-cell"><span>Timeframe</span><strong id="heroTimeframe">—</strong></div>
@@ -869,6 +866,27 @@ body.kb-terminal-page > .toast{position:fixed!important}
         <div class="engine-cell"><span>Last run</span><strong id="heroLastRun">—</strong></div>
       </div>
       <div class="engine-foot"><span>Saved bot</span><strong id="heroSavedAt">—</strong></div>
+    </aside>
+  </section>
+
+  <section class="terminal-command-dock" aria-label="Terminal shortcuts and live market quote">
+    <nav class="terminal-quick-nav" aria-label="Quick navigation">
+      <a href="command-center.html"><span>⌂</span> Dashboard</a>
+      <a href="markets.html"><span>▥</span> Markets</a>
+      <a href="bots.html"><span>✦</span> Trade</a>
+      <a href="analytics.html"><span>◈</span> Analytics</a>
+      <a href="settings.html"><span>⚙</span> Settings</a>
+    </nav>
+    <div class="terminal-quick-panel">
+      <div class="terminal-quick-actions">
+        <a class="quick-trade-link quick-buy" href="bots.html" title="Open Bot Control to review buy-side execution settings. No order is placed."><strong>BUY ▲</strong><small>BOT CONTROL</small></a>
+        <a class="quick-trade-link quick-sell" href="bots.html" title="Open Bot Control to review sell-side execution settings. No order is placed."><strong>SELL ▼</strong><small>BOT CONTROL</small></a>
+      </div>
+      <div class="terminal-quick-markets">
+        <div class="quick-market-card"><span>SELECTED MARKET</span><strong id="quickSymbol">—</strong><small id="quickPrice">WAITING FOR BROKER QUOTE</small></div>
+        <div class="quick-market-card"><span>BROKER BID</span><strong id="quickBid">—</strong><small>LIVE FEED</small></div>
+        <div class="quick-market-card"><span>BROKER ASK</span><strong id="quickAsk">—</strong><small id="quickFeed">AWAITING FEED</small></div>
+      </div>
     </div>
   </section>
 
@@ -1313,6 +1331,12 @@ body.kb-terminal-page > .toast{position:fixed!important}
     if(priceEl)priceEl.textContent=price===null?"WAITING FOR VERIFIED QUOTE":("BROKER PRICE · "+fmtNumber(price,price>=100?2:5));
     const runtimeEl=$("heroVizRuntime");
     if(runtimeEl)runtimeEl.textContent="ENGINE · "+runtime;
+     const quickSymbol=$("quickSymbol"),quickPrice=$("quickPrice"),quickBid=$("quickBid"),quickAsk=$("quickAsk"),quickFeed=$("quickFeed");
+     if(quickSymbol)quickSymbol.textContent=String(symbol).toUpperCase();
+     if(quickPrice)quickPrice.textContent=price===null?"WAITING FOR VERIFIED QUOTE":fmtNumber(price,price>=100?2:5);
+     if(quickBid)quickBid.textContent=Number.isFinite(bid)?fmtNumber(bid,bid>=100?2:5):"—";
+     if(quickAsk)quickAsk.textContent=Number.isFinite(ask)?fmtNumber(ask,ask>=100?2:5):"—";
+     if(quickFeed)quickFeed.textContent=link==="live"?"LIVE BROKER STREAM":link==="recent"?"LAST QUOTE RECEIVED":"AWAITING FEED";
   }
 
   function itSet(id,value,cls=""){
@@ -1412,10 +1436,15 @@ body.kb-terminal-page > .toast{position:fixed!important}
       $("accountState").style.color="var(--orange)";
       $("accountNote").textContent="The broker did not return an authoritative account snapshot.";
       $("accountBadge").textContent="UNAVAILABLE";
+       for(const id of ["heroBalance","heroEquity","heroFloating","heroMargin"]){const el=$(id);if(el)el.textContent="—";}
       return;
     }
     const currency=a.currency||"";
     $("balance").textContent=fmtMoney(a.balance,currency);$("equity").textContent=fmtMoney(a.equity,currency);$("floatingPnl").textContent=fmtMoney(a.floatingPnl,currency);$("dailyPnl").textContent=fmtMoney(a.dailyPnl,currency);$("margin").textContent=fmtMoney(a.margin,currency);$("freeMargin").textContent=fmtMoney(a.freeMargin,currency);$("positionCount").textContent=Number.isFinite(Number(a.positionCount))?String(a.positionCount):"—";$("drawdown").textContent=Number.isFinite(Number(a.totalDrawdownPct))?Number(a.totalDrawdownPct).toFixed(2)+"%":"—";
+     $("heroBalance").textContent=fmtMoney(a.balance,currency);
+     $("heroEquity").textContent=fmtMoney(a.equity,currency);
+     $("heroFloating").textContent=fmtMoney(a.floatingPnl,currency);
+     $("heroMargin").textContent=fmtMoney(a.margin,currency);
     $("floatingPnl").className="metric-value "+classForPnl(a.floatingPnl);$("dailyPnl").className="metric-value "+classForPnl(a.dailyPnl);
     $("broker").textContent=String(a.broker||"—").toUpperCase();$("accountId").textContent=a.accountId||"—";$("accountType").textContent=String(a.accountType||"—").toUpperCase();$("currency").textContent=currency||"—";$("executionMode").textContent=String(a.executionMode||"—").toUpperCase();$("tradingStatus").textContent=a.tradingEnabled===true?"ENABLED":a.tradingEnabled===false?"DISABLED":"UNKNOWN";
     const mode=String(a.executionMode||"").toUpperCase(),type=String(a.accountType||"").toUpperCase();
