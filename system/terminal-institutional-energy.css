@@ -1357,3 +1357,171 @@ body.kb-terminal-page .pixel-reference-note{position:absolute!important;z-index:
  body.kb-terminal-page .pixel-hit:hover{background:transparent!important}
 }
 @media(prefers-reduced-motion:reduce){body.kb-terminal-page .energy-aura,body.kb-terminal-page .energy-ring,body.kb-terminal-page .energy-particle,body.kb-terminal-page .energy-scan{animation:none!important}}
+
+
+/* Fit pass 2 — align the live overlays to the image's printed panel boundaries. */
+html,body.kb-terminal-page{width:100%!important;height:100%!important;min-height:100%!important}
+body.kb-terminal-page{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:100dvh!important;height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;
+}
+body.kb-terminal-page .shell{
+ width:min(100vw,177.6833dvh)!important;
+ height:min(100dvh,56.2823vw)!important;
+ margin:auto!important;flex:0 0 auto!important;
+}
+body.kb-terminal-page #pixel-perfect-stage{
+ width:100%!important;height:100%!important;aspect-ratio:1672/941!important;
+}
+body.kb-terminal-page .pixel-brand-panel{
+ left:.25%!important;top:.25%!important;width:34.1%!important;height:21.5%!important;
+ padding:.6% .65%!important;gap:1.25%!important;
+}
+body.kb-terminal-page .pixel-brand-panel img{
+ flex:0 0 35%!important;width:35%!important;height:100%!important;max-width:35%!important;
+ object-fit:contain!important;object-position:center!important;
+}
+body.kb-terminal-page .pixel-brand-panel>div{
+ flex:1 1 auto!important;min-width:0!important;gap:5px!important;
+}
+body.kb-terminal-page .pixel-brand-panel strong{
+ font-size:clamp(13px,1.92vw,31px)!important;line-height:1.05!important;
+}
+body.kb-terminal-page .pixel-brand-panel small{
+ font-size:clamp(5px,.58vw,9px)!important;line-height:1.2!important;
+}
+body.kb-terminal-page .pixel-runtime-panel{
+ left:82.35%!important;top:2.65%!important;width:14.8%!important;height:22.1%!important;
+ gap:5%!important;padding:1% .8%!important;
+}
+body.kb-terminal-page .pixel-runtime-panel>div{font-size:clamp(10px,1.24vw,19px)!important}
+body.kb-terminal-page .pixel-runtime-panel time{font-size:clamp(12px,1.36vw,21px)!important}
+body.kb-terminal-page .pixel-runtime-panel small{
+ font-size:clamp(5px,.48vw,8px)!important;line-height:1.25!important;
+}
+body.kb-terminal-page .pixel-balance{left:21.45%!important;top:30.15%!important;width:12.15%!important}
+body.kb-terminal-page .pixel-equity{left:39.95%!important;top:30.15%!important;width:12.15%!important}
+body.kb-terminal-page .pixel-margin-level{left:57.6%!important;top:30.15%!important;width:12.2%!important}
+body.kb-terminal-page .pixel-free-margin{left:77.1%!important;top:30.15%!important;width:12.2%!important}
+body.kb-terminal-page .pixel-account-value{
+ min-height:3.85%!important;height:3.85%!important;
+ font-size:clamp(12px,1.48vw,24px)!important;
+ letter-spacing:-.035em!important;
+}
+body.kb-terminal-page #pixelChartSlot{
+ position:absolute!important;z-index:12!important;
+ left:14.45%!important;top:43.45%!important;width:63.15%!important;height:21.65%!important;
+ display:block!important;overflow:hidden!important;pointer-events:none!important;
+ background:#020b20!important;
+ border:0!important;
+}
+body.kb-terminal-page #pixelChartSlot:before{
+ content:""!important;position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+ background:
+  linear-gradient(rgba(18,125,214,.12) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(18,125,214,.12) 1px,transparent 1px),
+  radial-gradient(ellipse at 55% 35%,rgba(0,115,255,.14),transparent 65%),
+  #020b20!important;
+ background-size:32px 32px,32px 32px,auto,auto!important;
+}
+body.kb-terminal-page #pixelChartSlot #live-market{
+ position:absolute!important;z-index:1!important;inset:0!important;
+ display:block!important;width:100%!important;height:100%!important;min-width:0!important;
+ margin:0!important;padding:0!important;
+}
+body.kb-terminal-page #pixelChartSlot .live-chart-panel{
+ width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;overflow:hidden!important;
+}
+body.kb-terminal-page #pixelChartSlot .live-chart-panel .panel-head{display:none!important}
+body.kb-terminal-page #pixelChartSlot .live-chart-wrap{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;overflow:hidden!important;
+}
+body.kb-terminal-page #pixelChartSlot #tickChart{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-height:0!important;opacity:1!important;
+}
+body.kb-terminal-page #pixelChartSlot .live-chart-overlay{display:none!important}
+body.kb-terminal-page .pixel-chart-waiting{
+ position:absolute!important;z-index:5!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;
+ padding:7px 12px!important;border:1px solid rgba(38,193,255,.42)!important;border-radius:6px!important;
+ color:#a9dcff!important;background:rgba(1,13,34,.9)!important;
+ box-shadow:0 0 15px rgba(0,151,255,.2)!important;
+ font:900 clamp(6px,.62vw,10px) "JetBrains Mono",monospace!important;
+ letter-spacing:.1em!important;white-space:nowrap!important;
+}
+body.kb-terminal-page .pixel-chart-waiting[hidden]{display:none!important}
+body.kb-terminal-page #pixelFleetSlot{
+ left:14.55%!important;top:75.1%!important;width:24.45%!important;height:15.2%!important;
+}
+body.kb-terminal-page #pixelFleetSlot #botFleetGrid{
+ height:100%!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;
+ gap:1px!important;
+}
+body.kb-terminal-page #pixelFleetSlot #botFleetGrid .metric{
+ height:auto!important;min-height:0!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ padding:0 1.25%!important;gap:0 2%!important;
+ background:rgba(1,10,28,.9)!important;
+}
+body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-name{
+ font-size:clamp(6px,.67vw,11px)!important;line-height:1.1!important;
+}
+body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-state{
+ font-size:clamp(5px,.53vw,9px)!important;line-height:1.1!important;
+}
+body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-meta{
+ font-size:clamp(4px,.42vw,7px)!important;line-height:1.15!important;
+}
+body.kb-terminal-page #pixelPositionSlot{
+ left:39.35%!important;top:75.05%!important;width:33.85%!important;height:15.3%!important;
+}
+body.kb-terminal-page #pixelPositionSlot .position-terminal{background:rgba(1,10,28,.96)!important}
+body.kb-terminal-page #pixelPositionSlot .position-table-wrap{height:100%!important}
+body.kb-terminal-page #pixelPositionSlot .position-table{
+ height:100%!important;table-layout:fixed!important;
+}
+body.kb-terminal-page #pixelPositionSlot .position-table th,
+body.kb-terminal-page #pixelPositionSlot .position-table td{
+ font-size:clamp(5px,.49vw,8px)!important;
+ padding:.4% .5%!important;line-height:1.2!important;
+}
+body.kb-terminal-page .pixel-market-live{
+ left:73.85%!important;top:74.55%!important;width:24.65%!important;height:17.1%!important;
+ padding:1.15% 1.25%!important;
+ background:rgba(1,10,28,.97)!important;
+}
+body.kb-terminal-page .market-live-main{padding-bottom:4%!important}
+body.kb-terminal-page .market-live-main span{font-size:clamp(7px,.8vw,13px)!important}
+body.kb-terminal-page .market-live-main strong{font-size:clamp(9px,1vw,16px)!important}
+body.kb-terminal-page .market-live-grid{gap:4%!important}
+body.kb-terminal-page .market-live-grid small{font-size:clamp(5px,.48vw,8px)!important}
+body.kb-terminal-page .market-live-grid strong{font-size:clamp(6px,.62vw,10px)!important}
+body.kb-terminal-page .pixelPositionsBadge{left:65.6%!important;top:70.05%!important}
+@media(max-aspect-ratio:16/10) and (min-width:761px){
+ body.kb-terminal-page .shell{width:min(100vw,177.6833dvh)!important;height:min(100dvh,56.2823vw)!important}
+}
+@media(max-width:760px){
+ body.kb-terminal-page{display:block!important;height:auto!important;min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important}
+ body.kb-terminal-page .shell{width:100vw!important;height:auto!important;min-height:0!important;margin:0 auto!important}
+ body.kb-terminal-page #pixel-perfect-stage{width:100vw!important;height:auto!important;aspect-ratio:1672/941!important}
+ body.kb-terminal-page .pixel-brand-panel{height:21.5%!important}
+ body.kb-terminal-page .pixel-runtime-panel>div{font-size:2.25vw!important}
+ body.kb-terminal-page .pixel-runtime-panel time{font-size:2.5vw!important}
+ body.kb-terminal-page .pixel-runtime-panel small{font-size:1.05vw!important}
+ body.kb-terminal-page .pixel-account-value{font-size:2.35vw!important}
+ body.kb-terminal-page .pixel-chart-waiting{font-size:1vw!important}
+ body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-name{font-size:1.05vw!important}
+ body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-state{font-size:.95vw!important}
+ body.kb-terminal-page #pixelFleetSlot #botFleetGrid .fleet-meta{font-size:.75vw!important}
+ body.kb-terminal-page #pixelPositionSlot .position-table th,body.kb-terminal-page #pixelPositionSlot .position-table td{font-size:.78vw!important}
+ body.kb-terminal-page .pixel-market-live .market-live-main span{font-size:1.15vw!important}
+ body.kb-terminal-page .pixel-market-live .market-live-main strong{font-size:1.25vw!important}
+}
+@media(prefers-reduced-motion:reduce){
+ body.kb-terminal-page .energy-aura,body.kb-terminal-page .energy-ring,body.kb-terminal-page .energy-particle,body.kb-terminal-page .energy-scan{animation:none!important}
+}
