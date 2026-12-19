@@ -739,6 +739,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
+  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=1">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -771,12 +772,75 @@ body.kb-terminal-page > .toast{position:fixed!important}
     <div class="hero-main">
       <div class="eyebrow"><i></i>LIVE ACCOUNT OVERVIEW</div>
       <div class="terminal-hero-visual" aria-hidden="true">
-        <span class="terminal-hero-orbit orbit-one"></span>
-        <span class="terminal-hero-orbit orbit-two"></span>
-        <span class="terminal-hero-spark spark-one"></span>
-        <span class="terminal-hero-spark spark-two"></span>
-        <span class="terminal-hero-spark spark-three"></span>
-        <img src="assets/images/hero-bot.png" alt="" decoding="async" fetchpriority="high">
+        <svg class="terminal-energy-rings" viewBox="0 0 640 640" aria-hidden="true">
+          <defs>
+            <radialGradient id="kbEnergyCoreGradient">
+              <stop offset="0" stop-color="#28e4fb" stop-opacity=".30"/>
+              <stop offset=".42" stop-color="#4b83ff" stop-opacity=".15"/>
+              <stop offset="1" stop-color="#9b69f6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="kbEnergySweepGradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#28e4fb" stop-opacity=".30"/>
+              <stop offset=".55" stop-color="#9b69f6" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#f05bd1" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="kbEnergyGlow">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle class="energy-core-halo" cx="320" cy="320" r="178" fill="url(#kbEnergyCoreGradient)"/>
+          <circle class="energy-ring-base" cx="320" cy="320" r="266"/>
+          <circle class="energy-ring-base" cx="320" cy="320" r="231" stroke-dasharray="1 9"/>
+          <g class="energy-orbit-outer">
+            <circle class="energy-ring-ticks" cx="320" cy="320" r="250"/>
+            <circle class="energy-ring-gold" cx="320" cy="320" r="276"/>
+            <path class="energy-ring-dash" d="M320 44 A276 276 0 0 1 588 250"/>
+            <path class="energy-ring-dash" d="M320 596 A276 276 0 0 1 58 370"/>
+            <circle class="energy-particle" cx="320" cy="70" r="5"/>
+            <circle class="energy-particle particle-gold" cx="570" cy="404" r="3.5"/>
+            <circle class="energy-particle particle-violet" cx="102" cy="184" r="4"/>
+          </g>
+          <g class="energy-orbit-mid">
+            <ellipse class="energy-ring-base" cx="320" cy="320" rx="214" ry="154" transform="rotate(-28 320 320)"/>
+            <ellipse class="energy-ring-base" cx="320" cy="320" rx="214" ry="154" transform="rotate(28 320 320)" stroke-dasharray="4 12"/>
+            <path class="energy-ring-dash" d="M128 206 Q320 76 512 206"/>
+            <path class="energy-ring-gold" d="M108 422 Q320 558 532 422"/>
+            <circle class="energy-particle particle-violet" cx="516" cy="210" r="4"/>
+            <circle class="energy-particle" cx="126" cy="422" r="3"/>
+          </g>
+          <g class="energy-orbit-inner">
+            <circle class="energy-ring-ticks" cx="320" cy="320" r="158" stroke-dasharray="1 15"/>
+            <circle class="energy-ring-base" cx="320" cy="320" r="133"/>
+            <path class="energy-ring-dash" d="M320 162 A158 158 0 0 1 476 320"/>
+            <path class="energy-ring-gold" d="M164 320 A156 156 0 0 0 320 476"/>
+          </g>
+          <g class="energy-sweep">
+            <path class="energy-sweep-beam" d="M320 320 L320 44 A276 276 0 0 1 492 104 Z"/>
+            <path d="M320 320 L320 44" stroke="#28e4fb" stroke-opacity=".48" stroke-width="1.5"/>
+          </g>
+          <g class="energy-particle-orbit">
+            <circle class="energy-particle" cx="320" cy="164" r="3.5"/>
+            <circle class="energy-particle particle-gold" cx="476" cy="320" r="3"/>
+          </g>
+          <g class="energy-particle-orbit reverse">
+            <circle class="energy-particle particle-violet" cx="320" cy="476" r="3.5"/>
+            <circle class="energy-particle" cx="164" cy="320" r="3"/>
+          </g>
+          <circle cx="320" cy="320" r="6" fill="#d7fbff" filter="url(#kbEnergyGlow)"/>
+        </svg>
+        <img src="assets/images/hero-bot.png" alt="KINGBOT AI trading assistant visualization" decoding="async" fetchpriority="high">
+        <div class="energy-hud energy-hud--top">
+          <span>CORE / BROKER LINK</span>
+          <strong id="heroVizLink" data-state="waiting">AWAITING FEED</strong>
+          <small id="heroVizMode">EXECUTION MODE —</small>
+        </div>
+        <div class="energy-hud energy-hud--bottom">
+          <span>LIVE MARKET TAPE</span>
+          <strong id="heroVizSymbol">NO SYMBOL SELECTED</strong>
+          <small id="heroVizPrice">WAITING FOR VERIFIED QUOTE</small>
+        </div>
+        <div class="energy-live-caption"><i></i><span id="heroVizRuntime">ENGINE STATE PENDING</span></div>
       </div>
       <h1>Everything you need.<br><span class="gradient">One clear trading view.</span><br>Live and connected.</h1>
       <p class="hero-copy">See your connected broker, active bot, balance, market price, open positions and risk in one place. Live values always come from the connected broker.</p>
@@ -1216,6 +1280,39 @@ body.kb-terminal-page > .toast{position:fixed!important}
   }
 
 
+  function renderEnergyHud(){
+    const visual=$("terminalEnergyVisual")||document.querySelector(".terminal-hero-visual");
+    if(!visual)return;
+    const quoteData=state.quote?.data||state.quote?.market?.data||{};
+    const bid=quoteData.bid==null||quoteData.bid===""?null:Number(quoteData.bid);
+    const ask=quoteData.ask==null||quoteData.ask===""?null:Number(quoteData.ask);
+    let price=null;
+    const candidates=[quoteData.price,quoteData.mid,quoteData.last,quoteData.close,quoteData.currentPrice];
+    for(const value of candidates){
+      if(value===null||value===undefined||value==="")continue;
+      const n=Number(value);
+      if(Number.isFinite(n)&&n>0){price=n;break;}
+    }
+    if(price===null&&Number.isFinite(bid)&&Number.isFinite(ask)&&bid>0&&ask>=bid)price=(bid+ask)/2;
+    if(price===null&&Number.isFinite(bid)&&bid>0)price=bid;
+    if(price===null&&Number.isFinite(ask)&&ask>0)price=ask;
+    const symbol=state.marketSymbol||state.engine?.symbol||quoteData.symbol||"NO SYMBOL SELECTED";
+    const runtime=String(state.engine?.state||"STOPPED").toUpperCase();
+    const link=state.live.running?"live":state.live.lastQuoteAt?"recent":"offline";
+    visual.dataset.link=link;
+    const linkText=link==="live"?"STREAM CONNECTED":link==="recent"?"LAST TICK RECEIVED":"AWAITING LIVE FEED";
+    const linkEl=$("heroVizLink");
+    if(linkEl){linkEl.textContent=linkText;linkEl.dataset.state=link==="live"?"live":link==="recent"?"waiting":"offline";}
+    const modeEl=$("heroVizMode");
+    if(modeEl)modeEl.textContent="EXECUTION MODE · "+String(state.account?.executionMode||state.engine?.executionMode||"—").toUpperCase();
+    const symbolEl=$("heroVizSymbol");
+    if(symbolEl)symbolEl.textContent=String(symbol).toUpperCase();
+    const priceEl=$("heroVizPrice");
+    if(priceEl)priceEl.textContent=price===null?"WAITING FOR VERIFIED QUOTE":("BROKER PRICE · "+fmtNumber(price,price>=100?2:5));
+    const runtimeEl=$("heroVizRuntime");
+    if(runtimeEl)runtimeEl.textContent="ENGINE · "+runtime;
+  }
+
   function itSet(id,value,cls=""){
     const el=$(id); if(!el)return;
     el.textContent=String(value??"—");
@@ -1268,6 +1365,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
       $("itExecMode").textContent=String(state.account.executionMode||"—").toUpperCase();
       $("itAccountId").textContent=state.account.accountId||"—";
     }
+    renderEnergyHud();
   }
 
   function renderEngine(engine,selection){
@@ -1299,6 +1397,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     $("dailyMeter").style.width=(Math.min(100,Math.max(4,Number(riskRow.daily_drawdown_pct||0)*8))||4)+"%";
     $("totalMeter").style.width=(Math.min(100,Math.max(4,Number(riskRow.total_drawdown_pct||0)*4))||4)+"%";
     $("riskBadge").textContent=state.risk?"POLICY LIVE":"UNAVAILABLE";
+    renderEnergyHud();
   }
 
   function renderAccount(a){
@@ -1382,6 +1481,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     state.live.lastQuoteAt=Date.now();
     const age=Number.isFinite(Number(d.ageMs))?Math.max(0,Number(d.ageMs)):0;pushTickChart(d);
     $("footerState").textContent="LIVE STREAM · TICK AGE "+Math.round(age)+"ms";
+    renderEnergyHud();
   }
 
   function renderQuote(q){
@@ -1390,6 +1490,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     $("marketSymbol").textContent=m.symbol||state.marketSymbol||"—";$("marketPrice").textContent=Number.isFinite(mid)?fmtNumber(mid,mid>=100?2:5):"—";$("bid").textContent=Number.isFinite(bid)?fmtNumber(bid,mid>=100?2:5):"—";$("ask").textContent=Number.isFinite(ask)?fmtNumber(ask,mid>=100?2:5):"—";$("spread").textContent=Number.isFinite(spread)?fmtNumber(spread,mid>=100?2:5):"—";$("quoteTime").textContent=fmtTime(d.time);$("marketBroker").textContent=String(q.broker||"BROKER").toUpperCase();
     const spec=m.spec||{};const bits=[];if(Number.isFinite(Number(spec.digits)))bits.push("DIGITS "+spec.digits);if(Number.isFinite(Number(spec.minVolume)))bits.push("MIN "+spec.minVolume);$("specInfo").textContent=bits.join(" · ")||"BROKER SPEC";
     $("marketBadge").textContent=Number.isFinite(mid)?"LIVE QUOTE":"UNAVAILABLE";$("syncMarketMain").textContent=(m.symbol||state.marketSymbol||"NO MARKET")+" · "+(Number.isFinite(mid)?fmtNumber(mid,mid>=100?2:5):"—");$("syncMarketState").textContent=Number.isFinite(mid)?"LIVE":"ERROR";$("syncMarketState").className="sync-state "+(Number.isFinite(mid)?"live":"down");
+    renderEnergyHud();
   }
 
   function positionNumber(...values){
