@@ -7,16 +7,16 @@
 
 #include <Trade/Trade.mqh>
 
-input string BridgeURL="https://kingbot-fintech-api-etfv.onrender.com/api/mt5/bridge/poll";
-input string AckURL="https://kingbot-fintech-api-etfv.onrender.com/api/mt5/bridge/ack";
+input string BridgeURL="http://127.0.0.1:10000/api/mt5/bridge/poll";
+input string AckURL="http://127.0.0.1:10000/api/mt5/bridge/ack";
 input string BridgeToken="";
 input string WatchSymbolsCSV="XAUUSD,EURUSD,GBPUSD,BTCUSD";
 input int PollMilliseconds=500;
 input int HistoryRefreshMilliseconds=10000;
 input int HTTPTimeoutMilliseconds=4500;
 input ulong MagicNumber=870055;
-input bool AllowRemoteTrading=true;
-input bool AllowLiveExecution=true;
+input bool AllowRemoteTrading=false;
+input bool AllowLiveExecution=false;
 input int HistoryDealLimit=40;
 input int HistoryOrderLimit=40;
 
@@ -134,6 +134,21 @@ string AccountType()
 {
    return AccountInfoInteger(ACCOUNT_TRADE_MODE)==ACCOUNT_TRADE_MODE_REAL?"REAL":"DEMO";
 }
+bool RemoteTradePermission(string &reason)
+{
+   reason="";
+   if(!AllowRemoteTrading)
+   {
+      reason="Remote trading is disabled by the EA input. Telemetry and candle requests remain available.";
+      return false;
+   }
+   if(AccountType()=="REAL"&&!AllowLiveExecution)
+   {
+      reason="LIVE trading is locked by AllowLiveExecution=false.";
+      return false;
+   }
+   return true;
+}
 string Epoch(datetime t){return LongToString((long)t);}
 string ResolveSymbol(string requested)
 {
@@ -172,10 +187,21 @@ string JsonNumber(double v,int digits=10)
    if(!MathIsValidNumber(v))return "null";
    return DoubleToString(v,digits);
 }
+bool AllowedTransportURL(string url)
+{
+   string normalized=Upper(url);
+   if(StringFind(normalized,"HTTPS://",0)==0)return true;
+   return StringFind(normalized,"HTTP://127.0.0.1:10000/",0)==0 ||
+          StringFind(normalized,"HTTP://LOCALHOST:10000/",0)==0;
+}
 bool HttpPost(string url,string body,string &response,int &code)
 {
    response="";code=0;
-   if(StringFind(Upper(url),"HTTPS://",0)!=0)return false;
+   if(!AllowedTransportURL(url))
+   {
+      Print("[KINGBOT BRIDGE] Refusing insecure non-loopback HTTP endpoint. Use HTTPS or local 127.0.0.1:10000.");
+      return false;
+   }
    char data[];int size=StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);
    if(size>0)ArrayResize(data,size-1);
    char result[];string resultHeaders="";
@@ -440,7 +466,8 @@ void Ack(string id,string status,string result,string message)
 }
 void ExecuteOpen(string id,string cmd)
 {
-   if(!AllowRemoteTrading){Ack(id,"REJECTED","{}","Remote trading is disabled.");MarkDone(id);return;}
+   string permissionReason="";
+   if(!RemoteTradePermission(permissionReason)){Ack(id,"REJECTED","{}",permissionReason);MarkDone(id);return;}
    if(!AllowLiveExecution&&AccountType()=="REAL"){Ack(id,"REJECTED","{}","Live execution is disabled.");MarkDone(id);return;}
    string side=Upper(JsonString(cmd,"side")),symbol=ResolveSymbol(JsonString(cmd,"symbol"));
    double volume=NormalizeVolume(symbol,JsonDouble(cmd,"volume",0));
@@ -463,7 +490,8 @@ void ExecuteOpen(string id,string cmd)
 }
 void ExecuteModify(string id,string cmd)
 {
-   if(!AllowRemoteTrading){Ack(id,"REJECTED","{}","Remote trading is disabled.");MarkDone(id);return;}
+   string permissionReason="";
+   if(!RemoteTradePermission(permissionReason)){Ack(id,"REJECTED","{}",permissionReason);MarkDone(id);return;}
    ulong ticket=(ulong)StringToInteger(JsonString(cmd,"positionId"));
    if(ticket==0||!PositionSelectByTicket(ticket)){Ack(id,"REJECTED","{}","MT5 position is not open.");MarkDone(id);return;}
    string symbol=PositionGetString(POSITION_SYMBOL);
@@ -475,7 +503,8 @@ void ExecuteModify(string id,string cmd)
 }
 void ExecuteClose(string id,string cmd)
 {
-   if(!AllowRemoteTrading){Ack(id,"REJECTED","{}","Remote trading is disabled.");MarkDone(id);return;}
+   string permissionReason="";
+   if(!RemoteTradePermission(permissionReason)){Ack(id,"REJECTED","{}",permissionReason);MarkDone(id);return;}
    ulong ticket=(ulong)StringToInteger(JsonString(cmd,"positionId"));
    if(ticket==0||!PositionSelectByTicket(ticket)){Ack(id,"REJECTED","{}","MT5 position is not open.");MarkDone(id);return;}
    string symbol=PositionGetString(POSITION_SYMBOL);double volume=PositionGetDouble(POSITION_VOLUME);
@@ -560,10 +589,10 @@ void PollBridge()
 int OnInit()
 {
    if(Clean(BridgeToken)==""){Print("[KINGBOT BRIDGE] BridgeToken is required.");return INIT_PARAMETERS_INCORRECT;}
-   if(StringFind(Upper(BridgeURL),"HTTPS://",0)!=0||StringFind(Upper(AckURL),"HTTPS://",0)!=0){Print("[KINGBOT BRIDGE] HTTPS required.");return INIT_PARAMETERS_INCORRECT;}
+   if(!AllowedTransportURL(BridgeURL)||!AllowedTransportURL(AckURL)){Print("[KINGBOT BRIDGE] Use HTTPS endpoints or local loopback HTTP at 127.0.0.1:10000.");return INIT_PARAMETERS_INCORRECT;}
    Trade.SetExpertMagicNumber(MagicNumber);
    EventSetMillisecondTimer(MathMax(250,PollMilliseconds));
-   PrintFormat("[KINGBOT BRIDGE] Started | login=%I64d | server=%s | mode=%s",AccountInfoInteger(ACCOUNT_LOGIN),AccountInfoString(ACCOUNT_SERVER),AccountType());
+   PrintFormat("[KINGBOT BRIDGE] Started | login=%I64d | server=%s | mode=%s | remoteTrading=%s | liveExecution=%s",AccountInfoInteger(ACCOUNT_LOGIN),AccountInfoString(ACCOUNT_SERVER),AccountType(),AllowRemoteTrading?"ON":"OFF",AllowLiveExecution?"ON":"OFF");
    return INIT_SUCCEEDED;
 }
 void OnDeinit(const int reason){EventKillTimer();PrintFormat("[KINGBOT BRIDGE] Stopped | reason=%d",reason);}
