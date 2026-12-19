@@ -8,7 +8,12 @@
 (function (window) {
   "use strict";
 
-  const API_BASE = "https://kingbot-fintech-api-etfv.onrender.com/api";
+  const API_BASE = String(
+    window.KINGBOT_API?.baseUrl ||
+    (["localhost","127.0.0.1","[::1]","::1"].includes(String(window.location.hostname||"").toLowerCase())
+      ? new URL("/api",window.location.origin).href
+      : "https://kingbot-fintech-api-etfv.onrender.com/api")
+  ).replace(/\/+$/,"");
   const state = {
     context: null,
     health: null,
