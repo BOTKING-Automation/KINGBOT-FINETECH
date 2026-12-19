@@ -7,7 +7,7 @@
 (function(window){
 "use strict";
 const HOSTED_API_BASE="https://kingbot-fintech-api-etfv.onrender.com/api";
-const LOCAL_API_BASE="http://127.0.0.1:10000/api";
+const LOCAL_API_BASE=new URL("/api",window.location.origin).href;
 const requestedApi=new URLSearchParams(window.location.search).get("kb-api")||"";
 const LOCAL_DEVELOPMENT_HOSTS=new Set(["localhost","127.0.0.1","[::1]","::1"]);
 const isLocalDevelopmentHost=LOCAL_DEVELOPMENT_HOSTS.has(String(window.location.hostname||"").toLowerCase());
