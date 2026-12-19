@@ -242,3 +242,262 @@ body.kb-terminal-page .terminal-footer{
   body.kb-terminal-page .energy-particle-orbit,
   body.kb-terminal-page .energy-core-halo{animation:none!important}
 }
+
+
+/* =========================================================
+   FINAL HERO FIT — dedicated copy and energy-visual columns.
+   Prevents text/robot/HUD collisions across real breakpoints.
+========================================================= */
+body.kb-terminal-page .hero{
+  align-items:stretch!important;
+  grid-template-columns:minmax(0,1.34fr) minmax(330px,.66fr)!important;
+  gap:16px!important;
+}
+body.kb-terminal-page .hero-main{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.13fr) minmax(270px,.87fr)!important;
+  grid-template-areas:"copy visual"!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:350px!important;
+  height:auto!important;
+  padding:25px clamp(19px,2.1vw,32px)!important;
+  overflow:hidden!important;
+}
+body.kb-terminal-page .terminal-hero-copy{
+  grid-area:copy!important;
+  position:relative!important;
+  z-index:5!important;
+  min-width:0!important;
+  width:100%!important;
+  padding:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+}
+body.kb-terminal-page .terminal-hero-copy .eyebrow{
+  margin:0 0 9px!important;
+  font-size:9px!important;
+  line-height:1.5!important;
+}
+body.kb-terminal-page .terminal-hero-copy h1{
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  font-size:clamp(25px,2.12vw,35px)!important;
+  line-height:1.14!important;
+  letter-spacing:-.045em!important;
+  overflow-wrap:normal!important;
+  text-wrap:balance!important;
+}
+body.kb-terminal-page .terminal-hero-copy .hero-copy{
+  width:100%!important;
+  max-width:100%!important;
+  margin-top:12px!important;
+  font-size:12px!important;
+  line-height:1.68!important;
+  color:#aebed6!important;
+}
+body.kb-terminal-page .terminal-hero-copy .hero-actions{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin-top:15px!important;
+  width:100%!important;
+}
+body.kb-terminal-page .terminal-hero-copy .hero-actions .btn{
+  min-width:0!important;
+  min-height:39px!important;
+  padding:9px 11px!important;
+  font-size:8px!important;
+  letter-spacing:.035em!important;
+  white-space:nowrap!important;
+}
+body.kb-terminal-page .terminal-hero-copy .hero-tags{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  gap:6px!important;
+  max-width:100%!important;
+  margin-top:13px!important;
+}
+body.kb-terminal-page .terminal-hero-copy .hero-tag{
+  padding:6px 8px!important;
+  font-size:7px!important;
+  line-height:1.4!important;
+}
+body.kb-terminal-page .terminal-hero-visual{
+  grid-area:visual!important;
+  position:relative!important;
+  z-index:2!important;
+  display:grid!important;
+  place-items:center!important;
+  justify-self:stretch!important;
+  align-self:center!important;
+  width:100%!important;
+  max-width:390px!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  aspect-ratio:1/1!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:auto!important;
+  margin:0 auto!important;
+  transform:none!important;
+  overflow:visible!important;
+  opacity:1!important;
+}
+body.kb-terminal-page .terminal-hero-visual .terminal-energy-rings{
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  max-height:none!important;
+}
+body.kb-terminal-page .terminal-hero-visual img{
+  position:absolute!important;
+  inset:8%!important;
+  width:84%!important;
+  height:84%!important;
+  max-width:none!important;
+  max-height:none!important;
+  margin:auto!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+body.kb-terminal-page .terminal-hero-visual .energy-hud--top{
+  top:7%!important;
+  right:-1%!important;
+  left:auto!important;
+}
+body.kb-terminal-page .terminal-hero-visual .energy-hud--bottom{
+  bottom:7%!important;
+  left:-1%!important;
+  right:auto!important;
+}
+body.kb-terminal-page .terminal-hero-visual .energy-live-caption{
+  right:4%!important;
+  bottom:0!important;
+  max-width:72%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+body.kb-terminal-page .hero-engine{
+  min-width:0!important;
+  min-height:350px!important;
+  height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+}
+body.kb-terminal-page .hero-engine .engine-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+body.kb-terminal-page .hero-engine .engine-cell{
+  min-width:0!important;
+}
+body.kb-terminal-page .hero-engine .engine-cell strong{
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+
+/* Tablet: place the bot identity card below the hero, not in a narrow column. */
+@media(max-width:1180px) and (min-width:761px){
+  body.kb-terminal-page .hero{
+    grid-template-columns:minmax(0,1fr)!important;
+  }
+  body.kb-terminal-page .hero-main{
+    grid-template-columns:minmax(0,1.12fr) minmax(290px,.88fr)!important;
+    min-height:340px!important;
+  }
+  body.kb-terminal-page .hero-engine{
+    min-height:0!important;
+  }
+}
+
+/* Mobile: readable copy first, contained energy core second. */
+@media(max-width:760px){
+  body.kb-terminal-page .hero{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:11px!important;
+  }
+  body.kb-terminal-page .hero-main{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"copy" "visual"!important;
+    gap:8px!important;
+    min-height:0!important;
+    padding:20px 18px 16px!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy{
+    grid-area:copy!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy h1{
+    font-size:clamp(25px,6.5vw,34px)!important;
+    line-height:1.12!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy .hero-copy{
+    font-size:11px!important;
+    line-height:1.62!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy .hero-actions .btn{
+    min-height:40px!important;
+    font-size:8px!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual{
+    grid-area:visual!important;
+    width:min(100%,300px)!important;
+    max-width:300px!important;
+    height:auto!important;
+    max-height:none!important;
+    aspect-ratio:1/1!important;
+    margin:3px auto 7px!important;
+    justify-self:center!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-hud{
+    min-width:110px!important;
+    max-width:138px!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-hud--top{
+    top:5%!important;right:-2%!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-hud--bottom{
+    bottom:5%!important;left:-2%!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-live-caption{
+    bottom:-1%!important;right:3%!important;
+    font-size:6px!important;
+  }
+  body.kb-terminal-page .hero-engine{
+    min-height:0!important;
+    height:auto!important;
+  }
+}
+@media(max-width:440px){
+  body.kb-terminal-page .hero-main{
+    padding:18px 15px 14px!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy h1{
+    font-size:clamp(24px,7vw,29px)!important;
+  }
+  body.kb-terminal-page .terminal-hero-copy .hero-actions .btn{
+    flex:1 1 auto!important;
+    padding:8px 9px!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual{
+    width:min(100%,258px)!important;
+    max-width:258px!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-hud{
+    min-width:98px!important;max-width:120px!important;
+    padding:6px 7px!important;
+  }
+  body.kb-terminal-page .terminal-hero-visual .energy-hud span{font-size:6px!important}
+  body.kb-terminal-page .terminal-hero-visual .energy-hud strong{font-size:7px!important}
+  body.kb-terminal-page .terminal-hero-visual .energy-hud small{font-size:6px!important}
+}
