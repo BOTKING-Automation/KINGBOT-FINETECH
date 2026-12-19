@@ -213,7 +213,7 @@ bool HttpPost(string url,string body,string &response,int &code)
       int err=GetLastError();
       if(TimeCurrent()-LastLogTime>=10)
       {
-         PrintFormat("[KINGBOT BRIDGE] WebRequest error=%d. Add %s to MT5 allowed WebRequest URLs.",err,"https://kingbot-fintech-api-etfv.onrender.com");
+         PrintFormat("[KINGBOT BRIDGE] WebRequest error=%d. Add the API origin used by BridgeURL/AckURL to MT5 allowed WebRequest URLs.",err);
          LastLogTime=TimeCurrent();
       }
       return false;
@@ -468,7 +468,6 @@ void ExecuteOpen(string id,string cmd)
 {
    string permissionReason="";
    if(!RemoteTradePermission(permissionReason)){Ack(id,"REJECTED","{}",permissionReason);MarkDone(id);return;}
-   if(!AllowLiveExecution&&AccountType()=="REAL"){Ack(id,"REJECTED","{}","Live execution is disabled.");MarkDone(id);return;}
    string side=Upper(JsonString(cmd,"side")),symbol=ResolveSymbol(JsonString(cmd,"symbol"));
    double volume=NormalizeVolume(symbol,JsonDouble(cmd,"volume",0));
    double sl=NormalizePrice(symbol,JsonDouble(cmd,"stopLoss",0));
