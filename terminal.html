@@ -764,7 +764,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
       <img src="assets/images/kingbot-fintech-logo.png" alt="Original KINGBOT logo">
       <div><strong>FINETECH</strong><small>TRADE SMARTER · WIN BIGGER</small></div>
     </div>
-    <div class="pixel-runtime-panel"><div><i></i><b id="pixelLiveState">CONNECTING</b></div><time id="pixelClock">--:--:--</time><small id="pixelEngineState">KINGBOT AI · SYNCING</small></div>
+    <div class="pixel-runtime-panel"><div><i></i><b id="pixelLiveState">CONNECTING</b></div><time id="pixelClock">--:--:--</time><small id="pixelDate">—</small><small id="pixelEngineState">KINGBOT AI · SYNCING</small></div>
     <div class="pixel-account-value pixel-balance" id="pixelBalance">—</div>
     <div class="pixel-account-value pixel-equity" id="pixelEquity">—</div>
     <div class="pixel-account-value pixel-margin-level" id="pixelMarginLevel">—</div>
@@ -773,7 +773,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
       <i class="energy-aura"></i><i class="energy-ring energy-ring-one"></i><i class="energy-ring energy-ring-two"></i><i class="energy-ring energy-ring-three"></i>
       <i class="energy-particle energy-particle-one"></i><i class="energy-particle energy-particle-two"></i><i class="energy-particle energy-particle-three"></i><i class="energy-scan"></i>
     </div>
-    <div id="pixelChartSlot" aria-label="Live broker tick chart"></div>
+    <div id="pixelChartSlot" aria-label="Live broker tick chart"><div class="pixel-chart-waiting" id="pixelChartWaiting">WAITING FOR VERIFIED BROKER TICKS</div></div>
     <div id="pixelFleetSlot" aria-label="Live KINGBOT bot fleet"></div>
     <div id="pixelPositionSlot" aria-label="Broker confirmed open positions"></div>
     <div id="pixelPositionsBadge">0 POSITIONS</div>
@@ -1536,7 +1536,10 @@ body.kb-terminal-page > .toast{position:fixed!important}
     put("pixelLiveState",state.live.running?"LIVE":state.live.lastQuoteAt?"RECENT":"CONNECTING");
     put("pixelEngineState","KINGBOT AI · "+String(state.engine?.state||"STOPPED").toUpperCase());
     put("pixelPositionsBadge",$("positionsBadge")?.textContent||"0 POSITIONS");
-    const clock=$("pixelClock");if(clock)clock.textContent=new Date().toLocaleTimeString("en-GB",{hour12:false});
+    const now=new Date();
+    const clock=$("pixelClock");if(clock)clock.textContent=now.toLocaleTimeString("en-GB",{hour12:false});
+    const date=$("pixelDate");if(date)date.textContent=now.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).toUpperCase();
+    const chartWaiting=$("pixelChartWaiting");if(chartWaiting)chartWaiting.hidden=state.tickSeries.length>=2;
   }
 
   function renderEnergyHud(){
