@@ -914,3 +914,129 @@ body.kb-terminal-page .terminal-footer-status{color:#00e974!important}
 }
 @media(max-width:380px){body.kb-terminal-page .topbar-inner{width:calc(100% - 10px)!important}body.kb-terminal-page .brand-text span{font-size:5px!important}body.kb-terminal-page .clock{font-size:6px!important}body.kb-terminal-page .shell{width:calc(100% - 10px)!important}body.kb-terminal-page .hero-engine{width:45%!important;right:1.5%!important;padding:6px!important}body.kb-terminal-page .hero-account-balance{font-size:12px!important}body.kb-terminal-page .terminal-command-dock{grid-template-columns:86px minmax(0,1fr)!important}}
 @media(prefers-reduced-motion:reduce){body.kb-terminal-page .hero-main:after{animation:none!important}}
+
+
+/* ORIGINAL KINGBOT LOGO + MULTI-CHROMA ANIMATED NEURAL ANDROID */
+body.kb-terminal-page .brand-mark.original-brand-mark{
+  display:grid!important;place-items:center!important;flex:0 0 52px!important;
+  width:52px!important;height:52px!important;padding:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;animation:none!important;overflow:visible!important;
+}
+body.kb-terminal-page .original-brand-mark img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  filter:drop-shadow(0 0 8px rgba(28,190,255,.32)) drop-shadow(0 0 12px rgba(255,197,65,.2))!important;
+}
+body.kb-terminal-page .brand-text strong{letter-spacing:.045em!important}
+body.kb-terminal-page .terminal-hero-visual img{display:none!important}
+body.kb-terminal-page .terminal-energy-android{
+  position:absolute!important;z-index:3!important;
+  inset:2% 5% 5% 2%!important;width:90%!important;height:90%!important;
+  display:grid!important;place-items:center!important;isolation:isolate!important;
+  pointer-events:none!important;
+}
+body.kb-terminal-page .android-aura{
+  position:absolute!important;left:50%!important;top:52%!important;
+  width:74%!important;aspect-ratio:1!important;border-radius:50%!important;
+  transform:translate(-50%,-50%)!important;filter:blur(24px)!important;
+  mix-blend-mode:screen!important;pointer-events:none!important;
+}
+body.kb-terminal-page .android-aura--outer{
+  background:conic-gradient(from 0deg,rgba(17,221,255,.0),rgba(18,170,255,.65),rgba(155,86,255,.55),rgba(255,66,205,.62),rgba(255,199,65,.42),rgba(0,240,255,.58),rgba(17,221,255,0))!important;
+  animation:androidAuraSpin 14s linear infinite,androidAuraPulse 3.6s ease-in-out infinite!important;
+}
+body.kb-terminal-page .android-aura--inner{
+  width:52%!important;filter:blur(17px)!important;
+  background:radial-gradient(circle,rgba(22,219,255,.46),rgba(70,106,255,.32) 40%,rgba(183,75,255,.22) 67%,transparent 74%)!important;
+  animation:androidAuraBreath 4.4s ease-in-out infinite!important;
+}
+@keyframes androidAuraSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes androidAuraPulse{0%,100%{opacity:.42}50%{opacity:.88}}
+@keyframes androidAuraBreath{0%,100%{transform:translate(-50%,-50%) scale(.88)}50%{transform:translate(-50%,-50%) scale(1.12)}}
+body.kb-terminal-page .android-svg{
+  position:relative!important;z-index:2!important;
+  display:block!important;width:100%!important;height:100%!important;
+  overflow:visible!important;object-fit:contain!important;
+  filter:drop-shadow(0 0 9px rgba(22,211,255,.5)) drop-shadow(0 0 20px rgba(71,96,255,.3)) drop-shadow(0 0 33px rgba(185,75,255,.24))!important;
+  transform-origin:50% 52%!important;
+  animation:androidHover 6.2s ease-in-out infinite!important;
+}
+@keyframes androidHover{0%,100%{transform:translateY(0) rotate(-.6deg) scale(1)}50%{transform:translateY(-8px) rotate(.6deg) scale(1.018)}}
+body.kb-terminal-page .android-lightning{
+  stroke-dasharray:34 24!important;animation:androidLightningFlow 2.2s linear infinite!important;
+  filter:drop-shadow(0 0 8px rgba(41,206,255,.8))!important;
+}
+@keyframes androidLightningFlow{to{stroke-dashoffset:-116}}
+body.kb-terminal-page .android-head{
+  transform-origin:50% 49%!important;animation:androidHeadEnergy 5s ease-in-out infinite!important;
+}
+@keyframes androidHeadEnergy{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18) saturate(1.28)}}
+body.kb-terminal-page .android-scan{
+  opacity:.82!important;animation:androidScan 3.2s ease-in-out infinite!important;
+  filter:drop-shadow(0 0 8px #35eaff)!important;
+}
+@keyframes androidScan{0%,100%{transform:translateY(-10px);opacity:.25}50%{transform:translateY(28px);opacity:1}}
+body.kb-terminal-page .android-circuit-lines{
+  stroke-dasharray:9 8!important;animation:androidCircuit 5s linear infinite!important;
+}
+@keyframes androidCircuit{to{stroke-dashoffset:-170}}
+body.kb-terminal-page .android-core-pulse{
+  animation:androidCorePulse 2.1s ease-in-out infinite!important;transform-origin:center!important;
+}
+@keyframes androidCorePulse{0%,100%{opacity:.6;filter:drop-shadow(0 0 4px #26dcff)}50%{opacity:1;filter:drop-shadow(0 0 13px #b36cff)}}
+body.kb-terminal-page .android-orbit{
+  position:absolute!important;z-index:1!important;left:50%!important;top:51%!important;
+  width:91%!important;height:38%!important;border:1px solid rgba(37,214,255,.42)!important;
+  border-radius:50%!important;transform:translate(-50%,-50%) rotate(-24deg)!important;
+  box-shadow:0 0 11px rgba(19,196,255,.22),inset 0 0 9px rgba(151,93,255,.16)!important;
+}
+body.kb-terminal-page .android-orbit:before,
+body.kb-terminal-page .android-orbit:after{
+  content:""!important;position:absolute!important;width:8px!important;height:8px!important;
+  border-radius:50%!important;background:#b7faff!important;top:50%!important;
+  box-shadow:0 0 9px #18dfff,0 0 17px #7c65ff!important;
+}
+body.kb-terminal-page .android-orbit:before{left:12%!important}
+body.kb-terminal-page .android-orbit:after{right:12%!important;background:#ffd96a!important;box-shadow:0 0 9px #ffd34a,0 0 18px #ff62d5!important}
+body.kb-terminal-page .android-orbit--one{animation:androidOrbitOne 13s linear infinite!important}
+body.kb-terminal-page .android-orbit--two{
+  width:76%!important;height:27%!important;border-color:rgba(183,95,255,.48)!important;
+  transform:translate(-50%,-50%) rotate(37deg)!important;animation:androidOrbitTwo 10s linear infinite!important;
+}
+@keyframes androidOrbitOne{to{transform:translate(-50%,-50%) rotate(336deg)}}
+@keyframes androidOrbitTwo{to{transform:translate(-50%,-50%) rotate(-323deg)}}
+body.kb-terminal-page .android-energy-label{
+  position:absolute!important;z-index:5!important;left:50%!important;bottom:4%!important;
+  transform:translateX(-50%)!important;white-space:nowrap!important;
+  padding:5px 9px!important;border:1px solid rgba(41,215,255,.38)!important;border-radius:99px!important;
+  color:#b7efff!important;background:rgba(2,15,42,.68)!important;
+  font:800 7px "JetBrains Mono",monospace!important;letter-spacing:.16em!important;
+  box-shadow:0 0 15px rgba(0,188,255,.18)!important;
+}
+body.kb-terminal-page .android-energy-label:before{
+  content:""!important;display:inline-block!important;width:5px!important;height:5px!important;
+  margin-right:7px!important;border-radius:50%!important;background:#00f56a!important;
+  box-shadow:0 0 9px #00f56a!important;vertical-align:1px!important;
+}
+body.kb-terminal-page .terminal-energy-android:after{
+  content:""!important;position:absolute!important;inset:3%!important;border-radius:50%!important;
+  background:conic-gradient(from 40deg,transparent 0deg,rgba(0,226,255,.12) 35deg,transparent 75deg,rgba(180,75,255,.12) 150deg,transparent 210deg,rgba(255,78,212,.12) 275deg,transparent 330deg)!important;
+  filter:blur(4px)!important;animation:androidAuraSpin 22s linear infinite!important;pointer-events:none!important;
+}
+@media(max-width:760px){
+  body.kb-terminal-page .brand-mark.original-brand-mark{width:39px!important;height:39px!important;flex-basis:39px!important}
+  body.kb-terminal-page .original-brand-mark img{filter:drop-shadow(0 0 6px rgba(28,190,255,.28))!important}
+  body.kb-terminal-page .terminal-energy-android{inset:2% 1% 3% -1%!important;width:100%!important;height:94%!important}
+  body.kb-terminal-page .android-energy-label{font-size:5px!important;bottom:3%!important;letter-spacing:.1em!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-terminal-page .android-aura,
+  body.kb-terminal-page .android-svg,
+  body.kb-terminal-page .android-lightning,
+  body.kb-terminal-page .android-head,
+  body.kb-terminal-page .android-scan,
+  body.kb-terminal-page .android-circuit-lines,
+  body.kb-terminal-page .android-orbit,
+  body.kb-terminal-page .terminal-energy-android:after{animation:none!important}
+}
