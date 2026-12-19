@@ -163,7 +163,7 @@ const session={
  getUserId(){return state.user?.id||"";},
  getReturnUrl(){return window.location.pathname+window.location.search+window.location.hash;},
  redirectToSignIn(){window.location.replace("access-stable.html?return="+encodeURIComponent(this.getReturnUrl())+"#signin");},
- redirectAfterLogin(){const p=new URLSearchParams(location.search),r=p.get("return");if(r&&r.startsWith("/")&&!r.startsWith("//")&&!/^\/(signin|signup)/i.test(r))return location.replace(r);location.replace("index.html");},
+ redirectAfterLogin(){const p=new URLSearchParams(location.search),r=p.get("return");if(r&&r.startsWith("/")&&!r.startsWith("//")&&!/^\/(signin|signup)/i.test(r))return location.replace(r);location.replace("command-center.html");},
  async requireAuth({redirect=true}={}){const x=await this.check({force:true});if(x.authenticated)return true;if(redirect)this.redirectToSignIn();return false;},
  async requireVerified({redirect=true}={}){const x=await this.check({force:true});if(!x.authenticated){if(redirect)this.redirectToSignIn();return false;}if(x.user?.verified)return true;if(redirect)location.replace("verify.html?return="+encodeURIComponent(this.getReturnUrl()));return false;},
  async logout({redirect=true}={}){try{sessionStorage.removeItem("KINGBOT_AUTH_HANDOFF");}catch{}try{await window.KINGBOT_FIREBASE?.signOut();}finally{this.clear();if(redirect)location.replace("access-stable.html#signin");}},
