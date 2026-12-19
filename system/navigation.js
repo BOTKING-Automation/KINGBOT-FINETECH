@@ -28,7 +28,7 @@
     if(!document.getElementById("kb-site-performance")){
       const script=document.createElement("script");
       script.id="kb-site-performance";
-      script.src="system/site-performance.js?v=theme-v5";
+      script.src="system/site-performance.js?v=events-api-path-v1";
       script.defer=true;
       document.head.appendChild(script);
     }
