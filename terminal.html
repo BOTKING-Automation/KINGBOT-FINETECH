@@ -965,6 +965,46 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </aside>
   </section>
 
+  <section class="reference-account-strip" aria-label="Live broker account metrics">
+    <div class="reference-metric-title"><span class="metric-pulse"></span> LIVE ACCOUNT OVERVIEW</div>
+    <div class="reference-metric-grid" id="referenceAccountMetrics"></div>
+  </section>
+  <section class="reference-workspace" aria-label="KINGBOT live trading workspace">
+    <nav class="reference-sidebar" aria-label="KINGBOT terminal navigation">
+      <a class="reference-nav-link active" href="command-center.html"><span>⌂</span>Dashboard</a>
+      <a class="reference-nav-link" href="bots.html"><span>▣</span>Bot Generator</a>
+      <a class="reference-nav-link" href="bots.html"><span>⌖</span>Sniper EA</a>
+      <a class="reference-nav-link" href="bots.html"><span>⬡</span>EA Suite</a>
+      <a class="reference-nav-link" href="ai.html"><span>✥</span>AI Agent</a>
+      <a class="reference-nav-link" href="broker-connect.html"><span>↔</span>Broker Connect</a>
+      <a class="reference-nav-link" href="markets.html"><span>▥</span>Live Market</a>
+      <a class="reference-nav-link" href="markets.html"><span>★</span>Watchlist</a>
+      <a class="reference-nav-link" href="analytics.html"><span>◷</span>Analytics</a>
+      <a class="reference-nav-link" href="settings.html"><span>⚙</span>Settings</a>
+      <a class="reference-nav-link" href="admin.html"><span>⬢</span>Admin Panel</a>
+      <a class="reference-nav-link" href="support-center.html"><span>▤</span>Chatbot</a>
+      <div class="reference-sidebar-brand"><img src="assets/images/kingbot-fintech-logo.png" alt="KINGBOT FINETECH" loading="lazy"><span>KINGBOT FINETECH</span><small>POWERED BY GIBSONFX TECH</small></div>
+    </nav>
+    <div class="reference-chart-slot" id="referenceChartSlot"></div>
+    <aside class="reference-trade-panel" aria-label="KINGBOT trade controls">
+      <div class="reference-panel-heading"><span class="reference-ai-icon">✥</span><div><strong>KINGBOT CONTROL</strong><small id="referenceEngineState">ENGINE STATUS SYNCING</small></div></div>
+      <a class="reference-trade-action reference-buy" href="bots.html" title="Open Bot Control to review buy-side execution settings; this does not place an order."><strong>▲ BUY</strong><small>OPEN BOT CONTROL</small></a>
+      <a class="reference-trade-action reference-sell" href="bots.html" title="Open Bot Control to review sell-side execution settings; this does not place an order."><strong>▼ SELL</strong><small>OPEN BOT CONTROL</small></a>
+      <div class="reference-trade-note"><span class="trade-note-dot"></span> EXECUTION REQUIRES VERIFIED BROKER AUTHORIZATION</div>
+      <a class="reference-view-bots" href="bots.html">MANAGE TRADING BOTS <span>→</span></a>
+    </aside>
+  </section>
+  <section class="reference-bottom-grid" aria-label="Live bot fleet, broker positions and selected market">
+    <div class="reference-bottom-card reference-fleet-slot" id="referenceFleetSlot"></div>
+    <div class="reference-bottom-card reference-positions-slot" id="referencePositionsSlot"></div>
+    <aside class="reference-bottom-card reference-market-card">
+      <div class="reference-bottom-heading"><span>◉</span><div><strong>LIVE MARKET WATCH</strong><small>SELECTED BROKER MARKET</small></div><a href="markets.html">MORE →</a></div>
+      <div class="reference-market-selected"><span id="referenceMarketSymbol">WAITING FOR SYMBOL</span><strong id="referenceMarketPrice">—</strong><small id="referenceMarketStatus">AWAITING VERIFIED BROKER QUOTE</small></div>
+      <div class="reference-market-values"><div><span>BID</span><strong id="referenceMarketBid">—</strong></div><div><span>ASK</span><strong id="referenceMarketAsk">—</strong></div><div><span>SPREAD</span><strong id="referenceMarketSpread">—</strong></div></div>
+      <div class="reference-market-foot"><span class="reference-live-led"></span><span id="referenceMarketFeed">BROKER FEED WAITING</span></div>
+    </aside>
+  </section>
+
   <section class="terminal-command-dock" aria-label="Terminal shortcuts and live market quote">
     <nav class="terminal-quick-nav" aria-label="Quick navigation">
       <a href="command-center.html"><span>⌂</span> Dashboard</a>
@@ -1303,6 +1343,19 @@ body.kb-terminal-page > .toast{position:fixed!important}
   const state={selection:null,engine:null,runtimeBots:[],account:null,quote:null,risk:null,history:[],historyRangeDays:7,historyLastAt:0,cycle:0,lastSyncAt:null,marketSymbol:null,tickSeries:[],live:{running:false,reader:null,abort:null,reconnectTimer:null,reconnectDelayMs:1000,lastSnapshotAt:0,lastQuoteAt:0,lastQuoteServerAt:null,lastQuoteCount:0,lastSnapshotLatencyMs:null,events:0}};
   let refreshRunning=false;
 
+  function composeReferenceDashboard(){
+    const move=(node,target)=>{if(node&&target)target.appendChild(node)};
+    const cards=document.querySelectorAll("#account-overview > .grid-4 > .metric");
+    const slot=$("referenceAccountMetrics");
+    [0,1,4,5].forEach(i=>{if(cards[i])move(cards[i],slot)});
+    move($("live-market"),$("referenceChartSlot"));
+    move($("botFleetSection"),$("referenceFleetSlot"));
+    move(document.querySelector("#open-trades .position-terminal"),$("referencePositionsSlot"));
+    const overview=$("account-overview");if(overview)overview.hidden=true;
+    const trades=$("open-trades");if(trades)trades.hidden=true;
+  }
+  composeReferenceDashboard();
+
   function fmtTime(v){
     if(!v)return "—";
     const d=new Date(v); if(Number.isNaN(d.getTime()))return "—";
@@ -1433,6 +1486,17 @@ body.kb-terminal-page > .toast{position:fixed!important}
      if(quickBid)quickBid.textContent=Number.isFinite(bid)?fmtNumber(bid,bid>=100?2:5):"—";
      if(quickAsk)quickAsk.textContent=Number.isFinite(ask)?fmtNumber(ask,ask>=100?2:5):"—";
      if(quickFeed)quickFeed.textContent=link==="live"?"LIVE BROKER STREAM":link==="recent"?"LAST QUOTE RECEIVED":"AWAITING FEED";
+     const refState=$("referenceEngineState");
+     if(refState)refState.textContent="ENGINE "+runtime+(link==="live"?" · LIVE FEED":"");
+     syncReferenceMarket();
+  }
+
+  function syncReferenceMarket(){
+    const pairs=[["referenceMarketSymbol","marketSymbol"],["referenceMarketPrice","marketPrice"],["referenceMarketBid","bid"],["referenceMarketAsk","ask"],["referenceMarketSpread","spread"]];
+    for(const [target,source] of pairs){const to=$(target),from=$(source);if(to&&from)to.textContent=from.textContent||"—";}
+    const status=$("referenceMarketStatus");
+    if(status){status.textContent=$("marketBadge")?.textContent||"AWAITING VERIFIED BROKER QUOTE";status.dataset.state=state.live.running?"live":state.live.lastQuoteAt?"recent":"offline";}
+    const feed=$("referenceMarketFeed");if(feed)feed.textContent=state.live.running?"BROKER STREAM CONNECTED":state.live.lastQuoteAt?"LAST LIVE QUOTE RECEIVED":"BROKER FEED WAITING";
   }
 
   function itSet(id,value,cls=""){
