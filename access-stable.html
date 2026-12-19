@@ -132,14 +132,14 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(25,2
 
   function destination(){
     const p=new URLSearchParams(location.search),ret=p.get("return");
-    if(!ret)return "index.html";
+    if(!ret)return "command-center.html";
     try{
       const u=new URL(ret,location.href);
-      if(u.origin!==location.origin)return "index.html";
+      if(u.origin!==location.origin)return "command-center.html";
       const lower=u.pathname.toLowerCase();
-      if(/\/(signin|signup|access|verify)\.html$/.test(lower))return "index.html";
+      if(/\/(signin|signup|access|verify)\.html$/.test(lower))return "command-center.html";
       return u.pathname+u.search+u.hash;
-    }catch{return "index.html"}
+    }catch{return "command-center.html"}
   }
 
   signInForm.addEventListener("submit",async e=>{

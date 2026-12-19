@@ -37,7 +37,7 @@ import { createFintechOpsRouter, ensureFintechOpsSchema } from "./fintech-operat
 import { ensureGlobalRiskSchema, getGlobalRiskState } from "./global-risk.js";
 import { registerGoldSignals, ensureGoldSignalsSchema } from "./gold-signals.js";
 import { syntheticCatalog, CORE_SYNTHETIC_FAMILIES } from "./synthetic-markets.js";
-import { registerIntelligenceOrchestrator, ensureIntelligenceOrchestratorSchema } from "./intelligence-orchestrator.js";
+import { registerIntelligenceOrchestrator, ensureIntelligenceOrchestratorSchema, orchestrateKingbotIntelligence } from "./intelligence-orchestrator.js";
 import { KingbotEventBus, registerKingbotEventRoutes } from "./kingbot-event-bus.js";
 import { ensureCommercialLedgerSchema, registerCommercialLedgerRoutes } from "./commercial-ledger.js";
 import { ensureUserMemorySchema } from "./kingbot-user-memory.js";
@@ -720,7 +720,7 @@ registerAiIntelligence(app, { requireUser, pool, broker });
 registerIntelligenceOrchestrator(app, { requireUser, pool, twelveData });
 registerKingbotEventRoutes(app, { requireUser, pool, eventBus });
 registerCommercialLedgerRoutes(app,{pool});
-registerCommandPlane(app,{pool,broker,twelveData,eventBus});
+registerCommandPlane(app,{pool,broker,marketDataFabric,eventBus});
 registerMlArtifacts(app,{pool});
 registerAiLearningMonitor(app, { pool, requireUser, isAdminEmail, probeMlSignalService, listMlSignalModels });
 
@@ -787,7 +787,7 @@ app.use((_req, res) => {
   res.status(404).json({ ok: false, error: "Route not found." });
 });
 
-ensureAuthSchema(pool).then(() => ensureAuditIntegritySchema(pool)).then(() => ensureSubscriptionSchema(pool)).then(() => ensureBotEngineSchema(pool)).then(() => ensureBotRuntimeSchema(pool)).then(() => broker.ensureSchema()).then(() => ensureMt5BridgeSchema(pool)).then(() => ensureMt5HostingSchema(pool)).then(() => ensureFintechOpsSchema(pool)).then(() => ensureGlobalRiskSchema(pool)).then(() => ensureGoldSignalsSchema(pool)).then(() => ensureAiMarketScannerSchema(pool)).then(() => ensureIntelligenceOrchestratorSchema(pool)).then(() => partners.ensureSchema()).then(() => eventBus.ensureSchema()).then(() => ensureUserMemorySchema(pool)).then(() => ensureCommercialLedgerSchema(pool)).then(() => {
+ensureAuthSchema(pool).then(() => ensureSubscriptionSchema(pool)).then(() => ensureAuditIntegritySchema(pool)).then(() => ensureBotEngineSchema(pool)).then(() => ensureBotRuntimeSchema(pool)).then(() => broker.ensureSchema()).then(() => ensureMt5BridgeSchema(pool)).then(() => ensureMt5HostingSchema(pool)).then(() => ensureFintechOpsSchema(pool)).then(() => ensureGlobalRiskSchema(pool)).then(() => ensureGoldSignalsSchema(pool)).then(() => ensureAiMarketScannerSchema(pool)).then(() => ensureIntelligenceOrchestratorSchema(pool)).then(() => partners.ensureSchema()).then(() => eventBus.ensureSchema()).then(() => ensureUserMemorySchema(pool)).then(() => ensureCommercialLedgerSchema(pool)).then(() => {
   // The isolated CORTEX chart preview serves public Deriv market data only.
   // It intentionally has no customer, broker, or model-artifact database.
   if (String(process.env.KINGBOT_CORTEX_CHART_PREVIEW || "").trim() === "1") return;

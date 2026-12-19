@@ -15,6 +15,15 @@
     const from=window.KINGBOT_API?.baseUrl||window.KINGBOT_FIREBASE?.API_BASE||"";
     return String(from||"").replace(/\/$/,"");
   };
+  const apiUrl=(path)=>{
+    const base=apiBase();
+    if(!base)throw new Error("KINGBOT_API_BASE_UNAVAILABLE");
+    const value=String(path||"");
+    // The configured base already ends in /api. Absolute /api/... routes
+    // must be resolved from the origin to avoid a duplicated /api/api prefix.
+    if(value.startsWith("/api/"))return new URL(value,new URL(base).origin).href;
+    return base+(value.startsWith("/")?value:"/"+value);
+  };
   const emit=(reason)=>{
     state.updatedAt=Date.now();
     const snapshot=Object.freeze({
@@ -29,19 +38,45 @@
     }
   };
   const token=async(force=false)=>{
-    try{return window.KINGBOT_FIREBASE?.getToken?await window.KINGBOT_FIREBASE.getToken(Boolean(force)):null}catch{return null}
+    try{
+      // session.js loads Firebase lazily. Wait for its initial auth restoration
+      // before making the first protected snapshot request; otherwise the first
+      // request can race the onAuthStateChanged callback and receive a false 401.
+      if(!window.KINGBOT_FIREBASE && window.KINGBOT_SESSION?.check){
+        await window.KINGBOT_SESSION.check({force:true});
+      }
+      const firebase=window.KINGBOT_FIREBASE;
+      if(firebase?.waitForAuthReady) await firebase.waitForAuthReady(10000);
+      return firebase?.getToken?await firebase.getToken(Boolean(force)):null;
+    }catch(error){
+      console.warn("[KINGBOT STATE] Firebase identity is not ready:",error?.message||error);
+      return null;
+    }
   };
   async function request(path,opts={}){
     const key=String(opts.method||"GET")+":"+path;
     if(inflight.has(key))return inflight.get(key);
     const p=(async()=>{
-      const t=await token(Boolean(opts.forceToken));
-      const headers=new Headers(opts.headers||{});
-      headers.set("Accept","application/json");
-      if(t)headers.set("Authorization","Bearer "+t);
-      const res=await fetch(apiBase()+path,{...opts,headers,cache:"no-store"});
-      if(!res.ok)throw new Error("HTTP_"+res.status+"_"+path);
-      return res.json();
+      const {forceToken,...fetchOptions}=opts;
+      let bearer=await token(Boolean(forceToken));
+      const send=authorization=>{
+        const headers=new Headers(fetchOptions.headers||{});
+        headers.set("Accept","application/json");
+        if(authorization)headers.set("Authorization","Bearer "+authorization);
+        return fetch(apiUrl(path),{...fetchOptions,headers,cache:"no-store"});
+      };
+      let res=await send(bearer);
+      // Recover once from an expired/stale Firebase ID token without making
+      // the member refresh the page or exposing the token to the UI.
+      if(res.status===401){
+        const refreshed=await token(true);
+        if(refreshed)res=await send(refreshed);
+      }
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||data?.ok===false){
+        throw new Error(data?.error||data?.reason||("HTTP_"+res.status+"_"+path));
+      }
+      return data;
     })().finally(()=>inflight.delete(key));
     inflight.set(key,p);
     return p;
