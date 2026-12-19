@@ -1,5 +1,5 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v5-theme";
+const CACHE="kingbot-static-v6-events-api-fix";
 const STATIC=[
   "./",
   "./index.html",
