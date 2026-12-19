@@ -738,6 +738,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
 <link rel="stylesheet" href="system/terminal-professional.css?v=1">
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
+  <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -749,9 +750,14 @@ body.kb-terminal-page > .toast{position:fixed!important}
       <div class="brand-text"><strong>KINGBOT TERMINAL</strong><span>LIVE TRADING COMMAND CENTER</span></div>
     </a>
     <nav class="nav" aria-label="Primary">
+      <a href="command-center.html">DASHBOARD</a>
+      <a href="markets.html">MARKETS</a>
       <a href="bots.html">BOT CONTROL</a>
-      <a href="broker-connect.html">BROKER</a>
-      <a href="terminal.html" class="active">TERMINAL</a>
+      <a href="broker-connect.html">BROKER CONNECT</a>
+      <a href="ai.html">AI INTELLIGENCE</a>
+      <a href="analytics.html">ANALYTICS</a>
+      <a href="terminal.html" class="active" aria-current="page">TERMINAL</a>
+      <a href="settings.html">SETTINGS</a>
     </nav>
     <div class="top-actions">
       <div class="live-status"><i class="live-dot"></i><span id="topStatus">CONNECTING</span></div>
@@ -764,6 +770,14 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <section class="hero">
     <div class="hero-main">
       <div class="eyebrow"><i></i>LIVE ACCOUNT OVERVIEW</div>
+      <div class="terminal-hero-visual" aria-hidden="true">
+        <span class="terminal-hero-orbit orbit-one"></span>
+        <span class="terminal-hero-orbit orbit-two"></span>
+        <span class="terminal-hero-spark spark-one"></span>
+        <span class="terminal-hero-spark spark-two"></span>
+        <span class="terminal-hero-spark spark-three"></span>
+        <img src="assets/images/hero-bot.png" alt="" decoding="async" fetchpriority="high">
+      </div>
       <h1>Everything you need.<br><span class="gradient">One clear trading view.</span><br>Live and connected.</h1>
       <p class="hero-copy">See your connected broker, active bot, balance, market price, open positions and risk in one place. Live values always come from the connected broker.</p>
       <div class="hero-actions">
@@ -915,7 +929,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="account-overview">
     <section class="section" id="botFleetSection">
   <div class="section-head"><div><div class="section-title">FIVE-BOT LIVE FLEET</div><div class="section-sub">Authenticated server runtime and entitlements for every KINGBOT bot — never inferred from browser state.</div></div><div class="section-code" id="fleetUpdated">WAITING FOR SERVER</div></div>
   <div class="grid-4" id="botFleetGrid" style="grid-template-columns:repeat(5,minmax(0,1fr))">
@@ -947,7 +961,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="live-market">
     <div class="panel live-chart-panel">
       <div class="panel-head">
         <div class="panel-head-left"><div class="section-title">LIVE MARKET</div><div class="section-sub">Watch the selected market move from the live broker feed.</div></div>
@@ -1025,7 +1039,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="open-trades">
     <div class="tables">
       <div class="panel position-terminal">
         <div class="panel-head">
@@ -1057,7 +1071,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="trade-history">
     <div class="section-head"><div><div class="section-title">TRADE HISTORY</div><div class="section-sub">Closed trades and realized performance from confirmed broker history.</div></div><div class="section-code">HISTORY / PERFORMANCE</div></div>
     <div class="history-console">
       <div class="history-panel">
@@ -1073,7 +1087,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     </div>
   </section>
 
-  <section class="section">
+  <section class="section" id="risk-monitor">
     <div class="risk-grid">
       <div class="panel risk-card">
         <div class="panel-head" style="padding:0 0 10px;border:0"><div class="panel-head-left"><div class="section-title">RISK MONITOR</div><div class="section-sub">Your current risk limits and protection levels.</div></div><span class="panel-badge" id="riskBadge">SYNCING</span></div>
