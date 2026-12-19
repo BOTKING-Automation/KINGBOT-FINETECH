@@ -741,7 +741,7 @@ export async function runStandaloneMarketScan({ pool, twelveData, symbols, timef
   return standaloneMarketScan({ pool, twelveData, symbols, timeframe });
 }
 
-async function runMarketScan({ pool, twelveData, req, res }) {
+async function runMarketScan({ pool, twelveData, req, res, cortexRunner = null }) {
   try {
     const result = await standaloneMarketScan({
       pool,
@@ -1747,7 +1747,7 @@ export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, serv
   app.get("/api/ai/market-scanner/chart",chartLimiter,chartHandler);
   app.get("/api/market-scanner/chart",chartLimiter,chartHandler);
 
-  const scanHandler=async(req,res)=>{ await runMarketScan({pool,twelveData,req,res}); };
+  const scanHandler=async(req,res)=>{ await runMarketScan({pool,twelveData,req,res,cortexRunner}); };
   app.get("/api/ai/market-scanner",limiter,scanHandler);
   app.post("/api/ai/market-scanner",limiter,scanHandler);
   app.get("/api/market-scanner",limiter,scanHandler);
