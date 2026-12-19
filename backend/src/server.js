@@ -720,7 +720,7 @@ registerAiIntelligence(app, { requireUser, pool, broker });
 registerIntelligenceOrchestrator(app, { requireUser, pool, twelveData });
 registerKingbotEventRoutes(app, { requireUser, pool, eventBus });
 registerCommercialLedgerRoutes(app,{pool});
-registerCommandPlane(app,{pool,broker,twelveData,eventBus});
+registerCommandPlane(app,{pool,broker,marketDataFabric,eventBus});
 registerMlArtifacts(app,{pool});
 registerAiLearningMonitor(app, { pool, requireUser, isAdminEmail, probeMlSignalService, listMlSignalModels });
 
