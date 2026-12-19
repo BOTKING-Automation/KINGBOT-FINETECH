@@ -1,11 +1,12 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v6-events-api-fix";
+const CACHE="kingbot-static-v7-local-session-routing";
 const STATIC=[
   "./",
   "./index.html",
   "./system/platform.css",
   "./system/navigation.js",
   "./system/site-performance.js",
+  "./system/session.js",
   "./system/ui-runtime.js",
   "./manifest.webmanifest"
 ];
