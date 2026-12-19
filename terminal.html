@@ -747,10 +747,9 @@ body.kb-terminal-page > .toast{position:fixed!important}
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="index.html" aria-label="KINGBOT home">
-      <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 48" role="presentation"><path d="M5 12 L18 25 L28 5 L38 25 L51 12 L56 34 L8 34 Z" fill="#f7c64d" stroke="#fff0a6" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 36 H56 L52 42 H12 Z" fill="#b97719" stroke="#ffd66d" stroke-width="1.2"/><circle cx="5" cy="10" r="3.4" fill="#fff2ae"/><circle cx="28" cy="4" r="3.4" fill="#fff2ae"/><circle cx="51" cy="10" r="3.4" fill="#fff2ae"/></svg></div>
+      <div class="brand-mark original-brand-mark"><img src="assets/images/kingbot-fintech-logo.png" alt="Original KINGBOT FINETECH logo" width="52" height="52" decoding="async"></div>
       <div class="brand-text"><strong>KINGBOT FINETECH</strong><span>TRADE SMARTER · WIN BIGGER</span></div>
     </a>
-nav>
     <div class="top-actions">
       <div class="live-status"><i class="live-dot"></i><span id="topStatus">CONNECTING</span></div>
       <span class="clock mono" id="clock">--:--:--</span>
@@ -833,7 +832,104 @@ nav>
           </g>
           <circle cx="320" cy="320" r="6" fill="#d7fbff" filter="url(#kbEnergyGlow)"/>
         </svg>
-        <img src="assets/images/hero-bot.png" alt="KINGBOT AI trading assistant visualization" decoding="async" fetchpriority="high">
+        <div class="terminal-energy-android" aria-hidden="true">
+          <div class="android-aura android-aura--outer"></div>
+          <div class="android-aura android-aura--inner"></div>
+          <svg class="android-svg" viewBox="0 0 520 580" role="presentation">
+            <defs>
+              <linearGradient id="androidArmor" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#d9f8ff"/>
+                <stop offset=".18" stop-color="#4d99ff"/>
+                <stop offset=".42" stop-color="#102d66"/>
+                <stop offset=".72" stop-color="#07142f"/>
+                <stop offset="1" stop-color="#62f0ff"/>
+              </linearGradient>
+              <linearGradient id="androidArmorEdge" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#28dfff"/>
+                <stop offset=".34" stop-color="#557dff"/>
+                <stop offset=".68" stop-color="#c078ff"/>
+                <stop offset="1" stop-color="#ff55d8"/>
+              </linearGradient>
+              <linearGradient id="androidVisor" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#020a20"/>
+                <stop offset=".45" stop-color="#0a2c63"/>
+                <stop offset="1" stop-color="#020916"/>
+              </linearGradient>
+              <linearGradient id="androidChest" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#173c77"/>
+                <stop offset=".5" stop-color="#07152f"/>
+                <stop offset="1" stop-color="#1c1749"/>
+              </linearGradient>
+              <radialGradient id="androidCore">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset=".24" stop-color="#7df6ff"/>
+                <stop offset=".62" stop-color="#1d9eff"/>
+                <stop offset="1" stop-color="#8c55ff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="androidGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="androidSoftGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="13"/>
+              </filter>
+            </defs>
+            <g class="android-lightning" fill="none" stroke="url(#androidArmorEdge)" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M65 190 L30 160 L48 225 L14 255 L75 263" stroke-width="3"/>
+              <path d="M438 170 L484 139 L462 207 L504 239 L450 258" stroke-width="3"/>
+              <path d="M122 404 L80 438 L105 466 L66 495" stroke-width="2"/>
+              <path d="M401 398 L448 429 L425 465 L469 492" stroke-width="2"/>
+            </g>
+            <g class="android-body">
+              <path d="M116 568 Q102 500 122 444 Q148 394 203 374 L317 374 Q374 397 398 444 Q418 500 405 568 Z" fill="url(#androidArmor)" stroke="url(#androidArmorEdge)" stroke-width="5"/>
+              <path d="M151 568 Q152 491 191 440 L260 407 L329 440 Q368 491 369 568 Z" fill="url(#androidChest)" stroke="#2ccfff" stroke-opacity=".75" stroke-width="3"/>
+              <path d="M192 432 L260 402 L328 432 L306 462 L214 462 Z" fill="#132e5d" stroke="#80eaff" stroke-opacity=".72" stroke-width="2"/>
+              <path d="M208 469 L260 450 L312 469 L330 558 L190 558 Z" fill="#06132c" stroke="url(#androidArmorEdge)" stroke-width="3"/>
+              <path d="M229 491 L260 475 L291 491 L260 544 Z" fill="url(#androidCore)" filter="url(#androidGlow)"/>
+              <path d="M235 499 L235 528 L248 514 L260 533 L272 514 L285 528 L285 499" fill="none" stroke="#dfffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#androidGlow)"/>
+              <path d="M124 465 L75 495 L68 548 L103 568 L155 526" fill="url(#androidArmor)" stroke="#34dfff" stroke-width="4"/>
+              <path d="M396 465 L445 495 L452 548 L417 568 L365 526" fill="url(#androidArmor)" stroke="#a56dff" stroke-width="4"/>
+              <path d="M90 511 L126 494 M394 494 L430 511" stroke="#c2fbff" stroke-width="3" opacity=".8"/>
+              <path d="M166 445 L138 493 M354 445 L382 493" stroke="#6c9dff" stroke-width="3" opacity=".8"/>
+              <path d="M215 371 L215 341 L305 341 L305 371" fill="#0b1e43" stroke="#36e6ff" stroke-width="3"/>
+            </g>
+            <g class="android-head">
+              <path d="M140 172 Q143 65 260 49 Q377 65 380 172 L364 277 Q352 337 260 354 Q168 337 156 277 Z" fill="url(#androidArmor)" stroke="url(#androidArmorEdge)" stroke-width="5"/>
+              <path d="M157 162 Q167 83 260 71 Q353 83 363 162 L346 246 Q336 292 260 305 Q184 292 174 246 Z" fill="#07142d" stroke="#4cdcff" stroke-opacity=".9" stroke-width="3"/>
+              <path d="M166 171 Q211 143 260 144 Q309 143 354 171 L340 237 Q305 258 260 259 Q215 258 180 237 Z" fill="url(#androidVisor)" stroke="#319eff" stroke-width="2.5"/>
+              <path d="M183 189 Q220 166 253 174 L244 212 Q212 222 187 213 Z" fill="#06172c" stroke="#69edff" stroke-width="2"/>
+              <path d="M267 174 Q300 166 337 189 L333 213 Q308 222 276 212 Z" fill="#06172c" stroke="#a56dff" stroke-width="2"/>
+              <path d="M190 196 Q217 181 241 187" stroke="#bdfaff" stroke-width="5" stroke-linecap="round" filter="url(#androidGlow)"/>
+              <path d="M280 187 Q309 181 330 196" stroke="#e7d3ff" stroke-width="5" stroke-linecap="round" filter="url(#androidGlow)"/>
+              <path d="M260 180 L260 244" stroke="#2e8eff" stroke-width="2" opacity=".65"/>
+              <path d="M207 275 Q260 296 313 275" fill="none" stroke="#39dfff" stroke-width="3" stroke-linecap="round"/>
+              <path d="M221 286 L260 294 L299 286" fill="none" stroke="#f06bff" stroke-width="2" opacity=".85"/>
+              <path d="M144 166 L107 187 L108 268 L153 291" fill="url(#androidArmor)" stroke="#34ddff" stroke-width="4"/>
+              <path d="M376 166 L413 187 L412 268 L367 291" fill="url(#androidArmor)" stroke="#ae78ff" stroke-width="4"/>
+              <circle cx="125" cy="226" r="28" fill="#06142d" stroke="#38e5ff" stroke-width="5"/>
+              <circle cx="125" cy="226" r="15" fill="url(#androidCore)" stroke="#b2fbff" stroke-width="2" filter="url(#androidGlow)"/>
+              <circle cx="395" cy="226" r="28" fill="#06142d" stroke="#b76cff" stroke-width="5"/>
+              <circle cx="395" cy="226" r="15" fill="url(#androidCore)" stroke="#f0baff" stroke-width="2" filter="url(#androidGlow)"/>
+              <path d="M198 104 Q260 76 322 104" fill="none" stroke="#d8ffff" stroke-width="3" opacity=".8"/>
+              <path d="M207 87 L215 73 M260 78 L260 58 M313 87 L305 73" stroke="#f3d5ff" stroke-width="3" stroke-linecap="round" filter="url(#androidGlow)"/>
+              <path d="M175 246 L155 266 M345 246 L365 266" stroke="#1edbff" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <g class="android-circuit-lines" fill="none" stroke-linecap="round">
+              <path d="M111 329 L145 350 L145 389 L180 407" stroke="#28e7ff" stroke-width="3"/>
+              <path d="M409 329 L375 350 L375 389 L340 407" stroke="#ed6cff" stroke-width="3"/>
+              <path d="M163 385 L188 385 M357 385 L332 385" stroke="#f7ce59" stroke-width="3"/>
+              <path d="M260 363 L260 386 M244 388 L276 388" stroke="#a78cff" stroke-width="3"/>
+              <circle cx="145" cy="350" r="4" fill="#a2f8ff" filter="url(#androidGlow)"/>
+              <circle cx="375" cy="350" r="4" fill="#f5a9ff" filter="url(#androidGlow)"/>
+            </g>
+            <g class="android-scan">
+              <path d="M154 153 Q260 111 366 153" fill="none" stroke="#a9f7ff" stroke-width="2" opacity=".9"/>
+            </g>
+          </svg>
+          <div class="android-orbit android-orbit--one"></div>
+          <div class="android-orbit android-orbit--two"></div>
+          <span class="android-energy-label">NEURAL CORE · ONLINE</span>
+        </div>
         <div class="energy-hud energy-hud--top">
           <span>CORE / BROKER LINK</span>
           <strong id="heroVizLink" data-state="waiting">AWAITING FEED</strong>
