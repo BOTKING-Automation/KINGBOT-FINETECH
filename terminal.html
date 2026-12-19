@@ -758,6 +758,56 @@ body.kb-terminal-page > .toast{position:fixed!important}
 </header>
 
 <main class="shell">
+  <section id="pixel-perfect-stage" aria-label="KINGBOT FINETECH terminal">
+    <img class="pixel-reference-image" src="assets/images/kingbot-terminal-reference.png" alt="KINGBOT FINETECH trading terminal" fetchpriority="high" decoding="async">
+    <div class="pixel-brand-panel">
+      <img src="assets/images/kingbot-fintech-logo.png" alt="Original KINGBOT logo">
+      <div><strong>FINETECH</strong><small>TRADE SMARTER · WIN BIGGER</small></div>
+    </div>
+    <div class="pixel-runtime-panel"><div><i></i><b id="pixelLiveState">CONNECTING</b></div><time id="pixelClock">--:--:--</time><small id="pixelEngineState">KINGBOT AI · SYNCING</small></div>
+    <div class="pixel-account-value pixel-balance" id="pixelBalance">—</div>
+    <div class="pixel-account-value pixel-equity" id="pixelEquity">—</div>
+    <div class="pixel-account-value pixel-margin-level" id="pixelMarginLevel">—</div>
+    <div class="pixel-account-value pixel-free-margin" id="pixelFreeMargin">—</div>
+    <div class="pixel-robot-energy" aria-hidden="true">
+      <i class="energy-aura"></i><i class="energy-ring energy-ring-one"></i><i class="energy-ring energy-ring-two"></i><i class="energy-ring energy-ring-three"></i>
+      <i class="energy-particle energy-particle-one"></i><i class="energy-particle energy-particle-two"></i><i class="energy-particle energy-particle-three"></i><i class="energy-scan"></i>
+    </div>
+    <div id="pixelChartSlot" aria-label="Live broker tick chart"></div>
+    <div id="pixelFleetSlot" aria-label="Live KINGBOT bot fleet"></div>
+    <div id="pixelPositionSlot" aria-label="Broker confirmed open positions"></div>
+    <div id="pixelPositionsBadge">0 POSITIONS</div>
+    <section class="pixel-market-live" aria-label="Live broker market">
+      <div class="market-live-main"><span id="pixelMarketSymbol">WAITING FOR SYMBOL</span><strong id="pixelMarketPrice">—</strong></div>
+      <div class="market-live-grid">
+        <div><small>BID</small><strong id="pixelMarketBid">—</strong></div>
+        <div><small>ASK</small><strong id="pixelMarketAsk">—</strong></div>
+        <div><small>SPREAD</small><strong id="pixelMarketSpread">—</strong></div>
+      </div>
+      <div class="market-live-status"><i></i><span id="pixelMarketFeed">WAITING FOR BROKER FEED</span></div>
+    </section>
+    <nav class="pixel-hotspots" aria-label="Terminal controls">
+      <a class="hit hit-dashboard" href="command-center.html" aria-label="Dashboard"></a>
+      <a class="hit hit-bots" href="bots.html" aria-label="Bot Generator"></a>
+      <a class="hit hit-sniper" href="bots.html#sniper" aria-label="Sniper EA"></a>
+      <a class="hit hit-suite" href="bots.html#suite" aria-label="EA Suite"></a>
+      <a class="hit hit-ai" href="ai.html" aria-label="AI Agent"></a>
+      <a class="hit hit-broker" href="broker-connect.html" aria-label="Broker Connect"></a>
+      <a class="hit hit-markets" href="markets.html" aria-label="Live Market"></a>
+      <a class="hit hit-watchlist" href="markets.html#watchlist" aria-label="Watchlist"></a>
+      <a class="hit hit-analytics" href="analytics.html" aria-label="Analytics"></a>
+      <a class="hit hit-settings" href="settings.html" aria-label="Settings"></a>
+      <a class="hit hit-admin" href="admin.html" aria-label="Admin Panel"></a>
+      <a class="hit hit-chatbot" href="support-center.html" aria-label="Chatbot"></a>
+      <a class="hit hit-buy" href="bots.html" aria-label="Open Bot Control for BUY settings"></a>
+      <a class="hit hit-sell" href="bots.html" aria-label="Open Bot Control for SELL settings"></a>
+      <a class="hit hit-chart" href="markets.html" aria-label="Open market chart"></a>
+      <a class="hit hit-fleet" href="bots.html" aria-label="Manage bots"></a>
+      <a class="hit hit-positions" href="analytics.html" aria-label="View positions"></a>
+      <a class="hit hit-market-watch" href="markets.html" aria-label="View market watch"></a>
+    </nav>
+  </section>
+
   <section class="hero">
     <div class="hero-main">
       <div class="terminal-hero-copy">
@@ -1356,6 +1406,14 @@ body.kb-terminal-page > .toast{position:fixed!important}
   }
   composeReferenceDashboard();
 
+  function composePixelArtwork(){
+    const move=(node,target)=>{if(node&&target)target.appendChild(node)};
+    move($("live-market"),$("pixelChartSlot"));
+    move($("botFleetGrid"),$("pixelFleetSlot"));
+    move(document.querySelector(".reference-positions-slot .position-terminal")||document.querySelector("#open-trades .position-terminal"),$("pixelPositionSlot"));
+  }
+  composePixelArtwork();
+
   function fmtTime(v){
     if(!v)return "—";
     const d=new Date(v); if(Number.isNaN(d.getTime()))return "—";
@@ -1449,6 +1507,38 @@ body.kb-terminal-page > .toast{position:fixed!important}
   }
 
 
+  function syncPixelArtwork(){
+    const put=(id,v)=>{const el=$(id);if(el)el.textContent=String(v??"—")};
+    const a=state.account;
+    if(a){
+      const c=a.currency||"";
+      put("pixelBalance",fmtMoney(a.balance,c));put("pixelEquity",fmtMoney(a.equity,c));put("pixelFreeMargin",fmtMoney(a.freeMargin,c));
+      const eq=Number(a.equity),mg=Number(a.margin);
+      put("pixelMarginLevel",Number.isFinite(eq)&&Number.isFinite(mg)&&mg>0?(eq/mg*100).toFixed(2)+"%":"—");
+    }else ["pixelBalance","pixelEquity","pixelFreeMargin","pixelMarginLevel"].forEach(id=>put(id,"—"));
+    const q=state.quote?.data||state.quote?.market?.data||{};
+    const bid=q.bid==null||q.bid===""?NaN:Number(q.bid),ask=q.ask==null||q.ask===""?NaN:Number(q.ask);
+    let price=NaN;
+    for(const v of [q.price,q.mid,q.last,q.close,q.currentPrice]){
+      const n=Number(v);if(v!==null&&v!==undefined&&v!==""&&Number.isFinite(n)&&n>0){price=n;break}
+    }
+    if(!Number.isFinite(price)&&Number.isFinite(bid)&&Number.isFinite(ask)&&ask>=bid)price=(bid+ask)/2;
+    if(!Number.isFinite(price)&&Number.isFinite(bid))price=bid;
+    if(!Number.isFinite(price)&&Number.isFinite(ask))price=ask;
+    const symbol=state.marketSymbol||state.engine?.symbol||q.symbol||"WAITING FOR SYMBOL";
+    const d=Number.isFinite(price)&&price>=100?2:5;
+    put("pixelMarketSymbol",String(symbol).toUpperCase());
+    put("pixelMarketPrice",Number.isFinite(price)?fmtNumber(price,d):"—");
+    put("pixelMarketBid",Number.isFinite(bid)?fmtNumber(bid,d):"—");
+    put("pixelMarketAsk",Number.isFinite(ask)?fmtNumber(ask,d):"—");
+    put("pixelMarketSpread",Number.isFinite(bid)&&Number.isFinite(ask)?fmtNumber(ask-bid,d):"—");
+    put("pixelMarketFeed",state.live.running?"AUTHENTICATED BROKER STREAM":state.live.lastQuoteAt?"LAST VERIFIED QUOTE":"WAITING FOR BROKER FEED");
+    put("pixelLiveState",state.live.running?"LIVE":state.live.lastQuoteAt?"RECENT":"CONNECTING");
+    put("pixelEngineState","KINGBOT AI · "+String(state.engine?.state||"STOPPED").toUpperCase());
+    put("pixelPositionsBadge",$("positionsBadge")?.textContent||"0 POSITIONS");
+    const clock=$("pixelClock");if(clock)clock.textContent=new Date().toLocaleTimeString("en-GB",{hour12:false});
+  }
+
   function renderEnergyHud(){
     const visual=$("terminalEnergyVisual")||document.querySelector(".terminal-hero-visual");
     if(!visual)return;
@@ -1489,6 +1579,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
      const refState=$("referenceEngineState");
      if(refState)refState.textContent="ENGINE "+runtime+(link==="live"?" · LIVE FEED":"");
      syncReferenceMarket();
+     syncPixelArtwork();
   }
 
   function syncReferenceMarket(){
@@ -2107,7 +2198,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
     else stopLiveStream(false);
   });
   window.addEventListener("pageshow",()=>{refreshAll(true);startLiveStream();});
-  setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString([], {hour12:false})},1000);
+  setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString([], {hour12:false});syncPixelArtwork()},1000);
   setInterval(renderItHeartbeat,250);
   setInterval(()=>{
     const quoteAge=state.live.lastQuoteAt?Math.max(0,Date.now()-state.live.lastQuoteAt):null;
