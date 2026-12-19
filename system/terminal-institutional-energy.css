@@ -1,0 +1,244 @@
+/* KINGBOT FINETECH — Energy core + institutional terminal finish
+   Decorative energy motion is separate from broker truth.
+   Live HUD values are written from terminal.html state only. */
+:root{
+  --kb-energy-cyan:#28e4fb;
+  --kb-energy-blue:#4b83ff;
+  --kb-energy-violet:#9b69f6;
+  --kb-energy-pink:#f05bd1;
+  --kb-energy-gold:#eabd68;
+  --kb-energy-green:#53ddb2;
+}
+body.kb-terminal-page .terminal-hero-visual{
+  width:43%!important;
+  height:116%!important;
+  right:-1.5%!important;
+  top:50%!important;
+  display:grid!important;
+  place-items:center!important;
+  isolation:isolate!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+body.kb-terminal-page .terminal-hero-visual::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:0!important;
+  width:92%!important;
+  aspect-ratio:1!important;
+  border-radius:50%!important;
+  background:
+    radial-gradient(circle,rgba(40,228,251,.19) 0%,rgba(75,131,255,.12) 29%,rgba(155,105,246,.11) 48%,transparent 71%)!important;
+  filter:blur(24px)!important;
+  animation:kbEnergyBreath 5.6s ease-in-out infinite!important;
+}
+@keyframes kbEnergyBreath{
+  0%,100%{opacity:.52;transform:scale(.91)}
+  50%{opacity:1;transform:scale(1.08)}
+}
+body.kb-terminal-page .terminal-energy-rings{
+  position:absolute!important;
+  z-index:1!important;
+  inset:-6%!important;
+  width:112%!important;height:112%!important;
+  overflow:visible!important;
+  filter:drop-shadow(0 0 9px rgba(40,228,251,.16))!important;
+}
+body.kb-terminal-page .energy-ring-base{
+  fill:none;stroke:rgba(115,180,226,.20);stroke-width:1.1;
+}
+body.kb-terminal-page .energy-ring-ticks{
+  fill:none;stroke:rgba(40,228,251,.52);stroke-width:2;
+  stroke-dasharray:2 12;stroke-linecap:round;
+}
+body.kb-terminal-page .energy-ring-dash{
+  fill:none;stroke:rgba(155,105,246,.66);stroke-width:2.2;
+  stroke-dasharray:42 18 4 18;stroke-linecap:round;
+}
+body.kb-terminal-page .energy-ring-gold{
+  fill:none;stroke:rgba(234,189,104,.66);stroke-width:1.4;
+  stroke-dasharray:2 16;stroke-linecap:round;
+}
+body.kb-terminal-page .energy-orbit-outer{
+  transform-origin:50% 50%;animation:kbEnergyRotate 38s linear infinite!important;
+}
+body.kb-terminal-page .energy-orbit-mid{
+  transform-origin:50% 50%;animation:kbEnergyRotateReverse 27s linear infinite!important;
+}
+body.kb-terminal-page .energy-orbit-inner{
+  transform-origin:50% 50%;animation:kbEnergyRotate 17s linear infinite!important;
+}
+body.kb-terminal-page .energy-sweep{
+  transform-origin:50% 50%;animation:kbEnergySweep 7.5s linear infinite!important;
+}
+body.kb-terminal-page .energy-particle{
+  fill:#b6f8ff;filter:drop-shadow(0 0 5px #28e4fb);
+}
+body.kb-terminal-page .energy-particle.particle-violet{
+  fill:#d6c1ff;filter:drop-shadow(0 0 5px #9b69f6);
+}
+body.kb-terminal-page .energy-particle.particle-gold{
+  fill:#ffe0a0;filter:drop-shadow(0 0 5px #eabd68);
+}
+body.kb-terminal-page .energy-particle-orbit{
+  transform-origin:50% 50%;animation:kbEnergyRotate 11s linear infinite!important;
+}
+body.kb-terminal-page .energy-particle-orbit.reverse{
+  animation:kbEnergyRotateReverse 13s linear infinite!important;
+}
+@keyframes kbEnergyRotate{to{transform:rotate(360deg)}}
+@keyframes kbEnergyRotateReverse{to{transform:rotate(-360deg)}}
+@keyframes kbEnergySweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+body.kb-terminal-page .energy-sweep-beam{
+  fill:url(#kbEnergySweepGradient);opacity:.58;
+}
+body.kb-terminal-page .energy-core-halo{
+  fill:url(#kbEnergyCoreGradient);opacity:.8;
+  animation:kbEnergyCorePulse 3.8s ease-in-out infinite!important;
+}
+@keyframes kbEnergyCorePulse{0%,100%{opacity:.42}50%{opacity:.9}}
+body.kb-terminal-page .terminal-hero-visual img{
+  position:relative!important;
+  z-index:2!important;
+  width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+  filter:
+    drop-shadow(0 0 12px rgba(40,228,251,.42))
+    drop-shadow(0 0 28px rgba(75,131,255,.24))
+    drop-shadow(0 0 42px rgba(155,105,246,.18))
+    drop-shadow(0 18px 28px rgba(0,0,0,.38))!important;
+  animation:kbRobotFloat 6.4s ease-in-out infinite!important;
+}
+@keyframes kbRobotFloat{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-7px) scale(1.018)}
+}
+body.kb-terminal-page .energy-hud{
+  position:absolute!important;z-index:4!important;
+  min-width:128px!important;max-width:174px!important;
+  padding:9px 11px!important;
+  border:1px solid rgba(126,207,239,.22)!important;
+  border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(6,14,34,.92),rgba(7,11,29,.80))!important;
+  box-shadow:0 9px 23px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.055)!important;
+  backdrop-filter:blur(13px)!important;
+}
+body.kb-terminal-page .energy-hud::before{
+  content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;
+  border-radius:2px;background:linear-gradient(180deg,#28e4fb,#9b69f6);
+  box-shadow:0 0 10px rgba(40,228,251,.65);
+}
+body.kb-terminal-page .energy-hud--top{top:12%!important;right:0!important}
+body.kb-terminal-page .energy-hud--bottom{left:0!important;bottom:13%!important}
+body.kb-terminal-page .energy-hud span{
+  display:block!important;color:#7f9cbe!important;
+  font:800 7px "JetBrains Mono",monospace!important;
+  letter-spacing:.15em!important;text-transform:uppercase!important;
+}
+body.kb-terminal-page .energy-hud strong{
+  display:block!important;margin-top:5px!important;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#e8f7ff!important;font:900 9px "JetBrains Mono",monospace!important;
+  letter-spacing:.04em!important;
+}
+body.kb-terminal-page .energy-hud small{
+  display:block!important;margin-top:4px!important;
+  color:#9aabc7!important;font:700 7px "JetBrains Mono",monospace!important;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+body.kb-terminal-page .energy-hud strong[data-state="live"]{color:#77f0c3!important}
+body.kb-terminal-page .energy-hud strong[data-state="waiting"]{color:#f2cc85!important}
+body.kb-terminal-page .energy-hud strong[data-state="offline"]{color:#f29ba3!important}
+body.kb-terminal-page .energy-live-caption{
+  position:absolute!important;z-index:4!important;
+  right:6%!important;bottom:1%!important;
+  display:flex!important;align-items:center!important;gap:7px!important;
+  color:#8ca6c6!important;font:800 7px "JetBrains Mono",monospace!important;
+  letter-spacing:.13em!important;text-transform:uppercase!important;
+}
+body.kb-terminal-page .energy-live-caption i{
+  width:5px;height:5px;border-radius:50%;
+  background:#f2cc85;box-shadow:0 0 10px rgba(242,204,133,.7);
+}
+body.kb-terminal-page .terminal-hero-visual[data-link="live"] .energy-live-caption i{
+  background:#53ddb2;box-shadow:0 0 11px rgba(83,221,178,.9);
+}
+body.kb-terminal-page .terminal-hero-visual[data-link="offline"] .energy-live-caption i{
+  background:#f29ba3;box-shadow:0 0 10px rgba(242,155,163,.7);
+}
+body.kb-terminal-page .terminal-hero-visual[data-link="live"] .energy-ring-dash{
+  stroke:rgba(83,221,178,.72);
+}
+body.kb-terminal-page .terminal-hero-visual[data-link="offline"] .energy-ring-dash{
+  stroke:rgba(242,155,163,.48);
+}
+
+/* Institutional finishing: calm surfaces, clear hierarchy, strong legibility. */
+body.kb-terminal-page .hero-engine,
+body.kb-terminal-page .panel,
+body.kb-terminal-page .metric,
+body.kb-terminal-page .sync,
+body.kb-terminal-page .it-panel,
+body.kb-terminal-page .risk-card,
+body.kb-terminal-page .activity-card,
+body.kb-terminal-page .account-card,
+body.kb-terminal-page .market{
+  border-color:rgba(126,165,211,.17)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.045)!important;
+}
+body.kb-terminal-page .panel-head{
+  background:linear-gradient(90deg,rgba(40,228,251,.035),rgba(155,105,246,.025))!important;
+}
+body.kb-terminal-page .metric{
+  background:
+    radial-gradient(ellipse at 100% 0,rgba(40,228,251,.055),transparent 52%),
+    linear-gradient(145deg,rgba(12,23,48,.98),rgba(5,11,29,.99))!important;
+}
+body.kb-terminal-page .metric-value{
+  font-variant-numeric:tabular-nums!important;
+  text-shadow:0 0 18px rgba(40,228,251,.10);
+}
+body.kb-terminal-page .metric-value.gold{ text-shadow:0 0 18px rgba(234,189,104,.10)}
+body.kb-terminal-page .metric-value.green{ text-shadow:0 0 18px rgba(83,221,178,.10)}
+body.kb-terminal-page .table tbody tr:nth-child(even) td{
+  background:rgba(255,255,255,.012)!important;
+}
+body.kb-terminal-page .table tbody tr:hover td{
+  background:rgba(40,228,251,.045)!important;
+}
+body.kb-terminal-page .panel-badge{
+  border-color:rgba(40,228,251,.2)!important;
+  background:rgba(40,228,251,.055)!important;
+  color:#91edfb!important;
+  font-size:8px!important;
+}
+body.kb-terminal-page .terminal-footer{
+  border-color:rgba(126,165,211,.18)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.19)!important;
+}
+@media(max-width:760px){
+  body.kb-terminal-page .terminal-hero-visual{
+    width:60%!important;height:84%!important;right:-7%!important;
+  }
+  body.kb-terminal-page .energy-hud{min-width:110px!important;max-width:136px!important;padding:7px 8px!important}
+  body.kb-terminal-page .energy-hud--top{top:7%!important;right:0!important}
+  body.kb-terminal-page .energy-hud--bottom{left:0!important;bottom:5%!important}
+  body.kb-terminal-page .energy-live-caption{right:4%!important;bottom:-1%!important;font-size:6px!important}
+}
+@media(max-width:440px){
+  body.kb-terminal-page .terminal-hero-visual{width:68%!important;height:78%!important;right:-11%!important;opacity:.94!important}
+  body.kb-terminal-page .energy-hud{min-width:98px!important;max-width:120px!important;padding:6px 7px!important}
+  body.kb-terminal-page .energy-hud span{font-size:6px!important}
+  body.kb-terminal-page .energy-hud strong{font-size:7px!important}
+  body.kb-terminal-page .energy-hud small{font-size:6px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-terminal-page .terminal-hero-visual::before,
+  body.kb-terminal-page .terminal-hero-visual img,
+  body.kb-terminal-page .energy-orbit-outer,
+  body.kb-terminal-page .energy-orbit-mid,
+  body.kb-terminal-page .energy-orbit-inner,
+  body.kb-terminal-page .energy-sweep,
+  body.kb-terminal-page .energy-particle-orbit,
+  body.kb-terminal-page .energy-core-halo{animation:none!important}
+}
