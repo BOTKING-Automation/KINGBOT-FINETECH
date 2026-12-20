@@ -508,6 +508,110 @@
     }
     .holiday-foot strong { color: var(--gold); font-weight: 700; }
     .no-motion .snowflake, .no-motion .bulb, .no-motion .bokeh { animation: none !important; }
+    /* Final polish: focus states, depth, sharing controls and compact screens. */
+    html { scroll-behavior: smooth; }
+    body { min-height: 100svh; }
+    ::selection { background: rgba(230,196,124,.32); color: var(--ink); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 4px;
+    }
+    .holiday-page { min-height: 100svh; }
+    .intro { position: relative; }
+    .intro::after {
+      content: "✦";
+      display: block;
+      width: 100px;
+      margin: 23px auto 0;
+      color: var(--gold);
+      font-size: 13px;
+      letter-spacing: .65em;
+      opacity: .78;
+      border-bottom: 1px solid rgba(230,196,124,.28);
+      padding-bottom: 10px;
+    }
+    .card-stage { position: relative; isolation: isolate; }
+    .card-stage::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 12% 8%;
+      border-radius: 50%;
+      background: rgba(220,173,94,.2);
+      filter: blur(55px);
+      pointer-events: none;
+    }
+    .flip-card { touch-action: manipulation; }
+    .flip-card:hover .card-front { border-color: #f7dfa9; }
+    .card-front { transition: border-color .25s ease, box-shadow .25s ease; }
+    .card-back { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(157,115,49,.45) transparent; }
+    .personalize { box-shadow: 0 18px 55px rgba(0,0,0,.12); }
+    .share-actions {
+      width: min(650px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 11px auto 0;
+    }
+    .share-button {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 15px;
+      border: 1px solid rgba(230,196,124,.3);
+      border-radius: 999px;
+      background: rgba(8,17,32,.3);
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .share-button:hover { transform: translateY(-2px); border-color: var(--gold); background: rgba(230,196,124,.1); }
+    .share-button.primary {
+      color: #251a11;
+      border-color: rgba(230,196,124,.75);
+      background: linear-gradient(135deg, #f0d89f, #bc914e);
+    }
+    .share-button:disabled { cursor: wait; opacity: .65; }
+    body[data-theme="frosted"] .share-button {
+      background: rgba(255,255,255,.58);
+      border-color: rgba(93,122,150,.3);
+    }
+    body[data-theme="frosted"] .share-button.primary {
+      color: #251a11;
+      background: linear-gradient(135deg, #f0d89f, #bc914e);
+    }
+    .action-status {
+      flex-basis: 100%;
+      min-height: 15px;
+      margin: 0;
+      color: var(--gold);
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: .04em;
+    }
+    body[data-theme="frosted"] .action-status { color: #75562b; }
+    .theme-toggle[aria-pressed="true"] { border-color: var(--gold); }
+    @media (max-width: 420px) {
+      .holiday-page { width: calc(100% - 22px); }
+      .topbar { gap: 8px; }
+      .brand-copy strong { letter-spacing: .1em; }
+      .top-actions { flex-shrink: 0; }
+      .top-link, .theme-toggle { min-height: 34px; gap: 5px; }
+      .intro { margin-top: 48px; }
+      .eyebrow { font-size: 8px; letter-spacing: .18em; }
+      .flip-card { height: clamp(420px, 132vw, 470px); min-height: 420px; }
+      .card-back { padding: 29px 22px; }
+      .message { font-size: 15px; line-height: 1.62; }
+      .personalize { gap: 8px; padding: 10px; }
+      .holiday-foot { align-items: flex-start; flex-direction: column; gap: 7px; }
+    }
     @media (max-width: 680px) {
       .holiday-page { width: min(100% - 28px, 520px); padding-top: 18px; }
       .topbar { align-items: flex-start; }
@@ -628,6 +732,11 @@
         </div>
         <button class="apply-button" type="submit">UPDATE GREETING</button>
       </form>
+      <div class="share-actions" aria-label="Share your Christmas greeting">
+        <button class="share-button primary" id="shareButton" type="button"><span aria-hidden="true">↗</span> SHARE GREETING</button>
+        <button class="share-button" id="copyButton" type="button"><span aria-hidden="true">▢</span> COPY MESSAGE</button>
+        <p class="action-status" id="actionStatus" role="status" aria-live="polite"></p>
+      </div>
     </main>
 
     <footer class="holiday-foot">
@@ -648,6 +757,10 @@
       const themeButton = document.getElementById("themeToggle");
       const themeText = document.getElementById("themeText");
       const personalizeForm = document.getElementById("personalizeForm");
+      const actionStatus = document.getElementById("actionStatus");
+      const shareButton = document.getElementById("shareButton");
+      const copyButton = document.getElementById("copyButton");
+      const themeColor = document.querySelector('meta[name="theme-color"]');
 
       for (let i = 0; i < 28; i += 1) {
         const bulb = document.createElement("span");
@@ -685,12 +798,56 @@
         setFlipped(card.getAttribute("aria-pressed") !== "true");
       });
 
-      themeButton.addEventListener("click", function () {
-        const frosted = body.dataset.theme !== "frosted";
+      function applyTheme(theme, persist) {
+        const frosted = theme === "frosted";
         body.dataset.theme = frosted ? "frosted" : "midnight";
         themeText.textContent = frosted ? "MIDNIGHT DARK" : "FROSTED LIGHT";
         themeButton.setAttribute("aria-label", frosted ? "Switch to Midnight Dark theme" : "Switch to Frosted Light theme");
+        themeButton.setAttribute("aria-pressed", String(frosted));
+        themeColor.setAttribute("content", frosted ? "#eff7fc" : "#081326");
+        if (persist) {
+          try { window.localStorage.setItem("kingbot-christmas-theme", body.dataset.theme); } catch (_) { /* Storage may be disabled. */ }
+        }
+      }
+      try {
+        const savedTheme = window.localStorage.getItem("kingbot-christmas-theme");
+        if (savedTheme === "frosted" || savedTheme === "midnight") applyTheme(savedTheme, false);
+        else applyTheme("midnight", false);
+      } catch (_) { applyTheme("midnight", false); }
+
+      themeButton.addEventListener("click", function () {
+        applyTheme(body.dataset.theme === "frosted" ? "midnight" : "frosted", true);
       });
+
+      function greetingMessage() {
+        const recipient = document.getElementById("recipientInput").value.trim() || "KINGBOT Community";
+        const sender = document.getElementById("senderInput").value.trim() || "KINGBOT FINETECH Team";
+        return "Dear " + recipient + ",\\n\\nMay this Christmas bring peace to your home, joy to your heart and fresh inspiration for the year ahead. Thank you for being part of our journey. May the coming year open new doors, strengthen what matters and bring meaningful moments to celebrate.\\n\\nWith appreciation,\\n" + sender + "\\nKINGBOT FINETECH";
+      }
+      async function copyGreeting() {
+        const text = greetingMessage();
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const temporary = document.createElement("textarea");
+            temporary.value = text;
+            temporary.setAttribute("readonly", "");
+            temporary.style.position = "fixed";
+            temporary.style.opacity = "0";
+            document.body.appendChild(temporary);
+            temporary.select();
+            const copied = document.execCommand("copy");
+            temporary.remove();
+            if (!copied) throw new Error("Clipboard unavailable");
+          }
+          actionStatus.textContent = "Your greeting has been copied. Ready to share.";
+          return true;
+        } catch (_) {
+          actionStatus.textContent = "Copy was blocked by your browser. You can still select and copy the message from the card.";
+          return false;
+        }
+      }
 
       personalizeForm.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -698,6 +855,27 @@
         const sender = document.getElementById("senderInput").value.trim() || "KINGBOT FINETECH Team";
         document.getElementById("recipientText").textContent = "Dear " + recipient + ",";
         document.getElementById("senderText").textContent = sender;
+        actionStatus.textContent = "Greeting updated for " + recipient + ".";
+        setFlipped(true);
+      });
+
+      copyButton.addEventListener("click", function () { copyGreeting(); });
+      shareButton.addEventListener("click", async function () {
+        const payload = {
+          title: "Merry Christmas — KINGBOT FINETECH",
+          text: greetingMessage(),
+          url: window.location.href
+        };
+        if (navigator.share) {
+          try {
+            await navigator.share(payload);
+            actionStatus.textContent = "Thanks for sharing the Christmas greeting.";
+          } catch (error) {
+            if (!error || error.name !== "AbortError") actionStatus.textContent = "Sharing wasn't completed. Try Copy Message instead.";
+          }
+        } else {
+          await copyGreeting();
+        }
       });
     }());
   </script>
