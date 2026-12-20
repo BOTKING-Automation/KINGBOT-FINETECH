@@ -782,6 +782,15 @@ app.get("/api/execution-control", async (req,res)=>{
   }
 });
 
+app.get("/christmas.html", (_req, res, next) => {
+  const greetingFile = path.resolve(__dirname, "../../christmas.html");
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0, must-revalidate");
+  res.sendFile(greetingFile, (error) => {
+    if (error && !res.headersSent) next(error);
+  });
+});
+
 app.use(express.static(path.resolve(__dirname, "../../")));
 app.use((_req, res) => {
   res.status(404).json({ ok: false, error: "Route not found." });
