@@ -63,6 +63,7 @@
     ["academy.html","Academy","◇","Education & research"],
     ["platform-os.html","Company OS","▦","Full trading technology stack"],
     ["about.html","About","◎","KINGBOT FINTECH"],
+    ["christmas.html","Christmas Greeting","✦","Seasonal holiday card"],
     ["contact.html","Contact","✉","Support & contact"],
     ["settings.html","Settings","⚙","Account controls"],
     ["legal.html","Legal Center","▤","Terms & risk disclosure"]
