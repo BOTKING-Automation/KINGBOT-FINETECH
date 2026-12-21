@@ -108,39 +108,39 @@
       gradient.addColorStop(0.78, stream.color);
       gradient.addColorStop(1, "rgba(30,210,255,0)");
 
-      ctx.globalAlpha = 0.18 * shimmer;
+      ctx.globalAlpha = 0.34 * shimmer;
       ctx.strokeStyle = gradient;
-      ctx.lineWidth = stream.width * 8;
+      ctx.lineWidth = stream.width * 11;
       ctx.shadowColor = stream.color;
-      ctx.shadowBlur = 24;
+      ctx.shadowBlur = 34;
       path();
       ctx.stroke();
 
-      ctx.globalAlpha = 0.42 * shimmer;
-      ctx.lineWidth = stream.width * 2.5;
-      ctx.shadowBlur = 12;
+      ctx.globalAlpha = 0.70 * shimmer;
+      ctx.lineWidth = stream.width * 3.2;
+      ctx.shadowBlur = 19;
       path();
       ctx.stroke();
 
-      ctx.globalAlpha = 0.68 * shimmer;
+      ctx.globalAlpha = 0.96 * shimmer;
       ctx.strokeStyle = "rgba(214,248,255,.82)";
-      ctx.lineWidth = Math.max(0.65, stream.width * 0.38);
+      ctx.lineWidth = Math.max(0.9, stream.width * 0.62);
       ctx.shadowColor = stream.secondary;
-      ctx.shadowBlur = 7;
+      ctx.shadowBlur = 13;
       path();
       ctx.stroke();
 
       for (let pulse = 0; pulse < 3; pulse += 1) {
         const travel = (time * stream.speed + stream.phase * 0.11 + pulse * 0.34) % 1;
         const point = pointOnCurve(travel, p0, p1, p2, p3);
-        const radius = 2.3 + Math.sin(time * 0.002 + pulse + index) * 0.8;
+        const radius = 3.2 + Math.sin(time * 0.002 + pulse + index) * 1.0;
 
         ctx.globalAlpha = 0.9;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius * 4.5, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, radius * 5.4, 0, Math.PI * 2);
         ctx.fillStyle = stream.color;
         ctx.shadowColor = stream.color;
-        ctx.shadowBlur = 16;
+        ctx.shadowBlur = 25;
         ctx.fill();
 
         ctx.globalAlpha = 0.98;
@@ -148,7 +148,7 @@
         ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = "#f4fdff";
         ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 16;
         ctx.fill();
       }
 
