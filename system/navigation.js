@@ -25,6 +25,13 @@
       kit.setAttribute("data-kb-ui-kit","true");
       document.head.appendChild(kit);
     }
+    if(!document.querySelector('link[data-kb-neon-skin]')){
+      const skin=document.createElement("link");
+      skin.rel="stylesheet";
+      skin.href="system/neon-sovereign-skin.css?v=1";
+      skin.setAttribute("data-kb-neon-skin","true");
+      document.head.appendChild(skin);
+    }
     if(!document.getElementById("kb-client-state")){
       const stateScript=document.createElement("script");
       stateScript.id="kb-client-state";
