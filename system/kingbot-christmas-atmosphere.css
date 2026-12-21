@@ -422,3 +422,32 @@ body.kb-public-landing .kb-christmas-lights{z-index:5}
     opacity:.46;filter:brightness(1.05) saturate(1.08);
   }
 }
+
+/* HIGH-INTENSITY ENERGY FINISH — vivid trails, without increasing frame rate. */
+body.kb-public-landing .kb-christmas-energy{
+  opacity:1!important;
+  filter:brightness(1.34) saturate(1.55) contrast(1.12);
+}
+body.kb-public-landing .engines-section,
+body.kb-public-landing .pricing-section,
+body.kb-public-landing .risk-section{
+  background:linear-gradient(145deg,rgba(5,12,28,.68),rgba(7,15,32,.76))!important;
+}
+body.kb-public-landing .pricing-section{
+  background:linear-gradient(145deg,rgba(5,12,28,.76),rgba(6,13,29,.80))!important;
+}
+body.kb-public-landing .site-footer{
+  background:rgba(3,8,19,.86)!important;
+}
+@media(max-width:720px){
+  body.kb-public-landing .kb-christmas-energy{
+    opacity:.86!important;
+    filter:brightness(1.28) saturate(1.38) contrast(1.08);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-public-landing .kb-christmas-energy{
+    opacity:.62!important;
+    filter:brightness(1.16) saturate(1.24);
+  }
+}
