@@ -7,15 +7,14 @@
 (function(window){
 "use strict";
 const HOSTED_API_BASE="https://kingbot-fintech-api-etfv.onrender.com/api";
-const LOCAL_API_BASE="http://127.0.0.1:10000/api";
-const requestedApi=new URLSearchParams(window.location.search).get("kb-api")||"";
+const LOCAL_API_BASE=new URL("/api",window.location.origin).href;
 const LOCAL_DEVELOPMENT_HOSTS=new Set(["localhost","127.0.0.1","[::1]","::1"]);
 const isLocalDevelopmentHost=LOCAL_DEVELOPMENT_HOSTS.has(String(window.location.hostname||"").toLowerCase());
-// Never accept an API host from a URL parameter: authenticated Firebase tokens
-// must only be sent to the fixed production API or the local API on localhost.
-const API_BASE=requestedApi==="local"&&isLocalDevelopmentHost
- ? LOCAL_API_BASE
- : HOSTED_API_BASE;
+// On local development hosts, always use the local API. This keeps normal
+// navigation links working even when they do not preserve a kb-api query string.
+// Production hosts continue using the fixed hosted API; no URL parameter can
+// redirect authenticated Firebase tokens to an arbitrary origin.
+const API_BASE=isLocalDevelopmentHost ? LOCAL_API_BASE : HOSTED_API_BASE;
 const API_ORIGIN=new URL(API_BASE).origin;
 const state={checked:false,checking:false,authenticated:false,user:null,error:null,checkedAt:0};
 let activeCheck=null;
@@ -163,7 +162,7 @@ const session={
  getUserId(){return state.user?.id||"";},
  getReturnUrl(){return window.location.pathname+window.location.search+window.location.hash;},
  redirectToSignIn(){window.location.replace("access-stable.html?return="+encodeURIComponent(this.getReturnUrl())+"#signin");},
- redirectAfterLogin(){const p=new URLSearchParams(location.search),r=p.get("return");if(r&&r.startsWith("/")&&!r.startsWith("//")&&!/^\/(signin|signup)/i.test(r))return location.replace(r);location.replace("index.html");},
+ redirectAfterLogin(){const p=new URLSearchParams(location.search),r=p.get("return");if(r&&r.startsWith("/")&&!r.startsWith("//")&&!/^\/(signin|signup)/i.test(r))return location.replace(r);location.replace("command-center.html");},
  async requireAuth({redirect=true}={}){const x=await this.check({force:true});if(x.authenticated)return true;if(redirect)this.redirectToSignIn();return false;},
  async requireVerified({redirect=true}={}){const x=await this.check({force:true});if(!x.authenticated){if(redirect)this.redirectToSignIn();return false;}if(x.user?.verified)return true;if(redirect)location.replace("verify.html?return="+encodeURIComponent(this.getReturnUrl()));return false;},
  async logout({redirect=true}={}){try{sessionStorage.removeItem("KINGBOT_AUTH_HANDOFF");}catch{}try{await window.KINGBOT_FIREBASE?.signOut();}finally{this.clear();if(redirect)location.replace("access-stable.html#signin");}},

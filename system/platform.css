@@ -3,9 +3,10 @@
    Presentation only — never changes trading logic.
 ========================================================= */
 html[data-kb-theme="cyan"]{
-  --kb-bg-0:#02040a;--kb-bg-1:#050a18;--kb-bg-2:#0a1228;
-  --kb-cyan:#19e6ff;--kb-blue:#4787ff;--kb-violet:#9b5cff;--kb-pink:#ff4fd8;
-  --kb-gold:#f6b93b;--kb-gold-2:#ffd977;
+  /* CYAN profile is the new Neon Sovereign default identity. */
+  --kb-bg-0:#080b16;--kb-bg-1:#0e1426;--kb-bg-2:#151a35;
+  --kb-cyan:#25d9f2;--kb-blue:#6a8dff;--kb-violet:#8b5cf6;--kb-pink:#f15bb5;
+  --kb-gold:#8b5cf6;--kb-gold-2:#c5b5ff;
 }
 html[data-kb-theme="violet"]{
   --kb-bg-0:#05020a;--kb-bg-1:#0b0618;--kb-bg-2:#160b2b;
@@ -13,9 +14,10 @@ html[data-kb-theme="violet"]{
   --kb-gold:#d5a4ff;--kb-gold-2:#ecd8ff;
 }
 html[data-kb-theme="gold"]{
-  --kb-bg-0:#080602;--kb-bg-1:#110b03;--kb-bg-2:#211405;
-  --kb-cyan:#46e8ff;--kb-blue:#4d9dff;--kb-violet:#b477ff;--kb-pink:#ff70dc;
-  --kb-gold:#f6b93b;--kb-gold-2:#ffe49a;
+  /* Legacy theme key retained; displayed as Platinum Executive. */
+  --kb-bg-0:#090e18;--kb-bg-1:#111b2b;--kb-bg-2:#1b2738;
+  --kb-cyan:#8bbbd5;--kb-blue:#7896c8;--kb-violet:#9a91bd;--kb-pink:#c3ccd8;
+  --kb-gold:#c3ccd8;--kb-gold-2:#eef2f8;
 }
 html[data-kb-theme="matrix"]{
   --kb-bg-0:#000804;--kb-bg-1:#01130a;--kb-bg-2:#032115;

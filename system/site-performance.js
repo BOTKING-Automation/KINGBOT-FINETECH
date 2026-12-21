@@ -147,7 +147,8 @@
       if(!token)return;
       const controller=new AbortController();
       state.eventStream=controller;
-      const response=await fetch(base+"/api/events/live",{
+      const eventStreamUrl=/\/api$/i.test(base)?base+"/events/live":base+"/api/events/live";
+      const response=await fetch(eventStreamUrl,{
         method:"GET",
         headers:{Authorization:"Bearer "+token,Accept:"text/event-stream"},
         cache:"no-store",

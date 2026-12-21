@@ -18,6 +18,20 @@
       css.href="system/platform.css?v=theme-v5";
       document.head.appendChild(css);
     }
+    if(!document.querySelector('link[data-kb-neon-skin]')){
+      const skin=document.createElement("link");
+      skin.rel="stylesheet";
+      skin.href="system/neon-sovereign-skin.css?v=2";
+      skin.setAttribute("data-kb-neon-skin","true");
+      document.head.appendChild(skin);
+    }
+    if(!document.querySelector('link[data-kb-page-skin]')){
+      const pageSkin=document.createElement("link");
+      pageSkin.rel="stylesheet";
+      pageSkin.href="system/neon-sovereign-pages.css?v=1";
+      pageSkin.setAttribute("data-kb-page-skin","true");
+      document.head.appendChild(pageSkin);
+    }
     if(!document.getElementById("kb-client-state")){
       const stateScript=document.createElement("script");
       stateScript.id="kb-client-state";
@@ -28,7 +42,7 @@
     if(!document.getElementById("kb-site-performance")){
       const script=document.createElement("script");
       script.id="kb-site-performance";
-      script.src="system/site-performance.js?v=theme-v5";
+      script.src="system/site-performance.js?v=events-api-path-v1";
       script.defer=true;
       document.head.appendChild(script);
     }
@@ -63,6 +77,7 @@
     ["academy.html","Academy","◇","Education & research"],
     ["platform-os.html","Company OS","▦","Full trading technology stack"],
     ["about.html","About","◎","KINGBOT FINTECH"],
+    ["christmas.html","Christmas Greeting","✦","Seasonal holiday card"],
     ["contact.html","Contact","✉","Support & contact"],
     ["settings.html","Settings","⚙","Account controls"],
     ["legal.html","Legal Center","▤","Terms & risk disclosure"]
@@ -115,14 +130,14 @@
         padding:5px;
         background:rgba(4,9,22,.82);
         border:1px solid rgba(255,255,255,.10);
-        box-shadow:0 0 28px rgba(25,230,255,.12),0 0 20px rgba(246,185,59,.07);
+        box-shadow:0 0 28px rgba(37,217,242,.14),0 0 22px rgba(139,92,246,.12);
         transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
       }
 
       #kb-compact-nav .kb-fintech-logo:hover{
         transform:translateY(-1px);
-        border-color:rgba(25,230,255,.25);
-        box-shadow:0 0 28px rgba(25,230,255,.13),0 0 18px rgba(246,185,59,.07);
+        border-color:rgba(37,217,242,.34);
+        box-shadow:0 0 28px rgba(37,217,242,.16),0 0 18px rgba(139,92,246,.12);
       }
 
       #kb-compact-nav .kb-nav-trigger{
@@ -138,7 +153,7 @@
         -webkit-backdrop-filter:blur(16px);
         color:#eef4ff;
         cursor:pointer;
-        box-shadow:0 12px 38px rgba(0,0,0,.42),0 0 24px rgba(25,230,255,.09);
+        box-shadow:0 12px 38px rgba(0,0,0,.42),0 0 24px rgba(139,92,246,.14);
         transition:.2s ease;
       }
 
@@ -149,13 +164,11 @@
         padding:2px;
         border-radius:16px;
         background:conic-gradient(
-          #19e6ff,
-          #4787ff,
-          #9b5cff,
-          #ff4fd8,
-          #f6b93b,
-          #23f7a3,
-          #19e6ff
+          #8b5cf6,
+          #6a8dff,
+          #25d9f2,
+          #f15bb5,
+          #8b5cf6
         );
         -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
         -webkit-mask-composite:xor;
@@ -164,30 +177,14 @@
         pointer-events:none;
       }
 
-      /* Animated KINGBOT + crown logo: smooth gold → purple → blue → green → red */
+      /* KINGBOT logo: restrained Neon Sovereign violet/cyan halo */
       #kb-compact-nav .kb-fintech-logo{
-        animation:kbLogoColorCycle 10s ease-in-out infinite, kbLogoFloat 3.8s ease-in-out infinite;
+        animation:kbLogoFloat 3.8s ease-in-out infinite;
+        filter:drop-shadow(0 0 10px rgba(139,92,246,.38)) drop-shadow(0 0 18px rgba(37,217,242,.20));
         will-change:filter,transform;
       }
 
-      @keyframes kbLogoColorCycle{
-        0%,100%{
-          filter:saturate(1.15) brightness(1.06) hue-rotate(0deg) drop-shadow(0 0 10px rgba(246,185,59,.48)) drop-shadow(0 0 28px rgba(246,185,59,.20));
-        }
-        20%{
-          filter:saturate(1.35) brightness(1.08) hue-rotate(228deg) drop-shadow(0 0 12px rgba(155,92,255,.62)) drop-shadow(0 0 32px rgba(155,92,255,.25));
-        }
-        40%{
-          filter:saturate(1.35) brightness(1.08) hue-rotate(178deg) drop-shadow(0 0 12px rgba(71,135,255,.64)) drop-shadow(0 0 34px rgba(71,135,255,.25));
-        }
-        60%{
-          filter:saturate(1.38) brightness(1.10) hue-rotate(108deg) drop-shadow(0 0 12px rgba(35,247,163,.64)) drop-shadow(0 0 34px rgba(35,247,163,.25));
-        }
-        80%{
-          filter:saturate(1.42) brightness(1.10) hue-rotate(318deg) drop-shadow(0 0 13px rgba(255,77,109,.66)) drop-shadow(0 0 36px rgba(255,77,109,.27));
-        }
-      }
-
+ 
       @keyframes kbLogoFloat{
         0%,100%{transform:translateY(0) scale(1)}
         50%{transform:translateY(-2px) scale(1.025)}
@@ -200,7 +197,7 @@
 
       #kb-compact-nav .kb-nav-trigger:hover{
         transform:translateY(-2px);
-        box-shadow:0 16px 44px rgba(0,0,0,.5),0 0 32px rgba(25,230,255,.16);
+        box-shadow:0 16px 44px rgba(0,0,0,.5),0 0 32px rgba(139,92,246,.18),0 0 20px rgba(37,217,242,.10);
       }
 
       #kb-compact-nav .kb-bars{
@@ -216,7 +213,7 @@
         width:100%;
         height:2px;
         border-radius:3px;
-        background:linear-gradient(90deg,#19e6ff,#9b5cff,#f6b93b);
+        background:linear-gradient(90deg,#8b5cf6,#25d9f2);
         transition:.2s ease;
       }
 
@@ -282,10 +279,10 @@
         border-radius:15px;
         border:1px solid rgba(255,255,255,.10);
         background:
-          radial-gradient(circle at 10% 0%,rgba(25,230,255,.08),transparent 34%),
-          radial-gradient(circle at 95% 15%,rgba(155,92,255,.08),transparent 34%),
+          radial-gradient(circle at 10% 0%,rgba(37,217,242,.09),transparent 34%),
+          radial-gradient(circle at 95% 15%,rgba(139,92,246,.12),transparent 34%),
           linear-gradient(145deg,rgba(7,13,29,.98),rgba(3,7,17,.99));
-        box-shadow:0 25px 75px rgba(0,0,0,.62),0 0 36px rgba(25,230,255,.07);
+        box-shadow:0 25px 75px rgba(0,0,0,.62),0 0 36px rgba(139,92,246,.12);
         opacity:0;
         transform:translateY(-7px) scale(.98);
         pointer-events:none;
@@ -301,11 +298,10 @@
         padding:1px;
         background:linear-gradient(
           120deg,
-          rgba(25,230,255,.5),
-          rgba(155,92,255,.32),
-          rgba(255,79,216,.32),
-          rgba(246,185,59,.45),
-          rgba(35,247,163,.32)
+          rgba(139,92,246,.56),
+          rgba(106,141,255,.40),
+          rgba(37,217,242,.48),
+          rgba(241,91,181,.30)
         );
         -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
         -webkit-mask-composite:xor;
@@ -379,8 +375,8 @@
       .kb-menu-grid a:hover,
       .kb-menu-grid a.kb-active{
         color:#fff;
-        border-color:rgba(25,230,255,.20);
-        background:linear-gradient(90deg,rgba(25,230,255,.07),rgba(155,92,255,.06));
+        border-color:rgba(37,217,242,.28);
+        background:linear-gradient(90deg,rgba(139,92,246,.12),rgba(37,217,242,.08));
       }
 
       .kb-menu-icon{
@@ -391,12 +387,12 @@
         place-items:center;
         border-radius:7px;
         background:rgba(255,255,255,.04);
-        color:#19e6ff;
+        color:#25d9f2;
         font-size:11px;
       }
 
       .kb-menu-grid a.kb-active .kb-menu-icon{
-        color:#f6b93b;
+        color:#c5b5ff;
       }
 
       .kb-menu-name{

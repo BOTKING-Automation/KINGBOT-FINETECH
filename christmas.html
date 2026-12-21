@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061633">
+  <meta name="description" content="Merry Christmas from KINGBOT FINETECH.">
+  <meta property="og:title" content="Merry Christmas — KINGBOT FINETECH">
+  <meta property="og:description" content="Season's greetings from KINGBOT FINETECH.">
+  <meta property="og:image" content="assets/images/kingbot-christmas-animated.gif">
+  <title>Merry Christmas | KINGBOT FINETECH</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      background: #061633;
+      color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .christmas-canvas {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 100svh;
+      min-height: 100dvh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(21, 65, 132, .55), transparent 58%),
+        linear-gradient(145deg, #061633 0%, #09245a 52%, #04102b 100%);
+    }
+    .christmas-canvas::before {
+      content: "";
+      position: absolute;
+      z-index: -2;
+      inset: -5%;
+      background: url("assets/images/kingbot-christmas-animated.gif") center / cover no-repeat;
+      filter: blur(34px) brightness(.34) saturate(1.2);
+      opacity: .86;
+      transform: scale(1.08);
+    }
+    .christmas-canvas::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at center, transparent 42%, rgba(1, 8, 25, .32) 100%),
+        linear-gradient(90deg, rgba(2, 10, 30, .25), transparent 18%, transparent 82%, rgba(2, 10, 30, .25));
+    }
+    .artwork-frame {
+      display: grid;
+      place-items: center;
+      width: min(100vw, calc(100svh * 1.5074183976));
+      width: min(100vw, calc(100dvh * 1.5074183976));
+      max-height: 100svh;
+      max-height: 100dvh;
+      overflow: hidden;
+      box-shadow: 0 28px 100px rgba(0, 0, 0, .5), 0 0 70px rgba(93, 160, 255, .13);
+    }
+    .artwork {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 100svh;
+      max-height: 100dvh;
+      aspect-ratio: 508 / 337;
+      object-fit: contain;
+      object-position: center;
+      image-rendering: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @media (max-aspect-ratio: 3 / 5) {
+      .artwork-frame { width: 100vw; }
+      .christmas-canvas::before { filter: blur(25px) brightness(.28) saturate(1.15); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      /* The source animation is preserved as requested; browsers may still animate GIFs. */
+      .christmas-canvas::before { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="christmas-canvas" aria-labelledby="page-title">
+    <h1 id="page-title" class="sr-only">Merry Christmas from KINGBOT FINETECH</h1>
+    <figure class="artwork-frame">
+      <img
+        class="artwork"
+        src="assets/images/kingbot-christmas-animated.gif"
+        width="508"
+        height="337"
+        alt="Animated KINGBOT FINETECH Christmas scene: a crowned robot in a Santa hat gives a thumbs-up beside a glowing Christmas tree, festive gifts and the KINGBOT FINETECH sign."
+        decoding="async"
+        fetchpriority="high"
+      >
+    </figure>
+  </main>
+</body>
+</html>

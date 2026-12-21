@@ -5,7 +5,7 @@ import { getGlobalRiskState } from "./global-risk.js";
 
 async function safe(fn,fallback=null){try{return await fn()}catch{return fallback}}
 
-export function registerCommandPlane(app,{pool,broker,twelveData,eventBus}={}){
+export function registerCommandPlane(app,{pool,broker,marketDataFabric,eventBus}={}){
   if(!app)return;
   app.get("/api/command/snapshot",async(req,res)=>{
     if(!pool||!broker)return res.status(503).json({ok:false,error:"COMMAND_PLANE_UNAVAILABLE"});
@@ -39,7 +39,7 @@ export function registerCommandPlane(app,{pool,broker,twelveData,eventBus}={}){
       safe(()=>pool.query("SELECT plan_id,status,expires_at FROM kingbot_subscriptions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 1",[user.id]).then(q=>q.rows[0]||null),null),
       safe(()=>getGlobalRiskState(pool),{tradingPaused:false,globalKillSwitch:false,reason:null,updatedAt:null}),
       safe(()=>botsPromise,{selectedBotId:null,bots:[]}),
-      safe(()=>twelveData?.latestQuotes?.(["XAUUSD","EURUSD","GBPUSD","BTCUSD"]),[]),
+      safe(async()=>{const rows=await marketDataFabric?.getQuotes?.(["XAUUSD","XAGUSD","EURUSD","GBPUSD","BTCUSD"]);return Array.isArray(rows)?rows:[];},[]),
     ]);
 
     const [brokerStatus,accountResult,positionsResult,subscription,risk,bots,quotes]=data;

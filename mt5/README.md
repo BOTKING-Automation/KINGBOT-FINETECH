@@ -6,17 +6,17 @@ The EA runs inside the user's MT5 terminal. KINGBOT sends controlled commands to
 
 ## Install
 
-1. Log into the exact Deriv MT5 DEMO or REAL account that KINGBOT should control.
-2. In MT5 open Tools -> Options -> Expert Advisors.
-3. Add this allowed WebRequest URL:
-   https://kingbot-fintech-api-etfv.onrender.com
-4. Copy KINGBOT_MT5_BRIDGE.mq5 into MQL5/Experts/KINGBOT/.
-5. Open the file in MetaEditor and compile it.
-6. Open KINGBOT Broker Connect and choose KINGBOT MT5 BRIDGE.
-7. Select DEMO or LIVE. DEMO means the broker-side Deriv MT5 demo account; it is not a KINGBOT paper/sandbox account.
-8. Generate the bridge token and paste it into the EA BridgeToken input.
-9. Attach the EA to an MT5 chart and enable Algo Trading.
-10. Keep the MT5 terminal connected while the bridge is required.
+1. Start the KINGBOT local Docker stack and confirm the API responds at `http://127.0.0.1:10000/api/health`.
+2. Log into the exact Deriv MT5 **DEMO** account on the same Windows PC as the KINGBOT local API.
+3. In MT5 open **Tools -> Options -> Expert Advisors** and enable **Allow WebRequest for listed URL**.
+4. Add this exact allowed WebRequest URL for local testing: `http://127.0.0.1:10000`.
+5. Copy `mt5/KINGBOT_MT5_BRIDGE.mq5` into `MQL5/Experts/KINGBOT/`, open it in MetaEditor and compile it.
+6. Open KINGBOT at `http://localhost:10000/broker-connect.html` and choose **DERIV MT5 BRIDGE**.
+7. Generate a DEMO bridge token and paste it into the EA's `BridgeToken` input. Keep the default local `BridgeURL` and `AckURL`.
+8. Attach the EA to an MT5 chart. For the first connection test, keep `AllowRemoteTrading=false` and `AllowLiveExecution=false`; this permits telemetry/candles but rejects remote trade commands.
+9. Confirm the MT5 bridge status changes to **ONLINE** in KINGBOT. Keep MT5 and the local API running while the bridge is required.
+
+For a remote MT5 terminal or hosted API, use HTTPS endpoints instead of loopback HTTP and add only the corresponding HTTPS API origin to MT5's WebRequest allowlist. Local loopback HTTP is accepted by the EA only for `127.0.0.1:10000` or `localhost:10000`.
 
 ## Native data
 
@@ -32,6 +32,12 @@ The EA reports:
 - volume limits, steps, tick size/value and stop levels
 - recent deals and order history
 - MT5 candle data requested by KINGBOT
+
+## Execution safety defaults
+
+The EA defaults to `AllowRemoteTrading=false` and `AllowLiveExecution=false`. This is intentional: the first installation is a telemetry and candle-sync test, not permission to trade. Trade-open, modify and close commands are all rejected while remote trading is disabled. Even if remote trading is enabled for a DEMO test, REAL-account trade commands remain blocked until `AllowLiveExecution` is explicitly enabled. Keep live execution disabled during commissioning.
+
+To test a DEMO order later, first verify the terminal's account type is DEMO, use a DEMO bridge token, and only then change `AllowRemoteTrading=true` in the EA inputs. Do not enable live execution during this test.
 
 ## Commands
 
