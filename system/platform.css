@@ -6,7 +6,7 @@ html[data-kb-theme="cyan"]{
   /* CYAN profile is the new Neon Sovereign default identity. */
   --kb-bg-0:#080b16;--kb-bg-1:#0e1426;--kb-bg-2:#151a35;
   --kb-cyan:#25d9f2;--kb-blue:#6a8dff;--kb-violet:#8b5cf6;--kb-pink:#f15bb5;
-  --kb-gold:#c3ccd8;--kb-gold-2:#eef2f8;
+  --kb-gold:#8b5cf6;--kb-gold-2:#c5b5ff;
 }
 html[data-kb-theme="violet"]{
   --kb-bg-0:#05020a;--kb-bg-1:#0b0618;--kb-bg-2:#160b2b;
