@@ -14,9 +14,10 @@ html[data-kb-theme="violet"]{
   --kb-gold:#d5a4ff;--kb-gold-2:#ecd8ff;
 }
 html[data-kb-theme="gold"]{
-  --kb-bg-0:#080602;--kb-bg-1:#110b03;--kb-bg-2:#211405;
-  --kb-cyan:#46e8ff;--kb-blue:#4d9dff;--kb-violet:#b477ff;--kb-pink:#ff70dc;
-  --kb-gold:#f6b93b;--kb-gold-2:#ffe49a;
+  /* Legacy theme key retained; displayed as Platinum Executive. */
+  --kb-bg-0:#090e18;--kb-bg-1:#111b2b;--kb-bg-2:#1b2738;
+  --kb-cyan:#8bbbd5;--kb-blue:#7896c8;--kb-violet:#9a91bd;--kb-pink:#c3ccd8;
+  --kb-gold:#c3ccd8;--kb-gold-2:#eef2f8;
 }
 html[data-kb-theme="matrix"]{
   --kb-bg-0:#000804;--kb-bg-1:#01130a;--kb-bg-2:#032115;
