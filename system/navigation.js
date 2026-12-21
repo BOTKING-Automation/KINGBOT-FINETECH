@@ -18,19 +18,19 @@
       css.href="system/platform.css?v=theme-v5";
       document.head.appendChild(css);
     }
-    if(!document.querySelector('link[data-kb-ui-kit]')){
-      const kit=document.createElement("link");
-      kit.rel="stylesheet";
-      kit.href="system/kingbot-ui-kit.css?v=1";
-      kit.setAttribute("data-kb-ui-kit","true");
-      document.head.appendChild(kit);
-    }
     if(!document.querySelector('link[data-kb-neon-skin]')){
       const skin=document.createElement("link");
       skin.rel="stylesheet";
       skin.href="system/neon-sovereign-skin.css?v=2";
       skin.setAttribute("data-kb-neon-skin","true");
       document.head.appendChild(skin);
+    }
+    if(!document.querySelector('link[data-kb-page-skin]')){
+      const pageSkin=document.createElement("link");
+      pageSkin.rel="stylesheet";
+      pageSkin.href="system/neon-sovereign-pages.css?v=1";
+      pageSkin.setAttribute("data-kb-page-skin","true");
+      document.head.appendChild(pageSkin);
     }
     if(!document.getElementById("kb-client-state")){
       const stateScript=document.createElement("script");
