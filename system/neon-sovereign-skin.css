@@ -30,6 +30,16 @@ body{
   color:var(--kb-ns-text);
   font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   background-color:var(--kb-ns-bg);
+  /* Compatibility map for legacy page tokens named "gold". */
+  --kb-gold:var(--kb-ns-violet);
+  --kb-gold-2:var(--kb-ns-violet-soft);
+  --gold:var(--kb-ns-violet);
+  --gold-2:var(--kb-ns-violet-soft);
+  --kb-ui-gold:var(--kb-ns-violet);
+  --kb-ui-gold-soft:var(--kb-ns-violet-soft);
+  --kb-member-gold:var(--kb-ns-violet);
+  --kb-member-gold-bright:var(--kb-ns-violet-soft);
+  --kb-member-cyan:var(--kb-ns-cyan);
 }
 body:is(.kb-public-landing,.kb-command-page,.kb-app-refresh,.kb-broker-page,.kb-scanner-page,.kb-markets-page,.kb-subscription-page,.kb-ai-page,.kb-analytics-page,.kb-profile-page,.kb-terminal-page,.kb-settings-page){
   color:var(--kb-ns-text)!important;
@@ -186,6 +196,19 @@ body:has(.page > .gateway) .gateway{
   border-color:var(--kb-ns-border)!important;
   background:linear-gradient(150deg,rgba(21,26,53,.94),rgba(8,12,25,.98))!important;
   box-shadow:var(--kb-ns-shadow);
+}
+body:has(.settings-shell) h1{
+  background:linear-gradient(100deg,#c5b5ff 0%,#8b5cf6 48%,#25d9f2 100%)!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;
+  color:transparent!important;
+}
+body:has(.gateway) .accent{
+  color:var(--kb-ns-cyan)!important;
+}
+body:has(.page > .card) .logo{
+  color:var(--kb-ns-violet-soft)!important;
 }
 body:has(.settings-shell) .settings-hero:before{
   background:conic-gradient(from 120deg,transparent,rgba(37,217,242,.07),transparent,rgba(139,92,246,.09),transparent)!important;
