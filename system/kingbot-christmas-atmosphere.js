@@ -4,9 +4,11 @@
 
   const host = document.querySelector(".kb-christmas-atmosphere");
   const canvas = host?.querySelector(".kb-christmas-snow");
+  const energyCanvas = host?.querySelector(".kb-christmas-energy");
   if (!host || !canvas) return;
 
   const context = canvas.getContext("2d", { alpha: true });
+  const energyContext = energyCanvas?.getContext("2d", { alpha: true }) || null;
   if (!context) return;
 
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -57,9 +59,118 @@
     context.shadowBlur = 0;
   }
 
+  function paintEnergy(time = 2400) {
+    if (!energyContext || !energyCanvas) return;
+
+    const ctx = energyContext;
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    const streams = [
+      { color: "#31dcf4", secondary: "#8d78ff", base: 0.22, amplitude: 0.105, phase: 0.4, speed: 0.000105, width: 2.6 },
+      { color: "#8b72ff", secondary: "#44d7e6", base: 0.43, amplitude: 0.075, phase: 2.1, speed: 0.000082, width: 2.1 },
+      { color: "#38e0b0", secondary: "#50baff", base: 0.69, amplitude: 0.085, phase: 4.0, speed: 0.000092, width: 2.3 },
+      { color: "#e47dff", secondary: "#62caff", base: 0.84, amplitude: 0.045, phase: 1.1, speed: 0.00012, width: 1.5 }
+    ];
+
+    function pointOnCurve(t, p0, p1, p2, p3) {
+      const u = 1 - t;
+      const uu = u * u;
+      const tt = t * t;
+      return {
+        x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+        y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y
+      };
+    }
+
+    streams.forEach((stream, index) => {
+      const wave = Math.sin(time * 0.00022 + stream.phase) * height * 0.018;
+      const p0 = { x: -width * 0.08, y: height * stream.base + wave };
+      const p1 = { x: width * 0.24, y: height * (stream.base - stream.amplitude) - wave * 0.45 };
+      const p2 = { x: width * 0.68, y: height * (stream.base + stream.amplitude) + wave * 0.6 };
+      const p3 = { x: width * 1.08, y: height * stream.base - wave * 0.25 };
+
+      const path = () => {
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      };
+
+      const shimmer = 0.55 + (Math.sin(time * 0.0011 + stream.phase) + 1) * 0.16;
+      const gradient = ctx.createLinearGradient(0, 0, width, height * 0.12);
+      gradient.addColorStop(0, "rgba(30,210,255,0)");
+      gradient.addColorStop(0.24, stream.color);
+      gradient.addColorStop(0.53, stream.secondary);
+      gradient.addColorStop(0.78, stream.color);
+      gradient.addColorStop(1, "rgba(30,210,255,0)");
+
+      ctx.globalAlpha = 0.18 * shimmer;
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = stream.width * 8;
+      ctx.shadowColor = stream.color;
+      ctx.shadowBlur = 32;
+      path();
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.42 * shimmer;
+      ctx.lineWidth = stream.width * 2.5;
+      ctx.shadowBlur = 18;
+      path();
+      ctx.stroke();
+
+      ctx.globalAlpha = 0.68 * shimmer;
+      ctx.strokeStyle = "rgba(214,248,255,.82)";
+      ctx.lineWidth = Math.max(0.65, stream.width * 0.38);
+      ctx.shadowColor = stream.secondary;
+      ctx.shadowBlur = 11;
+      path();
+      ctx.stroke();
+
+      for (let pulse = 0; pulse < 3; pulse += 1) {
+        const travel = (time * stream.speed + stream.phase * 0.11 + pulse * 0.34) % 1;
+        const point = pointOnCurve(travel, p0, p1, p2, p3);
+        const radius = 2.3 + Math.sin(time * 0.002 + pulse + index) * 0.8;
+
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius * 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = stream.color;
+        ctx.shadowColor = stream.color;
+        ctx.shadowBlur = 24;
+        ctx.fill();
+
+        ctx.globalAlpha = 0.98;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#f4fdff";
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 15;
+        ctx.fill();
+      }
+
+      for (let spark = 0; spark < 5; spark += 1) {
+        const travel = (time * (stream.speed * 0.55) + stream.phase * 0.17 + spark * 0.19) % 1;
+        const point = pointOnCurve(travel, p0, p1, p2, p3);
+        ctx.globalAlpha = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.002 + spark + index));
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, 1 + (spark % 3) * 0.45, 0, Math.PI * 2);
+        ctx.fillStyle = stream.secondary;
+        ctx.shadowColor = stream.secondary;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+      }
+    });
+
+    ctx.restore();
+  }
+
   function animate(time) {
     animationFrame = 0;
     if (document.hidden || !isVisible || reducedMotion) return;
+    paintEnergy(time);
     paintSnow(time, true);
     lastFrame = time;
     animationFrame = window.requestAnimationFrame(animate);
@@ -84,9 +195,15 @@
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    if (energyCanvas && energyContext) {
+      energyCanvas.width = Math.round(width * pixelRatio);
+      energyCanvas.height = Math.round(height * pixelRatio);
+      energyContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    }
 
     const count = Math.min(210, Math.max(70, Math.round((width * height) / 7600)));
     flakes = Array.from({ length: count }, () => makeFlake());
+    paintEnergy(2400);
     paintSnow(0, false);
     if (reducedMotion) stop();
     else start();
@@ -95,6 +212,7 @@
   function updateMotionPreference(event) {
     reducedMotion = event.matches;
     stop();
+    paintEnergy(2400);
     paintSnow(0, false);
     if (!reducedMotion) start();
   }
