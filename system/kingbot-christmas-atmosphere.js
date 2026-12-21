@@ -20,27 +20,30 @@
   let lastFrame = 0;
   let isVisible = true;
   let reducedMotion = motionPreference.matches;
-  const frameInterval = 1000 / 30;
+  const frameInterval = 1000 / 24;
 
   const makeFlake = (randomY = true) => ({
     x: Math.random() * width,
     y: randomY ? Math.random() * height : -8,
-    radius: 0.9 + Math.random() * 2.7,
-    speed: 0.38 + Math.random() * 0.96,
+    radius: 0.85 + Math.random() * 2.15,
+    speed: 0.32 + Math.random() * 0.78,
     drift: 0.12 + Math.random() * 0.5,
     phase: Math.random() * Math.PI * 2,
-    alpha: 0.48 + Math.random() * 0.48
+    alpha: 0.62 + Math.random() * 0.36
   });
 
   function paintSnow(time = 0, animate = false) {
     context.clearRect(0, 0, width, height);
-    const step = animate ? Math.min(2, Math.max(0.5, (time - lastFrame) / 16.67 || 1)) : 0;
+    const step = animate ? Math.min(2.5, Math.max(0.5, (time - lastFrame) / 16.67 || 1)) : 0;
+
+    const small = [];
+    const medium = [];
+    const large = [];
 
     for (const flake of flakes) {
       if (animate) {
         flake.y += flake.speed * step;
-        flake.x += Math.sin(time * 0.00042 + flake.phase) * flake.drift * step;
-
+        flake.x += Math.sin(time * 0.00035 + flake.phase) * flake.drift * step;
         if (flake.y > height + 8) {
           flake.y = -8;
           flake.x = Math.random() * width;
@@ -49,15 +52,28 @@
         if (flake.x > width + 8) flake.x = -8;
       }
 
-      context.beginPath();
-      context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-      context.fillStyle = "rgba(255,255,255," + flake.alpha + ")";
-      context.shadowBlur = flake.radius > 2.4 ? 10 : flake.radius > 1.5 ? 7 : 4;
-      context.shadowColor = "rgba(255,255,255,.98)";
-      context.fill();
+      const dot = { x: flake.x, y: flake.y, r: flake.radius };
+      if (flake.radius < 1.65) small.push(dot);
+      else if (flake.radius < 2.65) medium.push(dot);
+      else large.push(dot);
     }
 
-    context.shadowBlur = 0;
+    const drawGroup = (group, alpha) => {
+      if (!group.length) return;
+      context.beginPath();
+      for (const dot of group) {
+        context.moveTo(dot.x + dot.r, dot.y);
+        context.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+      }
+      context.globalAlpha = alpha;
+      context.fillStyle = "#ffffff";
+      context.fill();
+    };
+
+    drawGroup(small, 0.74);
+    drawGroup(medium, 0.88);
+    drawGroup(large, 1);
+    context.globalAlpha = 1;
   }
 
   function paintEnergy(time = 2400) {
@@ -71,10 +87,9 @@
     ctx.lineJoin = "round";
 
     const streams = [
-      { color: "#31dcf4", secondary: "#8d78ff", base: 0.22, amplitude: 0.105, phase: 0.4, speed: 0.000105, width: 2.6 },
-      { color: "#8b72ff", secondary: "#44d7e6", base: 0.43, amplitude: 0.075, phase: 2.1, speed: 0.000082, width: 2.1 },
-      { color: "#38e0b0", secondary: "#50baff", base: 0.69, amplitude: 0.085, phase: 4.0, speed: 0.000092, width: 2.3 },
-      { color: "#e47dff", secondary: "#62caff", base: 0.84, amplitude: 0.045, phase: 1.1, speed: 0.00012, width: 1.5 }
+      { color: "#42ddf4", core: "rgba(222,251,255,.86)", base: 0.25, amplitude: 0.095, phase: 0.4, speed: 0.00013, width: 2.0 },
+      { color: "#9477ff", core: "rgba(229,222,255,.82)", base: 0.53, amplitude: 0.085, phase: 2.1, speed: 0.000105, width: 1.8 },
+      { color: "#41d9b1", core: "rgba(220,255,245,.78)", base: 0.78, amplitude: 0.065, phase: 4.0, speed: 0.000115, width: 1.7 }
     ];
 
     function pointOnCurve(t, p0, p1, p2, p3) {
@@ -87,84 +102,55 @@
       };
     }
 
-    streams.forEach((stream, index) => {
-      const wave = Math.sin(time * 0.00022 + stream.phase) * height * 0.018;
-      const p0 = { x: -width * 0.08, y: height * stream.base + wave };
-      const p1 = { x: width * 0.24, y: height * (stream.base - stream.amplitude) - wave * 0.45 };
-      const p2 = { x: width * 0.68, y: height * (stream.base + stream.amplitude) + wave * 0.6 };
-      const p3 = { x: width * 1.08, y: height * stream.base - wave * 0.25 };
+    for (let index = 0; index < streams.length; index += 1) {
+      const stream = streams[index];
+      const wave = Math.sin(time * 0.00018 + stream.phase) * height * 0.014;
+      const p0 = { x: -width * 0.06, y: height * stream.base + wave };
+      const p1 = { x: width * 0.25, y: height * (stream.base - stream.amplitude) - wave * 0.4 };
+      const p2 = { x: width * 0.7, y: height * (stream.base + stream.amplitude) + wave * 0.45 };
+      const p3 = { x: width * 1.06, y: height * stream.base - wave * 0.2 };
 
-      const path = () => {
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
-      };
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
 
-      const shimmer = 0.55 + (Math.sin(time * 0.0011 + stream.phase) + 1) * 0.16;
-      const gradient = ctx.createLinearGradient(0, 0, width, height * 0.12);
-      gradient.addColorStop(0, "rgba(30,210,255,0)");
-      gradient.addColorStop(0.24, stream.color);
-      gradient.addColorStop(0.53, stream.secondary);
-      gradient.addColorStop(0.78, stream.color);
-      gradient.addColorStop(1, "rgba(30,210,255,0)");
+      const gradient = ctx.createLinearGradient(0, 0, width, height * 0.1);
+      gradient.addColorStop(0, "rgba(255,255,255,0)");
+      gradient.addColorStop(0.28, stream.color);
+      gradient.addColorStop(0.58, stream.core);
+      gradient.addColorStop(0.82, stream.color);
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
 
-      ctx.globalAlpha = 0.34 * shimmer;
+      const shimmer = 0.62 + 0.2 * Math.sin(time * 0.0008 + stream.phase);
+      ctx.globalAlpha = shimmer;
       ctx.strokeStyle = gradient;
-      ctx.lineWidth = stream.width * 11;
-      ctx.shadowColor = stream.color;
-      ctx.shadowBlur = 34;
-      path();
+      ctx.lineWidth = stream.width * 5.5;
       ctx.stroke();
 
-      ctx.globalAlpha = 0.70 * shimmer;
-      ctx.lineWidth = stream.width * 3.2;
-      ctx.shadowBlur = 19;
-      path();
+      ctx.globalAlpha = Math.min(1, shimmer + 0.16);
+      ctx.strokeStyle = stream.core;
+      ctx.lineWidth = 1.15;
       ctx.stroke();
 
-      ctx.globalAlpha = 0.96 * shimmer;
-      ctx.strokeStyle = "rgba(214,248,255,.82)";
-      ctx.lineWidth = Math.max(0.9, stream.width * 0.62);
-      ctx.shadowColor = stream.secondary;
-      ctx.shadowBlur = 13;
-      path();
-      ctx.stroke();
-
-      for (let pulse = 0; pulse < 3; pulse += 1) {
-        const travel = (time * stream.speed + stream.phase * 0.11 + pulse * 0.34) % 1;
+      for (let pulse = 0; pulse < 2; pulse += 1) {
+        const travel = (time * stream.speed + stream.phase * 0.12 + pulse * 0.5) % 1;
         const point = pointOnCurve(travel, p0, p1, p2, p3);
-        const radius = 3.2 + Math.sin(time * 0.002 + pulse + index) * 1.0;
 
-        ctx.globalAlpha = 0.9;
+        ctx.globalAlpha = 0.24;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius * 5.4, 0, Math.PI * 2);
+        ctx.arc(point.x, point.y, 10, 0, Math.PI * 2);
         ctx.fillStyle = stream.color;
-        ctx.shadowColor = stream.color;
-        ctx.shadowBlur = 25;
         ctx.fill();
 
-        ctx.globalAlpha = 0.98;
+        ctx.globalAlpha = 0.96;
         ctx.beginPath();
-        ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = "#f4fdff";
-        ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = 16;
+        ctx.arc(point.x, point.y, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
         ctx.fill();
       }
+    }
 
-      for (let spark = 0; spark < 3; spark += 1) {
-        const travel = (time * (stream.speed * 0.55) + stream.phase * 0.17 + spark * 0.19) % 1;
-        const point = pointOnCurve(travel, p0, p1, p2, p3);
-        ctx.globalAlpha = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.002 + spark + index));
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, 1 + (spark % 3) * 0.45, 0, Math.PI * 2);
-        ctx.fillStyle = stream.secondary;
-        ctx.shadowColor = stream.secondary;
-        ctx.shadowBlur = 10;
-        ctx.fill();
-      }
-    });
-
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
@@ -196,7 +182,7 @@
     const bounds = host.getBoundingClientRect();
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
-    const pixelCap = window.innerWidth <= 720 ? 1 : 1.25;
+    const pixelCap = window.innerWidth <= 720 ? 0.85 : 1;
     pixelRatio = Math.min(window.devicePixelRatio || 1, pixelCap);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
@@ -207,7 +193,7 @@
       energyContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const count = Math.min(145, Math.max(48, Math.round((width * height) / 10500)));
+    const count = Math.min(105, Math.max(36, Math.round((width * height) / 14500)));
     flakes = Array.from({ length: count }, () => makeFlake());
     paintEnergy(2400);
     paintSnow(0, false);
