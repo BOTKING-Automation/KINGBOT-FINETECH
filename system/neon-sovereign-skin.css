@@ -40,6 +40,20 @@ body{
   --kb-member-gold:var(--kb-ns-violet);
   --kb-member-gold-bright:var(--kb-ns-violet-soft);
   --kb-member-cyan:var(--kb-ns-cyan);
+  /* Legacy design tokens used by older HTML pages. */
+  --cyan:var(--kb-ns-cyan);
+  --violet:var(--kb-ns-violet);
+  --pink:var(--kb-ns-pink);
+  --green:var(--kb-ns-green);
+  --red:var(--kb-ns-red);
+  --gold:var(--kb-ns-violet);
+  --gold-2:var(--kb-ns-violet-soft);
+  --bg:var(--kb-ns-bg);
+  --panel:var(--kb-ns-panel);
+  --panel2:var(--kb-ns-panel-raised);
+  --text:var(--kb-ns-text);
+  --muted:var(--kb-ns-muted);
+  --line:var(--kb-ns-border);
 }
 body:is(.kb-public-landing,.kb-command-page,.kb-app-refresh,.kb-broker-page,.kb-scanner-page,.kb-markets-page,.kb-subscription-page,.kb-ai-page,.kb-analytics-page,.kb-profile-page,.kb-terminal-page,.kb-settings-page){
   color:var(--kb-ns-text)!important;
@@ -244,6 +258,64 @@ body.kb-public-landing .button-gold,
 body.kb-public-landing .button.button-gold,
 body.kb-public-landing .nav-login{
   color:#fff!important;
+}
+
+
+/* Unified backgrounds for existing standalone entry screens. */
+body:has(.gateway){
+  background:
+    radial-gradient(ellipse at 12% 12%,rgba(37,217,242,.12),transparent 34%),
+    radial-gradient(ellipse at 88% 8%,rgba(139,92,246,.14),transparent 36%),
+    linear-gradient(145deg,#080b16,#0e1426 54%,#070b15)!important;
+}
+body:has(.gateway) .gateway{
+  border-color:var(--kb-ns-border)!important;
+  background:linear-gradient(145deg,rgba(17,23,43,.96),rgba(8,12,25,.98))!important;
+  box-shadow:var(--kb-ns-shadow)!important;
+}
+body:has(.gateway) .visual{background:linear-gradient(145deg,rgba(21,26,53,.92),rgba(12,17,34,.96))!important}
+body:has(.gateway) .auth{background:rgba(8,12,25,.94)!important}
+body:has(.gateway) .brand-logo{border-color:rgba(139,92,246,.35)!important;box-shadow:0 0 24px rgba(139,92,246,.12)}
+body:has(.gateway) .tab.active{background:linear-gradient(110deg,#7046df,#8b5cf6 58%,#258da9)!important;color:#fff!important}
+body:has(#kb-loader) body{--loader-unused:0}
+body:has(#kb-loader),body:has(#kb-loader) #kb-loader{
+  background:
+    radial-gradient(circle at 50% 44%,rgba(139,92,246,.16),transparent 31%),
+    radial-gradient(circle at 50% 53%,rgba(37,217,242,.10),transparent 42%),
+    linear-gradient(145deg,#080b16,#050812 72%,#070b15)!important;
+}
+body:has(#kb-loader) #kb-loader:before{
+  background:conic-gradient(from 90deg,rgba(37,217,242,.09),rgba(139,92,246,.18),rgba(241,91,181,.14),rgba(37,217,242,.09))!important;
+}
+body:has(#kb-loader) .brand{
+  background:linear-gradient(90deg,#25d9f2,#c5b5ff,#8b5cf6,#25d9f2)!important;
+}
+body:has(#kb-loader) .halo{
+  border-color:rgba(37,217,242,.30)!important;
+  box-shadow:0 0 95px rgba(37,217,242,.10),0 0 65px rgba(139,92,246,.15),inset 0 0 75px rgba(139,92,246,.07)!important;
+}
+body:has(#kb-loader) .halo:before{border-color:rgba(139,92,246,.34)!important}
+body:has(#kb-loader) .halo:after{border-color:rgba(37,217,242,.28)!important}
+body:has(#kb-loader) .brain-energy{
+  background:conic-gradient(from 90deg,rgba(37,217,242,.10),rgba(139,92,246,.20),rgba(241,91,181,.15),rgba(37,217,242,.10))!important;
+}
+body:has(#kb-loader) .market .grid{
+  border-color:rgba(37,217,242,.18)!important;
+  background:linear-gradient(rgba(37,217,242,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.035) 1px,transparent 1px)!important;
+}
+body:has(#kb-loader) .line polyline{
+  stroke:#25d9f2!important;
+  filter:drop-shadow(0 0 5px #25d9f2) drop-shadow(0 0 11px #8b5cf6)!important;
+}
+body:has(#form) .card{
+  border-color:var(--kb-ns-border)!important;
+  background:linear-gradient(150deg,rgba(21,26,53,.94),rgba(8,12,25,.98))!important;
+  box-shadow:var(--kb-ns-shadow)!important;
+}
+body:has(#form) h1{
+  background:linear-gradient(100deg,#c5b5ff 0%,#8b5cf6 48%,#25d9f2 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+  -webkit-text-fill-color:transparent!important;color:transparent!important;
 }
 
 /* Responsive polish and motion accessibility */
