@@ -451,3 +451,37 @@ body.kb-public-landing .site-footer{
     filter:brightness(1.16) saturate(1.24);
   }
 }
+
+/* Lightweight rendering overrides: remove expensive full-screen filters and frosted blur. */
+body.kb-public-landing .kb-christmas-energy{
+  opacity:.86!important;
+  filter:none!important;
+  mix-blend-mode:screen;
+}
+body.kb-public-landing .kb-christmas-snow{
+  opacity:.98!important;
+  filter:none!important;
+  mix-blend-mode:normal!important;
+}
+body.kb-public-landing .engines-section,
+body.kb-public-landing .pricing-section,
+body.kb-public-landing .risk-section{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.kb-public-landing .capability-aside,
+body.kb-public-landing .intelligence-visual,
+body.kb-public-landing .workspace-item,
+body.kb-public-landing .price-plan{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.kb-public-landing .site-header{
+  backdrop-filter:blur(8px)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+}
+@media(max-width:720px){
+  body.kb-public-landing .kb-christmas-energy{
+    opacity:.72!important;
+  }
+}
