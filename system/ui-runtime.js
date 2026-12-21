@@ -17,7 +17,7 @@
   const THEME_PRESETS=Object.freeze({
     cyan:{bg0:"#080b16",bg1:"#0e1426",bg2:"#151a35",panel:"#11172b",text:"#f0f3ff",muted:"#a5b2d0",cyan:"#25d9f2",blue:"#6a8dff",violet:"#8b5cf6",pink:"#f15bb5",gold:"#8b5cf6",gold2:"#c5b5ff",green:"#48d597",red:"#ff657a"},
     violet:{bg0:"#05020a",bg1:"#0b0618",bg2:"#170b2f",panel:"#100b21",text:"#f5efff",muted:"#aa9bbc",cyan:"#b77cff",blue:"#7c6cff",violet:"#9b5cff",pink:"#ff4fd8",gold:"#d9adff",gold2:"#f0d9ff",green:"#68ffc4",red:"#ff6a9d"},
-    gold:{bg0:"#080602",bg1:"#110b03",bg2:"#211405",panel:"#171007",text:"#fff7e7",muted:"#b6a486",cyan:"#46e8ff",blue:"#4d9dff",violet:"#b477ff",pink:"#ff70dc",gold:"#f6b93b",gold2:"#ffe49a",green:"#5dffbd",red:"#ff6d78"},
+    gold:{bg0:"#090e18",bg1:"#111b2b",bg2:"#1b2738",panel:"#151f30",text:"#eef2f8",muted:"#9baabd",cyan:"#8bbbd5",blue:"#7896c8",violet:"#9a91bd",pink:"#c3ccd8",gold:"#c3ccd8",gold2:"#eef2f8",green:"#62c99d",red:"#e47e86"},
     matrix:{bg0:"#000804",bg1:"#01130a",bg2:"#032115",panel:"#03150c",text:"#eafff2",muted:"#78a98d",cyan:"#35ff9a",blue:"#16d66e",violet:"#2dff83",pink:"#70ffbd",gold:"#b6ff4a",gold2:"#d6ff9b",green:"#35ff9a",red:"#ff667d"},
     aurora:{bg0:"#02050d",bg1:"#071128",bg2:"#102149",panel:"#0b1730",text:"#edf5ff",muted:"#8d9ab6",cyan:"#2de2ff",blue:"#5d7dff",violet:"#a66bff",pink:"#ff65c7",gold:"#67ffd7",gold2:"#c1fff0",green:"#58ffd2",red:"#ff668d"}
   });
