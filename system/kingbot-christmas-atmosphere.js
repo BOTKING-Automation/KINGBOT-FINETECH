@@ -22,11 +22,11 @@
   const makeFlake = (randomY = true) => ({
     x: Math.random() * width,
     y: randomY ? Math.random() * height : -8,
-    radius: 0.7 + Math.random() * 2.1,
-    speed: 0.28 + Math.random() * 0.78,
+    radius: 0.9 + Math.random() * 2.7,
+    speed: 0.38 + Math.random() * 0.96,
     drift: 0.12 + Math.random() * 0.5,
     phase: Math.random() * Math.PI * 2,
-    alpha: 0.24 + Math.random() * 0.58
+    alpha: 0.48 + Math.random() * 0.48
   });
 
   function paintSnow(time = 0, animate = false) {
@@ -48,9 +48,9 @@
 
       context.beginPath();
       context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
-      context.fillStyle = "rgba(235,245,255," + flake.alpha + ")";
-      context.shadowBlur = flake.radius > 1.8 ? 7 : 3;
-      context.shadowColor = "rgba(205,231,255,.72)";
+      context.fillStyle = "rgba(255,255,255," + flake.alpha + ")";
+      context.shadowBlur = flake.radius > 2.4 ? 14 : flake.radius > 1.5 ? 9 : 5;
+      context.shadowColor = "rgba(255,255,255,.98)";
       context.fill();
     }
 
@@ -85,7 +85,7 @@
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    const count = Math.min(150, Math.max(54, Math.round((width * height) / 9000)));
+    const count = Math.min(210, Math.max(70, Math.round((width * height) / 7600)));
     flakes = Array.from({ length: count }, () => makeFlake());
     paintSnow(0, false);
     if (reducedMotion) stop();
