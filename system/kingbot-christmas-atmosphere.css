@@ -11,12 +11,41 @@
 .kb-christmas-backdrop{
   position:absolute;
   inset:-5%;
-  background:url("../assets/images/kingbot-christmas-animated.gif") 70% 48% / cover no-repeat;
-  opacity:.19;
-  filter:saturate(.82) brightness(.72) blur(1.5px);
-  transform:scale(1.05);
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 76% 72%,rgba(25,157,112,.22),transparent 35%),
+    radial-gradient(ellipse at 14% 72%,rgba(190,48,72,.16),transparent 34%),
+    radial-gradient(ellipse at 51% 12%,rgba(104,157,255,.14),transparent 38%),
+    linear-gradient(137deg,#07101f 0%,#0a1730 52%,#07111f 100%);
+  opacity:.94;
+  transform:scale(1.04);
   animation:kbChristmasDrift 30s ease-in-out infinite alternate;
   will-change:transform,opacity;
+}
+.kb-christmas-backdrop::before,
+.kb-christmas-backdrop::after{
+  content:"";
+  position:absolute;
+  bottom:-8%;
+  width:clamp(220px,34vw,470px);
+  height:78%;
+  clip-path:polygon(50% 0,61% 18%,55% 18%,70% 38%,63% 38%,80% 59%,68% 59%,91% 83%,56% 83%,56% 100%,44% 100%,44% 83%,9% 83%,32% 59%,20% 59%,37% 38%,30% 38%,45% 18%,39% 18%);
+  filter:drop-shadow(0 0 24px rgba(31,172,127,.17));
+  transform-origin:bottom center;
+  animation:kbChristmasTreeSway 14s ease-in-out infinite alternate;
+}
+.kb-christmas-backdrop::before{
+  left:-3%;
+  background:linear-gradient(145deg,rgba(24,105,77,.58),rgba(5,35,42,.76));
+  opacity:.58;
+}
+.kb-christmas-backdrop::after{
+  right:-4%;
+  width:clamp(190px,29vw,405px);
+  height:70%;
+  background:linear-gradient(215deg,rgba(31,119,87,.52),rgba(5,33,43,.78));
+  opacity:.46;
+  animation-delay:-5s;
 }
 .kb-christmas-atmosphere::before{
   content:"";
@@ -101,6 +130,10 @@
   0%{transform:scale(1.05) translate3d(-.4%,0,0);opacity:.15}
   100%{transform:scale(1.12) translate3d(.5%,-.7%,0);opacity:.22}
 }
+@keyframes kbChristmasTreeSway{
+  0%{transform:rotate(-.35deg) translateY(0)}
+  100%{transform:rotate(.35deg) translateY(-4px)}
+}
 @keyframes kbChristmasTwinkle{
   0%,100%{opacity:.52;filter:brightness(.88);transform:translateY(0) scale(.92)}
   50%{opacity:1;filter:brightness(1.22);transform:translateY(2px) scale(1.12)}
@@ -113,10 +146,11 @@
 @media(prefers-reduced-motion:reduce){
   .kb-christmas-backdrop,.kb-christmas-lights span{animation:none!important}
   .kb-christmas-backdrop{
-    background-image:none;
+    animation:none!important;
     transform:none;
-    opacity:.12;
+    opacity:.94;
   }
+  .kb-christmas-backdrop::before,.kb-christmas-backdrop::after{animation:none!important}
   .kb-christmas-lights span{opacity:.82}
   .kb-christmas-snow{opacity:.28}
 }
