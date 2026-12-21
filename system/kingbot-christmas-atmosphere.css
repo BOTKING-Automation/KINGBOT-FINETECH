@@ -387,3 +387,16 @@ body.kb-public-landing .primary-navigation>.button{box-shadow:0 9px 28px rgba(50
   body.kb-public-landing .hero-artwork{min-height:clamp(430px,62vw,560px);margin:0}
   body.kb-public-landing .artwork-frame{width:min(86%,560px)}
 }
+
+/* Brighter white foreground snow, visible against all dark landing sections. */
+body.kb-public-landing .kb-christmas-snow{
+  opacity:1!important;
+  mix-blend-mode:screen;
+  filter:brightness(1.28) contrast(1.12);
+}
+@media(max-width:720px){
+  body.kb-public-landing .kb-christmas-snow{
+    opacity:.98!important;
+    filter:brightness(1.34) contrast(1.12);
+  }
+}
