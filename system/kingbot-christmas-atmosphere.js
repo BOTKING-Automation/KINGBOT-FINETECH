@@ -85,7 +85,7 @@
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    const count = Math.min(150, Math.max(54, Math.round((width * height) / 9000));
+    const count = Math.min(150, Math.max(54, Math.round((width * height) / 9000)));
     flakes = Array.from({ length: count }, () => makeFlake());
     paintSnow(0, false);
     if (reducedMotion) stop();
