@@ -3,9 +3,10 @@
    Presentation only — never changes trading logic.
 ========================================================= */
 html[data-kb-theme="cyan"]{
-  --kb-bg-0:#02040a;--kb-bg-1:#050a18;--kb-bg-2:#0a1228;
-  --kb-cyan:#19e6ff;--kb-blue:#4787ff;--kb-violet:#9b5cff;--kb-pink:#ff4fd8;
-  --kb-gold:#f6b93b;--kb-gold-2:#ffd977;
+  /* CYAN profile is the new Neon Sovereign default identity. */
+  --kb-bg-0:#080b16;--kb-bg-1:#0e1426;--kb-bg-2:#151a35;
+  --kb-cyan:#25d9f2;--kb-blue:#6a8dff;--kb-violet:#8b5cf6;--kb-pink:#f15bb5;
+  --kb-gold:#c3ccd8;--kb-gold-2:#eef2f8;
 }
 html[data-kb-theme="violet"]{
   --kb-bg-0:#05020a;--kb-bg-1:#0b0618;--kb-bg-2:#160b2b;
