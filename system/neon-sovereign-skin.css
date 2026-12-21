@@ -277,7 +277,6 @@ body:has(.gateway) .visual{background:linear-gradient(145deg,rgba(21,26,53,.92),
 body:has(.gateway) .auth{background:rgba(8,12,25,.94)!important}
 body:has(.gateway) .brand-logo{border-color:rgba(139,92,246,.35)!important;box-shadow:0 0 24px rgba(139,92,246,.12)}
 body:has(.gateway) .tab.active{background:linear-gradient(110deg,#7046df,#8b5cf6 58%,#258da9)!important;color:#fff!important}
-body:has(#kb-loader) body{--loader-unused:0}
 body:has(#kb-loader),body:has(#kb-loader) #kb-loader{
   background:
     radial-gradient(circle at 50% 44%,rgba(139,92,246,.16),transparent 31%),
