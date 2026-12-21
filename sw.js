@@ -1,8 +1,9 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v13-christmas-landing-atmosphere";
+const CACHE="kingbot-static-v14-christmas-fullpage";
 const STATIC=[
   "./",
   "./index.html",
+  "./landing.html",
   "./christmas.html",
   "./system/platform.css",
   "./system/navigation.js",
