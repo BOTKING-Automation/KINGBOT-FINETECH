@@ -55,7 +55,7 @@ body{
   --muted:var(--kb-ns-muted);
   --line:var(--kb-ns-border);
 }
-body:is(.kb-public-landing,.kb-command-page,.kb-app-refresh,.kb-broker-page,.kb-scanner-page,.kb-markets-page,.kb-subscription-page,.kb-ai-page,.kb-analytics-page,.kb-profile-page,.kb-terminal-page,.kb-settings-page){
+body:is(.kb-public-landing,.kb-command-page,.kb-app-refresh,.kb-broker-page,.kb-scanner-page,.kb-markets-page,.kb-subscription-page,.kb-ai-page,.kb-analytics-page,.kb-profile-page,.kb-terminal-page,.kb-settings-page,.kb-admin-page){
   color:var(--kb-ns-text)!important;
   background:
     radial-gradient(ellipse at 8% 0%,rgba(37,217,242,.075),transparent 34%),
@@ -260,6 +260,13 @@ body.kb-public-landing .nav-login{
   color:#fff!important;
 }
 
+
+body:has(.settings-shell),body.kb-admin-page{
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(37,217,242,.08),transparent 34%),
+    radial-gradient(ellipse at 90% 2%,rgba(139,92,246,.12),transparent 35%),
+    linear-gradient(180deg,#080b16 0%,#0a1020 56%,#070b15 100%)!important;
+}
 
 /* Unified backgrounds for existing standalone entry screens. */
 body:has(.gateway){
