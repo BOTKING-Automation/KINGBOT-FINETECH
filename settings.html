@@ -61,7 +61,7 @@ input[type=file]{display:none}
 .theme-card[aria-pressed="true"]{border-color:rgba(25,230,255,.42);box-shadow:0 0 25px rgba(25,230,255,.09),inset 0 0 20px rgba(25,230,255,.03)}
 .swatch{height:54px;border-radius:10px;border:1px solid rgba(255,255,255,.08);position:relative;overflow:hidden;background:linear-gradient(135deg,#02040a,#102a43)}
 .swatch:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.18),transparent 60%);transform:translateX(-100%);animation:setSweep 3.5s linear infinite}
-.swatch.cyan{background:linear-gradient(135deg,#02131a,#073b4d,#523f8c)}
+.swatch.cyan{background:linear-gradient(135deg,#080b16,#151a35,#8b5cf6 72%,#25d9f2)}
 .swatch.violet{background:linear-gradient(135deg,#0c0418,#301257,#8f39aa)}
 .swatch.gold{background:linear-gradient(135deg,#160d02,#62431a,#0c5964)}
 .swatch.matrix{background:linear-gradient(135deg,#000c05,#063d1d,#17b86c)}
@@ -148,10 +148,10 @@ input[type=file]{display:none}
       <div class="panel-inner">
         <div class="panel-head">
           <div><div class="panel-kicker">02 / APPEARANCE</div><h2 class="panel-title">Theme Environment</h2><p class="panel-sub">Choose the visual operating environment used across KINGBOT product surfaces.</p></div>
-          <span class="meta-pill" id="themeState">CYAN</span>
+          <span class="meta-pill" id="themeState">NEON SOVEREIGN</span>
         </div>
         <div class="theme-grid" id="themeGrid">
-          <button class="theme-card" type="button" data-theme-choice="cyan" aria-pressed="false"><div class="swatch cyan"></div><span class="theme-name">Cyan Core</span><span class="theme-meta">PRIMARY INSTITUTIONAL</span><span class="theme-check">✓</span></button>
+          <button class="theme-card" type="button" data-theme-choice="cyan" aria-pressed="false"><div class="swatch cyan"></div><span class="theme-name">Neon Sovereign</span><span class="theme-meta">PRIMARY CYBERPUNK</span><span class="theme-check">✓</span></button>
           <button class="theme-card" type="button" data-theme-choice="violet" aria-pressed="false"><div class="swatch violet"></div><span class="theme-name">Violet Quantum</span><span class="theme-meta">CREATIVE INTELLIGENCE</span><span class="theme-check">✓</span></button>
           <button class="theme-card" type="button" data-theme-choice="gold" aria-pressed="false"><div class="swatch gold"></div><span class="theme-name">Executive Gold</span><span class="theme-meta">PREMIUM COMMAND</span><span class="theme-check">✓</span></button>
           <button class="theme-card" type="button" data-theme-choice="matrix" aria-pressed="false"><div class="swatch matrix"></div><span class="theme-name">Matrix Green</span><span class="theme-meta">TECH / SCANNER</span><span class="theme-check">✓</span></button>
@@ -243,6 +243,9 @@ function renderProfile(profile){
   const theme=THEMES.includes(profile?.theme)?profile.theme:"cyan";
   applyTheme(theme,false);
 }
+function themeDisplayName(theme){
+  return theme==="cyan"?"NEON SOVEREIGN":String(theme||"").replaceAll("-"," ").toUpperCase();
+}
 function applyTheme(theme,persist=true){
   const next=THEMES.includes(theme)?theme:"cyan";
   if(window.KINGBOT_UI?.applyTheme)window.KINGBOT_UI.applyTheme(next);
@@ -250,10 +253,10 @@ function applyTheme(theme,persist=true){
     document.documentElement.dataset.kbTheme=next;
     try{localStorage.setItem("kingbot_ui_theme",next);}catch{}
   }
-  $("themeState").textContent=next.toUpperCase();
+  $("themeState").textContent=themeDisplayName(next);
   document.querySelectorAll("[data-theme-choice]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.themeChoice===next)));
   if(persist){
-    $("themeMsg").textContent="Applying "+next.toUpperCase()+" environment…";
+    $("themeMsg").textContent="Applying "+themeDisplayName(next)+" environment…";
     window.KINGBOT_FIREBASE.updateThemePreference(next)
       .then(()=>{$("themeMsg").textContent="Theme saved to your KINGBOT profile.";})
       .catch(error=>{$("themeMsg").textContent=error?.message||"Theme save failed.";});
@@ -318,7 +321,7 @@ document.querySelectorAll("[data-pref]").forEach(btn=>{
 });
 window.addEventListener("kingbot:theme-change",e=>{
   const theme=String(e?.detail?.theme||"cyan");
-  $("themeState").textContent=theme.toUpperCase();
+  $("themeState").textContent=themeDisplayName(theme);
   document.querySelectorAll("[data-theme-choice]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.themeChoice===theme)));
 });
 load();
