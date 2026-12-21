@@ -1,5 +1,5 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v12-neon-sovereign-page-redesign";
+const CACHE="kingbot-static-v13-christmas-landing-atmosphere";
 const STATIC=[
   "./",
   "./index.html",
@@ -11,6 +11,8 @@ const STATIC=[
   "./system/ui-runtime.js",
   "./system/neon-sovereign-skin.css",
   "./system/neon-sovereign-pages.css",
+  "./system/kingbot-christmas-atmosphere.css",
+  "./system/kingbot-christmas-atmosphere.js",
   "./manifest.webmanifest"
 ];
 self.addEventListener("install",event=>{
@@ -36,7 +38,7 @@ self.addEventListener("fetch",event=>{
     }).catch(()=>caches.match(req).then(cached=>cached||caches.match("./index.html"))));
     return;
   }
-  const sharedUi=/\/system\/(ui-runtime|navigation|platform\.css|site-performance)\.js$|\/system\/(platform\.css|neon-sovereign-skin\.css|neon-sovereign-pages\.css)$/.test(url.pathname);
+  const sharedUi=/\/system\/(ui-runtime|navigation|platform\.css|site-performance|kingbot-christmas-atmosphere)\.js$|\/system\/(platform\.css|neon-sovereign-skin\.css|neon-sovereign-pages\.css|kingbot-christmas-atmosphere\.css)$/.test(url.pathname);
   if(sharedUi){
     event.respondWith(fetch(req,{cache:"no-store"}).then(response=>{
       if(response.ok) caches.open(CACHE).then(cache=>cache.put(req,response.clone())).catch(()=>{});
