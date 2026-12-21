@@ -1,5 +1,5 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v16-tech-energy-motion";
+const CACHE="kingbot-static-v17-performance";
 const STATIC=[
   "./",
   "./index.html",
