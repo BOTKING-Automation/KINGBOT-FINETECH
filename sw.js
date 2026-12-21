@@ -1,5 +1,5 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v10-neon-sovereign-frontend";
+const CACHE="kingbot-static-v11-neon-sovereign-design-refresh";
 const STATIC=[
   "./",
   "./index.html",
