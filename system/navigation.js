@@ -28,7 +28,7 @@
     if(!document.querySelector('link[data-kb-neon-skin]')){
       const skin=document.createElement("link");
       skin.rel="stylesheet";
-      skin.href="system/neon-sovereign-skin.css?v=1";
+      skin.href="system/neon-sovereign-skin.css?v=2";
       skin.setAttribute("data-kb-neon-skin","true");
       document.head.appendChild(skin);
     }
