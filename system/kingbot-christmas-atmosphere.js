@@ -20,6 +20,7 @@
   let lastFrame = 0;
   let isVisible = true;
   let reducedMotion = motionPreference.matches;
+  const frameInterval = 1000 / 30;
 
   const makeFlake = (randomY = true) => ({
     x: Math.random() * width,
@@ -51,7 +52,7 @@
       context.beginPath();
       context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       context.fillStyle = "rgba(255,255,255," + flake.alpha + ")";
-      context.shadowBlur = flake.radius > 2.4 ? 14 : flake.radius > 1.5 ? 9 : 5;
+      context.shadowBlur = flake.radius > 2.4 ? 10 : flake.radius > 1.5 ? 7 : 4;
       context.shadowColor = "rgba(255,255,255,.98)";
       context.fill();
     }
@@ -111,13 +112,13 @@
       ctx.strokeStyle = gradient;
       ctx.lineWidth = stream.width * 8;
       ctx.shadowColor = stream.color;
-      ctx.shadowBlur = 32;
+      ctx.shadowBlur = 24;
       path();
       ctx.stroke();
 
       ctx.globalAlpha = 0.42 * shimmer;
       ctx.lineWidth = stream.width * 2.5;
-      ctx.shadowBlur = 18;
+      ctx.shadowBlur = 12;
       path();
       ctx.stroke();
 
@@ -125,7 +126,7 @@
       ctx.strokeStyle = "rgba(214,248,255,.82)";
       ctx.lineWidth = Math.max(0.65, stream.width * 0.38);
       ctx.shadowColor = stream.secondary;
-      ctx.shadowBlur = 11;
+      ctx.shadowBlur = 7;
       path();
       ctx.stroke();
 
@@ -139,7 +140,7 @@
         ctx.arc(point.x, point.y, radius * 4.5, 0, Math.PI * 2);
         ctx.fillStyle = stream.color;
         ctx.shadowColor = stream.color;
-        ctx.shadowBlur = 24;
+        ctx.shadowBlur = 16;
         ctx.fill();
 
         ctx.globalAlpha = 0.98;
@@ -147,11 +148,11 @@
         ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
         ctx.fillStyle = "#f4fdff";
         ctx.shadowColor = "#ffffff";
-        ctx.shadowBlur = 15;
+        ctx.shadowBlur = 10;
         ctx.fill();
       }
 
-      for (let spark = 0; spark < 5; spark += 1) {
+      for (let spark = 0; spark < 3; spark += 1) {
         const travel = (time * (stream.speed * 0.55) + stream.phase * 0.17 + spark * 0.19) % 1;
         const point = pointOnCurve(travel, p0, p1, p2, p3);
         ctx.globalAlpha = 0.3 + 0.35 * (0.5 + 0.5 * Math.sin(time * 0.002 + spark + index));
@@ -170,6 +171,10 @@
   function animate(time) {
     animationFrame = 0;
     if (document.hidden || !isVisible || reducedMotion) return;
+    if (lastFrame && time - lastFrame < frameInterval) {
+      animationFrame = window.requestAnimationFrame(animate);
+      return;
+    }
     paintEnergy(time);
     paintSnow(time, true);
     lastFrame = time;
@@ -191,7 +196,8 @@
     const bounds = host.getBoundingClientRect();
     width = Math.max(1, bounds.width);
     height = Math.max(1, bounds.height);
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const pixelCap = window.innerWidth <= 720 ? 1 : 1.25;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, pixelCap);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
@@ -201,7 +207,7 @@
       energyContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     }
 
-    const count = Math.min(210, Math.max(70, Math.round((width * height) / 7600)));
+    const count = Math.min(145, Math.max(48, Math.round((width * height) / 10500)));
     flakes = Array.from({ length: count }, () => makeFlake());
     paintEnergy(2400);
     paintSnow(0, false);
