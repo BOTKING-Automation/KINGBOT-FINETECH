@@ -1,5 +1,5 @@
 /* KINGBOT FINTECH — conservative PWA cache */
-const CACHE="kingbot-static-v9-neon-sovereign-ui-kit";
+const CACHE="kingbot-static-v10-neon-sovereign-frontend";
 const STATIC=[
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const STATIC=[
   "./system/session.js",
   "./system/ui-runtime.js",
   "./system/kingbot-ui-kit.css",
-  "./ui-kit.html",
+  "./system/neon-sovereign-skin.css",
   "./manifest.webmanifest"
 ];
 self.addEventListener("install",event=>{
@@ -36,7 +36,7 @@ self.addEventListener("fetch",event=>{
     }).catch(()=>caches.match(req).then(cached=>cached||caches.match("./index.html"))));
     return;
   }
-  const sharedUi=/\/system\/(ui-runtime|navigation|platform\.css|site-performance)\.js$|\/system\/(platform\.css|kingbot-ui-kit\.css)$/.test(url.pathname);
+  const sharedUi=/\/system\/(ui-runtime|navigation|platform\.css|site-performance)\.js$|\/system\/(platform\.css|kingbot-ui-kit\.css|neon-sovereign-skin\.css)$/.test(url.pathname);
   if(sharedUi){
     event.respondWith(fetch(req,{cache:"no-store"}).then(response=>{
       if(response.ok) caches.open(CACHE).then(cache=>cache.put(req,response.clone())).catch(()=>{});
