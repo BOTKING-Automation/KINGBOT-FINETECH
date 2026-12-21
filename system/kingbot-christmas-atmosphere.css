@@ -154,3 +154,216 @@
   .kb-christmas-lights span{opacity:.82}
   .kb-christmas-snow{opacity:.28}
 }
+
+
+/* KINGBOT CHRISTMAS FLAGSHIP — FULL-PAGE WINTER ENVIRONMENT */
+:root{
+  --kb-xmas-ice:#dcefff;
+  --kb-xmas-cyan:#71dfff;
+  --kb-xmas-green:#32d69b;
+  --kb-xmas-red:#ff647b;
+  --kb-xmas-blue:#7caeff;
+  --kb-xmas-champagne:#ffe1a2;
+}
+html:has(body.kb-public-landing){background:#050a18!important}
+body.kb-public-landing{
+  position:relative;isolation:isolate;min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%,rgba(31,68,139,.18),transparent 46%),linear-gradient(180deg,#050a18 0%,#080e20 48%,#050914 100%)!important;
+}
+body.kb-public-landing .kb-christmas-atmosphere{
+  position:fixed;z-index:0;inset:0;width:100%;height:100vh;height:100svh;min-height:100%;
+  overflow:hidden;pointer-events:none;isolation:isolate;
+}
+body.kb-public-landing>.site-header,
+body.kb-public-landing>#main,
+body.kb-public-landing>.site-footer{position:relative;z-index:2}
+body.kb-public-landing .site-header{
+  position:sticky;top:0;z-index:90;
+  background:rgba(5,9,22,.82)!important;border-bottom:1px solid rgba(113,223,255,.18)!important;
+  box-shadow:0 12px 40px rgba(0,0,0,.22),0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+body.kb-public-landing .header-inner{width:min(1540px,calc(100% - 64px));min-height:86px}
+body.kb-public-landing .hero-section{
+  min-height:max(820px,calc(100svh - 86px));
+  border-bottom-color:rgba(113,223,255,.18);
+  background:radial-gradient(ellipse at 77% 47%,rgba(42,197,160,.105),transparent 34%),radial-gradient(ellipse at 13% 15%,rgba(124,174,255,.10),transparent 36%),linear-gradient(100deg,rgba(4,9,22,.60),rgba(6,12,27,.19) 58%,rgba(4,9,22,.42))!important;
+}
+body.kb-public-landing .hero-backdrop{
+  opacity:1;
+  background:radial-gradient(ellipse at 76% 48%,rgba(31,196,153,.10),transparent 42%),radial-gradient(ellipse at 17% 25%,rgba(113,223,255,.08),transparent 38%),linear-gradient(90deg,rgba(4,9,22,.32),rgba(4,9,22,.03) 58%,rgba(4,9,22,.24));
+}
+body.kb-public-landing .hero-grid{
+  width:min(1540px,calc(100% - 64px));min-height:clamp(690px,calc(100svh - 190px),900px);
+  padding:clamp(66px,7vh,104px) 0 70px;
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:clamp(32px,5vw,88px);
+}
+body.kb-public-landing .hero-copy{max-width:720px}
+body.kb-public-landing .hero-copy h1{
+  font-size:clamp(48px,5.15vw,82px);line-height:1.08;letter-spacing:-.064em;
+  text-shadow:0 8px 44px rgba(0,0,0,.58),0 0 35px rgba(8,17,42,.36);
+}
+body.kb-public-landing .hero-copy h1 span{
+  background:linear-gradient(100deg,#f4f8ff 0%,#a9eaff 28%,#9ce7d0 58%,#e3ccff 100%);
+  background-size:180% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+body.kb-public-landing .hero-lede{max-width:570px;color:#c0cde2;font-size:clamp(15px,1.12vw,17px);line-height:1.88}
+body.kb-public-landing .hero-assurance{border-top-color:rgba(220,239,255,.18)}
+body.kb-public-landing .hero-artwork{min-height:clamp(560px,54vw,720px);margin-inline:-12px}
+body.kb-public-landing .artwork-frame{
+  width:min(100%,760px);border-color:rgba(113,223,255,.27);
+  box-shadow:0 0 0 9px rgba(113,223,255,.025),0 0 0 19px rgba(50,214,155,.018),0 0 58px rgba(113,223,255,.17),0 0 118px rgba(50,214,155,.10),0 28px 94px rgba(0,0,0,.56),inset 0 0 58px rgba(113,223,255,.075);
+}
+body.kb-public-landing .artwork-frame::before{
+  background:conic-gradient(from 0deg,rgba(113,223,255,.24),rgba(124,174,255,.15),rgba(50,214,155,.28),rgba(255,100,123,.19),rgba(255,225,162,.24),rgba(113,223,255,.24));
+}
+body.kb-public-landing .artwork-note{right:0;border-color:rgba(113,223,255,.27);background:rgba(5,12,27,.88);backdrop-filter:blur(18px)}
+body.kb-public-landing .hero-bottomline{width:min(1540px,calc(100% - 64px));border-top-color:rgba(220,239,255,.16)}
+
+/* Full-screen forest silhouette, aurora sky and drifting winter light. */
+body.kb-public-landing .kb-christmas-backdrop{
+  position:absolute;inset:-7%;
+  background:radial-gradient(ellipse at 48% 8%,rgba(56,102,190,.35),transparent 42%),radial-gradient(ellipse at 13% 35%,rgba(21,122,103,.26),transparent 37%),radial-gradient(ellipse at 88% 41%,rgba(142,36,65,.20),transparent 36%),radial-gradient(ellipse at 52% 75%,rgba(41,103,152,.17),transparent 48%),linear-gradient(180deg,#071128 0%,#09152a 45%,#09172a 72%,#07111f 100%);
+  opacity:1;transform:scale(1.04);animation:kbChristmasDrift 38s ease-in-out infinite alternate;will-change:transform;
+}
+body.kb-public-landing .kb-christmas-backdrop::before,
+body.kb-public-landing .kb-christmas-backdrop::after{
+  bottom:-7%;width:clamp(390px,54vw,870px);height:101%;
+  clip-path:polygon(50% 0,55% 11%,52% 11%,62% 25%,57% 25%,69% 39%,62% 39%,77% 57%,68% 57%,87% 78%,59% 78%,59% 100%,41% 100%,41% 78%,13% 78%,32% 57%,23% 57%,38% 39%,31% 39%,43% 25%,38% 25%,48% 11%,45% 11%);
+  transform-origin:bottom center;filter:drop-shadow(0 0 35px rgba(27,177,132,.13));
+  animation:kbChristmasTreeSway 17s ease-in-out infinite alternate;
+}
+body.kb-public-landing .kb-christmas-backdrop::before{
+  left:-22%;
+  background:radial-gradient(circle at 50% 13%,rgba(110,242,192,.72) 0 2px,transparent 4px),radial-gradient(circle at 35% 35%,rgba(255,100,123,.78) 0 3px,transparent 6px),radial-gradient(circle at 62% 48%,rgba(113,223,255,.80) 0 3px,transparent 6px),radial-gradient(circle at 43% 60%,rgba(255,225,162,.72) 0 3px,transparent 6px),radial-gradient(circle at 60% 72%,rgba(255,100,123,.72) 0 3px,transparent 6px),linear-gradient(145deg,rgba(20,111,87,.72),rgba(4,34,48,.91));
+  opacity:.42;
+}
+body.kb-public-landing .kb-christmas-backdrop::after{
+  right:-21%;width:clamp(340px,48vw,760px);height:91%;
+  background:radial-gradient(circle at 48% 16%,rgba(255,225,162,.74) 0 2px,transparent 5px),radial-gradient(circle at 62% 36%,rgba(255,100,123,.76) 0 3px,transparent 6px),radial-gradient(circle at 38% 49%,rgba(113,223,255,.76) 0 3px,transparent 6px),radial-gradient(circle at 58% 63%,rgba(50,214,155,.76) 0 3px,transparent 6px),linear-gradient(215deg,rgba(20,103,84,.66),rgba(4,30,45,.94));
+  opacity:.37;animation-delay:-6s;
+}
+body.kb-public-landing .kb-christmas-atmosphere::before{
+  content:"";position:absolute;z-index:1;inset:0;
+  background:radial-gradient(ellipse at 22% 18%,rgba(97,196,255,.16),transparent 32%),radial-gradient(ellipse at 77% 27%,rgba(56,220,165,.12),transparent 35%),radial-gradient(ellipse at 51% 62%,rgba(128,157,255,.07),transparent 43%),radial-gradient(circle at 8% 36%,rgba(255,255,255,.72) 0 1px,transparent 2px),radial-gradient(circle at 31% 21%,rgba(255,255,255,.52) 0 1px,transparent 2px),radial-gradient(circle at 67% 15%,rgba(255,255,255,.62) 0 1px,transparent 2px),radial-gradient(circle at 91% 48%,rgba(255,255,255,.52) 0 1px,transparent 2px);
+  animation:kbChristmasAurora 24s ease-in-out infinite alternate;
+}
+body.kb-public-landing .kb-christmas-atmosphere::after{
+  content:"";position:absolute;z-index:3;inset:0;
+  background:linear-gradient(180deg,rgba(3,8,20,.08) 0%,transparent 17%,transparent 70%,rgba(3,8,20,.27) 100%),radial-gradient(ellipse at center,transparent 37%,rgba(3,8,20,.30) 100%),linear-gradient(0deg,rgba(219,238,255,.045),transparent 19%);
+}
+body.kb-public-landing .kb-christmas-snow{z-index:2;opacity:.88}
+body.kb-public-landing .kb-christmas-lights{
+  position:absolute;z-index:4;top:74px;right:0;left:0;height:94px;opacity:.95;
+}
+body.kb-public-landing .kb-christmas-lights::before{
+  top:-39px;left:-3%;width:106%;height:85px;border-bottom:1px solid rgba(221,237,255,.39);
+  filter:drop-shadow(0 2px 6px rgba(124,174,255,.15));
+}
+body.kb-public-landing .kb-christmas-lights span{
+  top:26px;width:9px;height:13px;border-radius:48% 48% 54% 54%;
+  box-shadow:0 0 8px var(--bulb),0 0 19px color-mix(in srgb,var(--bulb),transparent 24%),0 0 32px color-mix(in srgb,var(--bulb),transparent 58%);
+  animation-duration:3.6s;
+}
+body.kb-public-landing .kb-christmas-lights span:nth-child(1){left:3%;top:26px;--bulb:#ff647b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(2){left:9%;top:38px;--bulb:#32d69b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(3){left:16%;top:46px;--bulb:#ffe1a2}
+body.kb-public-landing .kb-christmas-lights span:nth-child(4){left:23%;top:51px;--bulb:#7caeff}
+body.kb-public-landing .kb-christmas-lights span:nth-child(5){left:30%;top:54px;--bulb:#ff647b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(6){left:37%;top:56px;--bulb:#32d69b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(7){left:44%;top:57px;--bulb:#ffe1a2}
+body.kb-public-landing .kb-christmas-lights span:nth-child(8){left:51%;top:57px;--bulb:#7caeff}
+body.kb-public-landing .kb-christmas-lights span:nth-child(9){left:58%;top:56px;--bulb:#ff647b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(10){left:65%;top:54px;--bulb:#32d69b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(11){left:72%;top:51px;--bulb:#ffe1a2}
+body.kb-public-landing .kb-christmas-lights span:nth-child(12){left:79%;top:46px;--bulb:#7caeff}
+body.kb-public-landing .kb-christmas-lights span:nth-child(13){left:86%;top:38px;--bulb:#ff647b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(14){left:93%;top:30px;--bulb:#32d69b}
+body.kb-public-landing .kb-christmas-lights span:nth-child(15){left:98%;top:21px;--bulb:#ffe1a2}
+@keyframes kbChristmasAurora{0%{opacity:.66;transform:translate3d(-.8%,0,0) scale(1)}100%{opacity:1;transform:translate3d(.8%,-.5%,0) scale(1.03)}}
+
+/* Keep the winter scene visible through the entire page with readable glass panels. */
+body.kb-public-landing .intro-section,
+body.kb-public-landing .capability-section,
+body.kb-public-landing .intelligence-section,
+body.kb-public-landing .platform-section,
+body.kb-public-landing .onboarding-section,
+body.kb-public-landing .faq-section{position:relative}
+body.kb-public-landing .engines-section,
+body.kb-public-landing .pricing-section,
+body.kb-public-landing .risk-section,
+body.kb-public-landing .site-footer{
+  background:linear-gradient(145deg,rgba(5,12,28,.80),rgba(7,15,32,.87))!important;
+  border-color:rgba(125,193,226,.15)!important;backdrop-filter:blur(9px) saturate(122%);-webkit-backdrop-filter:blur(9px) saturate(122%);
+}
+body.kb-public-landing .risk-section{color:#eef5ff!important}
+body.kb-public-landing .risk-copy h2,
+body.kb-public-landing .risk-details h3{color:#f0f5ff!important}
+body.kb-public-landing .risk-copy>p:not(.section-kicker),
+body.kb-public-landing .risk-details p{color:#aebed5!important}
+body.kb-public-landing .risk-details{border-top-color:rgba(220,239,255,.19)!important}
+body.kb-public-landing .risk-details article{border-bottom-color:rgba(220,239,255,.13)!important}
+body.kb-public-landing .risk-symbol{color:var(--kb-xmas-ice)!important}
+body.kb-public-landing .capability-aside,
+body.kb-public-landing .intelligence-visual,
+body.kb-public-landing .workspace-item,
+body.kb-public-landing .price-plan{
+  background:linear-gradient(145deg,rgba(13,29,54,.82),rgba(6,15,32,.88))!important;
+  border-color:rgba(125,193,226,.20)!important;box-shadow:0 22px 54px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter:blur(12px);
+}
+body.kb-public-landing .workspace-item:hover,
+body.kb-public-landing .price-plan:hover{border-color:rgba(113,223,255,.48)!important;box-shadow:0 24px 65px rgba(0,0,0,.32),0 0 30px rgba(50,214,155,.07)}
+body.kb-public-landing .engine-row{background:rgba(5,12,27,.12)}
+body.kb-public-landing .engine-row:hover{background:linear-gradient(90deg,rgba(50,214,155,.07),rgba(113,223,255,.045),rgba(255,100,123,.035))}
+body.kb-public-landing .pricing-section{background:linear-gradient(145deg,rgba(5,12,28,.88),rgba(6,13,29,.92))!important}
+body.kb-public-landing .site-footer{background:rgba(3,8,19,.91)!important}
+body.kb-public-landing .primary-navigation>.button{box-shadow:0 9px 28px rgba(50,214,155,.11),0 0 23px rgba(113,223,255,.10)!important}
+
+/* Scale the artwork and hero with large displays; keep mobile composition balanced. */
+@media(min-width:1500px){
+  body.kb-public-landing .hero-grid{width:min(1640px,calc(100% - 96px));grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+  body.kb-public-landing .hero-copy h1{font-size:clamp(74px,5vw,94px)}
+  body.kb-public-landing .hero-artwork{min-height:760px}
+  body.kb-public-landing .artwork-frame{width:min(100%,820px)}
+}
+@media(max-width:1050px){
+  body.kb-public-landing .hero-section{min-height:0}
+  body.kb-public-landing .hero-grid{min-height:0;grid-template-columns:minmax(0,1fr) minmax(340px,.88fr);gap:24px;padding-block:84px 58px}
+  body.kb-public-landing .hero-copy h1{font-size:clamp(42px,5.6vw,66px)}
+  body.kb-public-landing .hero-artwork{min-height:470px}
+}
+@media(max-width:720px){
+  body.kb-public-landing .header-inner{width:calc(100% - 34px);min-height:72px}
+  body.kb-public-landing .kb-christmas-lights{top:64px;height:72px;opacity:.80}
+  body.kb-public-landing .kb-christmas-lights span{width:7px;height:10px}
+  body.kb-public-landing .kb-christmas-backdrop::before{left:-48%;width:92vw;opacity:.32}
+  body.kb-public-landing .kb-christmas-backdrop::after{right:-48%;width:88vw;opacity:.30}
+  body.kb-public-landing .hero-section{min-height:0}
+  body.kb-public-landing .hero-grid{width:calc(100% - 36px);min-height:0;padding:78px 0 35px;grid-template-columns:1fr;gap:12px}
+  body.kb-public-landing .hero-copy{max-width:620px;margin-inline:auto;text-align:center}
+  body.kb-public-landing .eyebrow{justify-content:center;margin-bottom:23px;font-size:9px}
+  body.kb-public-landing .hero-copy h1{font-size:clamp(38px,8.6vw,57px);line-height:1.12}
+  body.kb-public-landing .hero-lede{max-width:540px;margin:22px auto 26px;font-size:14px;line-height:1.78}
+  body.kb-public-landing .hero-actions{justify-content:center}
+  body.kb-public-landing .hero-assurance{margin:32px auto 0;text-align:left}
+  body.kb-public-landing .hero-artwork{min-height:clamp(320px,84vw,470px);margin:0}
+  body.kb-public-landing .artwork-frame{width:min(92%,440px)}
+  body.kb-public-landing .artwork-note{right:0;bottom:20px;transform:scale(.88);transform-origin:right bottom}
+  body.kb-public-landing .artwork-caption{bottom:0;left:5%;font-size:7px}
+  body.kb-public-landing .hero-bottomline{width:calc(100% - 36px);min-height:54px;justify-content:center;flex-wrap:wrap;gap:8px 16px;padding:12px 0;text-align:center;font-size:7px}
+  body.kb-public-landing .hero-bottomline .bottomline-center,
+  body.kb-public-landing .hero-bottomline>span:first-child{display:none}
+  body.kb-public-landing .risk-section,
+  body.kb-public-landing .engines-section,
+  body.kb-public-landing .pricing-section,
+  body.kb-public-landing .site-footer{backdrop-filter:blur(7px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body.kb-public-landing .kb-christmas-backdrop,
+  body.kb-public-landing .kb-christmas-backdrop::before,
+  body.kb-public-landing .kb-christmas-backdrop::after,
+  body.kb-public-landing .kb-christmas-atmosphere::before,
+  body.kb-public-landing .kb-christmas-lights span{animation:none!important}
+  body.kb-public-landing .kb-christmas-backdrop{transform:none}
+}
