@@ -1,0 +1,122 @@
+/* KINGBOT FINETECH — subtle Christmas atmosphere for the public landing hero.
+   Decorative only: no page layout, navigation, authentication or trading logic changes. */
+.kb-christmas-atmosphere{
+  position:absolute;
+  z-index:0;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  isolation:isolate;
+}
+.kb-christmas-backdrop{
+  position:absolute;
+  inset:-5%;
+  background:url("../assets/images/kingbot-christmas-animated.gif") 70% 48% / cover no-repeat;
+  opacity:.19;
+  filter:saturate(.82) brightness(.72) blur(1.5px);
+  transform:scale(1.05);
+  animation:kbChristmasDrift 30s ease-in-out infinite alternate;
+  will-change:transform,opacity;
+}
+.kb-christmas-atmosphere::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    radial-gradient(ellipse at 78% 22%,rgba(28,190,144,.13),transparent 36%),
+    radial-gradient(ellipse at 14% 72%,rgba(224,65,91,.10),transparent 34%),
+    radial-gradient(ellipse at 50% 0%,rgba(113,163,255,.09),transparent 42%),
+    linear-gradient(90deg,rgba(6,11,23,.44),rgba(6,11,23,.12) 54%,rgba(6,11,23,.34));
+}
+.kb-christmas-atmosphere::after{
+  content:"";
+  position:absolute;
+  z-index:3;
+  inset:0;
+  background:
+    linear-gradient(180deg,rgba(4,9,20,.08),transparent 24%,transparent 72%,rgba(4,9,20,.25)),
+    radial-gradient(ellipse at center,transparent 38%,rgba(3,8,18,.24) 100%);
+}
+.kb-christmas-snow{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  opacity:.78;
+}
+.kb-christmas-lights{
+  position:absolute;
+  z-index:4;
+  inset:0 0 auto;
+  height:54px;
+  opacity:.94;
+}
+.kb-christmas-lights::before{
+  content:"";
+  position:absolute;
+  top:-27px;
+  left:-2%;
+  width:104%;
+  height:56px;
+  border-bottom:1px solid rgba(194,210,226,.36);
+  border-radius:0 0 50% 50%;
+  transform:rotate(-.8deg);
+}
+.kb-christmas-lights span{
+  --bulb:#ff6575;
+  position:absolute;
+  top:12px;
+  width:7px;
+  height:10px;
+  border-radius:48% 48% 55% 55%;
+  background:var(--bulb);
+  box-shadow:0 0 7px var(--bulb),0 0 17px color-mix(in srgb,var(--bulb),transparent 28%);
+  animation:kbChristmasTwinkle 2.8s ease-in-out infinite;
+}
+.kb-christmas-lights span::before{
+  content:"";
+  position:absolute;
+  left:3px;
+  top:-6px;
+  width:1px;
+  height:6px;
+  background:rgba(196,211,224,.48);
+}
+.kb-christmas-lights span:nth-child(1){left:7%;--bulb:#ff6877;animation-delay:-.3s}
+.kb-christmas-lights span:nth-child(2){left:19%;top:17px;--bulb:#53e2ae;animation-delay:-1.4s}
+.kb-christmas-lights span:nth-child(3){left:31%;top:21px;--bulb:#f4d58a;animation-delay:-.8s}
+.kb-christmas-lights span:nth-child(4){left:43%;top:23px;--bulb:#78cfff;animation-delay:-2s}
+.kb-christmas-lights span:nth-child(5){left:56%;top:23px;--bulb:#ff6877;animation-delay:-1.1s}
+.kb-christmas-lights span:nth-child(6){left:68%;top:20px;--bulb:#53e2ae;animation-delay:-2.3s}
+.kb-christmas-lights span:nth-child(7){left:81%;top:16px;--bulb:#f4d58a;animation-delay:-.5s}
+.kb-christmas-lights span:nth-child(8){left:93%;top:12px;--bulb:#78cfff;animation-delay:-1.7s}
+.hero-section .hero-grid{
+  position:relative;
+  z-index:5;
+}
+@keyframes kbChristmasDrift{
+  0%{transform:scale(1.05) translate3d(-.4%,0,0);opacity:.15}
+  100%{transform:scale(1.12) translate3d(.5%,-.7%,0);opacity:.22}
+}
+@keyframes kbChristmasTwinkle{
+  0%,100%{opacity:.52;filter:brightness(.88);transform:translateY(0) scale(.92)}
+  50%{opacity:1;filter:brightness(1.22);transform:translateY(2px) scale(1.12)}
+}
+@media(max-width:720px){
+  .kb-christmas-backdrop{background-position:66% center;opacity:.15}
+  .kb-christmas-snow{opacity:.62}
+  .kb-christmas-lights{opacity:.72;transform:scale(.92);transform-origin:top center}
+}
+@media(prefers-reduced-motion:reduce){
+  .kb-christmas-backdrop,.kb-christmas-lights span{animation:none!important}
+  .kb-christmas-backdrop{
+    background-image:none;
+    transform:none;
+    opacity:.12;
+  }
+  .kb-christmas-lights span{opacity:.82}
+  .kb-christmas-snow{opacity:.28}
+}
