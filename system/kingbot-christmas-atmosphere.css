@@ -367,3 +367,23 @@ body.kb-public-landing .primary-navigation>.button{box-shadow:0 9px 28px rgba(50
   body.kb-public-landing .kb-christmas-lights span{animation:none!important}
   body.kb-public-landing .kb-christmas-backdrop{transform:none}
 }
+
+@media(min-width:721px) and (max-width:920px){
+  body.kb-public-landing .hero-grid{
+    width:min(820px,calc(100% - 56px));
+    grid-template-columns:1fr;
+    padding:78px 0 52px;
+    gap:16px;
+  }
+  body.kb-public-landing .hero-copy{
+    max-width:730px;
+    margin-inline:auto;
+    text-align:center;
+  }
+  body.kb-public-landing .eyebrow,
+  body.kb-public-landing .hero-actions{justify-content:center}
+  body.kb-public-landing .hero-lede{margin-inline:auto}
+  body.kb-public-landing .hero-assurance{margin:30px auto 0;text-align:left}
+  body.kb-public-landing .hero-artwork{min-height:clamp(430px,62vw,560px);margin:0}
+  body.kb-public-landing .artwork-frame{width:min(86%,560px)}
+}
