@@ -18,6 +18,13 @@
       css.href="system/platform.css?v=theme-v5";
       document.head.appendChild(css);
     }
+    if(!document.querySelector('link[data-kb-ui-kit]')){
+      const kit=document.createElement("link");
+      kit.rel="stylesheet";
+      kit.href="system/kingbot-ui-kit.css?v=1";
+      kit.setAttribute("data-kb-ui-kit","true");
+      document.head.appendChild(kit);
+    }
     if(!document.getElementById("kb-client-state")){
       const stateScript=document.createElement("script");
       stateScript.id="kb-client-state";
