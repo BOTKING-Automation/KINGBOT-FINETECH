@@ -22,6 +22,7 @@ import { startWorker } from "./worker.js";
 import { createMt5BridgeRouter, ensureMt5BridgeSchema } from "./mt5-bridge-router.js";
 import { mt5BridgeRegistry } from "./mt5-bridge.js";
 import { registerTerminalSnapshot } from "./terminal-snapshot.js";
+import { registerGrowthChallengeRoutes, ensureGrowthChallengeSchema } from "./growth-challenge.js";
 import { registerAiMarketScanner, ensureAiMarketScannerSchema } from "./ai-market-scanner.js";
 import { registerTerminalLive } from "./terminal-live.js";
 import { registerElevenLabsVoice } from "./elevenlabs-voice.js";
@@ -702,6 +703,7 @@ function firstFinite(...values){
 }
 
 registerTerminalSnapshot(app, { requireUser, pool, broker, firstFinite });
+registerGrowthChallengeRoutes(app, { requireUser, pool });
 registerAiMarketScanner(app, {
   pool,
   rateLimit,
@@ -787,7 +789,7 @@ app.use((_req, res) => {
   res.status(404).json({ ok: false, error: "Route not found." });
 });
 
-ensureAuthSchema(pool).then(() => ensureAuditIntegritySchema(pool)).then(() => ensureSubscriptionSchema(pool)).then(() => ensureBotEngineSchema(pool)).then(() => ensureBotRuntimeSchema(pool)).then(() => broker.ensureSchema()).then(() => ensureMt5BridgeSchema(pool)).then(() => ensureMt5HostingSchema(pool)).then(() => ensureFintechOpsSchema(pool)).then(() => ensureGlobalRiskSchema(pool)).then(() => ensureGoldSignalsSchema(pool)).then(() => ensureAiMarketScannerSchema(pool)).then(() => ensureIntelligenceOrchestratorSchema(pool)).then(() => partners.ensureSchema()).then(() => eventBus.ensureSchema()).then(() => ensureUserMemorySchema(pool)).then(() => ensureCommercialLedgerSchema(pool)).then(() => {
+ensureAuthSchema(pool).then(() => ensureGrowthChallengeSchema(pool)).then(() => ensureAuditIntegritySchema(pool)).then(() => ensureSubscriptionSchema(pool)).then(() => ensureBotEngineSchema(pool)).then(() => ensureBotRuntimeSchema(pool)).then(() => broker.ensureSchema()).then(() => ensureMt5BridgeSchema(pool)).then(() => ensureMt5HostingSchema(pool)).then(() => ensureFintechOpsSchema(pool)).then(() => ensureGlobalRiskSchema(pool)).then(() => ensureGoldSignalsSchema(pool)).then(() => ensureAiMarketScannerSchema(pool)).then(() => ensureIntelligenceOrchestratorSchema(pool)).then(() => partners.ensureSchema()).then(() => eventBus.ensureSchema()).then(() => ensureUserMemorySchema(pool)).then(() => ensureCommercialLedgerSchema(pool)).then(() => {
   // The isolated CORTEX chart preview serves public Deriv market data only.
   // It intentionally has no customer, broker, or model-artifact database.
   if (String(process.env.KINGBOT_CORTEX_CHART_PREVIEW || "").trim() === "1") return;

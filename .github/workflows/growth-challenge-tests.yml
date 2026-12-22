@@ -1,0 +1,33 @@
+name: Growth Challenge Tests
+
+on:
+  push:
+    branches:
+      - feature/growth-challenge-tracker
+  pull_request:
+    paths:
+      - "backend/src/growth-challenge.js"
+      - "backend/src/growth-challenge.test.js"
+      - ".github/workflows/growth-challenge-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  growth-challenge:
+    name: Growth challenge math and syntax
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check backend module syntax
+        run: node --check src/growth-challenge.js
+      - name: Run growth challenge calculation tests
+        run: node --test src/growth-challenge.test.js

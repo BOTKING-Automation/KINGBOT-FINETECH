@@ -4,6 +4,7 @@ import rateLimit from "express-rate-limit";
 const DEFAULT_ORIGINS = [
   "https://botking-automation.github.io",
   "https://kingbot-finetech.vercel.app",
+  "https://kingbot-finetech-git-feature-growth-challeng-126b4f-kingbottech.vercel.app",
   "http://localhost:3000",
   "http://localhost:5173",
   "http://127.0.0.1:3000",

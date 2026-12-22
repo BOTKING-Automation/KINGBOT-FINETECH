@@ -35,6 +35,7 @@ IMPORTANT:
         "command-center.html",
         "terminal.html",
         "analytics.html",
+        "growth-challenge.html",
         "ai.html",
         "scanner.html",
         "gold-signals.html",

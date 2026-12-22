@@ -138,6 +138,7 @@
         "markets.html": "markets",
         "terminal.html": "terminal",
         "analytics.html": "analytics",
+        "growth-challenge.html": "analytics",
         "ai.html": "ai",
         "scanner.html": "ai",
         "bots.html": "bots",
