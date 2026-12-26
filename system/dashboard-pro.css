@@ -1,0 +1,204 @@
+/* KINGBOT FINETECH — Pro dashboard skin for command-center.html (matches system/terminal-pro.css). */
+body.kb-command-page{
+  --kbp-bg:#0a0e15;--kbp-panel:#111723;--kbp-panel-2:#0d131d;--kbp-line:#1f2938;--kbp-text:#e6ebf2;--kbp-muted:#8391a7;
+  --kbp-gold:#f2b632;--kbp-cyan:#2fd3ec;--kbp-green:#22c55e;--kbp-red:#ef4444;
+  background:var(--kbp-bg)!important;color:var(--kbp-text)!important;font-family:Inter,system-ui,sans-serif!important;
+}
+body.kb-command-page:before,body.kb-command-page:after{display:none!important}
+body.kb-command-page *{text-shadow:none!important}
+body.kb-command-page .app-shell{display:flex!important;min-height:100vh!important;background:var(--kbp-bg)!important}
+
+/* Sidebar */
+body.kb-command-page .sidebar{position:sticky!important;top:0!important;height:100vh!important;width:240px!important;flex-shrink:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:18px 14px!important;overflow-y:auto!important;background:#0c111a!important;border-right:1px solid var(--kbp-line)!important;box-shadow:none!important;backdrop-filter:none!important}
+body.kb-command-page .brand{display:flex!important;align-items:center!important;gap:10px!important;padding:0 2px 12px!important;text-decoration:none!important;border:0!important;background:none!important}
+body.kb-command-page .brand img{width:52px!important;height:52px!important;object-fit:contain!important;border-radius:0!important;filter:drop-shadow(0 0 8px rgba(242,182,50,.35))!important}
+body.kb-command-page .brand-copy{display:flex!important;flex-direction:column!important;line-height:1.1!important}
+body.kb-command-page .brand-copy strong{font:800 15px/1.1 Inter,sans-serif!important;letter-spacing:.05em!important;color:var(--kbp-gold)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+body.kb-command-page .brand-copy small{font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.2em!important;color:var(--kbp-muted)!important;margin-top:4px!important}
+body.kb-command-page .sidebar-caption{margin:12px 4px 4px!important;font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.14em!important;color:#5f6d82!important}
+body.kb-command-page .side-nav{display:flex!important;flex-direction:column!important;gap:2px!important}
+body.kb-command-page .side-link{display:flex!important;align-items:center!important;gap:10px!important;padding:8px 12px!important;border-radius:8px!important;border:0!important;border-left:2px solid transparent!important;background:transparent!important;color:#aab6c8!important;font:500 14px Inter,sans-serif!important;text-decoration:none!important;box-shadow:none!important;transition:background .15s,color .15s}
+body.kb-command-page .side-link:hover{background:#151d2b!important;color:var(--kbp-text)!important}
+body.kb-command-page .side-link.active{background:rgba(242,182,50,.1)!important;color:var(--kbp-gold)!important;border-left-color:var(--kbp-gold)!important;font-weight:600!important}
+body.kb-command-page .side-link:focus-visible{outline:2px solid var(--kbp-cyan)!important;outline-offset:2px}
+body.kb-command-page .nav-icon{width:18px!important;font-size:14px!important;text-align:center!important;color:inherit!important;opacity:.8;background:none!important;border:0!important;box-shadow:none!important}
+body.kb-command-page .nav-active-dot{display:none!important}
+body.kb-command-page .sidebar-bottom{margin-top:auto!important;padding:10px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel)!important;display:flex!important;flex-direction:column!important;gap:4px!important}
+body.kb-command-page .side-security{display:flex!important;align-items:center!important;gap:8px!important;font:600 10px "JetBrains Mono",monospace!important;color:var(--kbp-green)!important;letter-spacing:.06em!important}
+body.kb-command-page .security-led{width:7px!important;height:7px!important;border-radius:50%!important;background:var(--kbp-green)!important;box-shadow:0 0 8px var(--kbp-green)!important}
+body.kb-command-page .side-version{font:500 10px "JetBrains Mono",monospace!important;color:var(--kbp-muted)!important}
+
+/* Main + topbar */
+body.kb-command-page .main-area{flex:1!important;min-width:0!important;margin:0!important;background:var(--kbp-bg)!important}
+body.kb-command-page .topbar{position:sticky!important;top:0!important;z-index:20!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;height:auto!important;padding:12px 24px!important;background:rgba(10,14,21,.92)!important;backdrop-filter:blur(8px)!important;border-bottom:1px solid var(--kbp-line)!important;box-shadow:none!important}
+body.kb-command-page .topbar-left,body.kb-command-page .topbar-right{display:flex!important;align-items:center!important;gap:10px!important}
+body.kb-command-page .breadcrumbs{display:flex!important;align-items:center!important;gap:8px!important;font:600 11px "JetBrains Mono",monospace!important;letter-spacing:.1em!important;color:var(--kbp-muted)!important}
+body.kb-command-page .breadcrumbs strong{color:var(--kbp-text)!important}
+body.kb-command-page .breadcrumbs i{color:#3a4659!important;font-style:normal!important}
+body.kb-command-page .menu-toggle{border:1px solid var(--kbp-line)!important;background:var(--kbp-panel)!important;color:var(--kbp-text)!important;border-radius:8px!important}
+body.kb-command-page .system-chip{display:inline-flex!important;align-items:center!important;gap:7px!important;height:32px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid rgba(34,197,94,.35)!important;background:var(--kbp-panel)!important;color:var(--kbp-green)!important;font:700 11px "JetBrains Mono",monospace!important;letter-spacing:.06em!important;box-shadow:none!important}
+body.kb-command-page .status-led{width:7px!important;height:7px!important;border-radius:50%!important;background:var(--kbp-green)!important;box-shadow:0 0 8px var(--kbp-green)!important;animation:kbdPulse 1.8s ease-in-out infinite}
+body.kb-command-page .top-user{display:flex!important;align-items:center!important;gap:8px!important;padding:4px 12px 4px 4px!important;border:1px solid var(--kbp-line)!important;border-radius:999px!important;background:var(--kbp-panel)!important}
+body.kb-command-page .user-avatar{width:28px!important;height:28px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:var(--kbp-gold)!important;color:#1a1204!important;font:800 12px Inter,sans-serif!important;box-shadow:none!important}
+body.kb-command-page .user-copy{display:flex!important;flex-direction:column!important;line-height:1.15!important}
+body.kb-command-page .user-copy b{font:600 12px Inter,sans-serif!important;color:var(--kbp-text)!important}
+body.kb-command-page .user-copy small{font:500 10px "JetBrains Mono",monospace!important;color:var(--kbp-muted)!important}
+body.kb-command-page .refresh-button{display:inline-flex!important;align-items:center!important;gap:6px!important;height:32px!important;padding:0 14px!important;border-radius:8px!important;border:0!important;background:var(--kbp-gold)!important;color:#1a1204!important;font:700 12px Inter,sans-serif!important;letter-spacing:.04em!important;cursor:pointer;box-shadow:none!important}
+body.kb-command-page .refresh-button:hover{filter:brightness(1.08)}
+@keyframes kbdPulse{50%{opacity:.35}}
+
+/* Workspace */
+body.kb-command-page .workspace{display:flex!important;flex-direction:column!important;gap:16px!important;max-width:none!important;margin:0!important;padding:20px 24px 24px!important;background:none!important}
+
+/* Hero becomes a compact header row */
+body.kb-command-page .hero{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;justify-content:space-between!important;gap:16px!important;min-height:0!important;padding:20px 22px!important;border:1px solid var(--kbp-line)!important;border-radius:14px!important;background:var(--kbp-panel)!important;box-shadow:none!important;overflow:hidden!important}
+body.kb-command-page .hero:before,body.kb-command-page .hero:after{display:none!important}
+body.kb-command-page .hero-orbit{display:none!important}
+body.kb-command-page .hero-copy{display:flex!important;flex-direction:column!important;gap:10px!important;max-width:760px!important}
+body.kb-command-page .eyebrow{display:flex!important;align-items:center!important;gap:8px!important;font:600 11px "JetBrains Mono",monospace!important;letter-spacing:.1em!important;color:var(--kbp-gold)!important}
+body.kb-command-page .eyebrow i{color:#3a4659!important;font-style:normal!important}
+body.kb-command-page .eyebrow-pulse{width:7px!important;height:7px!important;border-radius:50%!important;background:var(--kbp-gold)!important;box-shadow:0 0 8px var(--kbp-gold)!important}
+body.kb-command-page .hero h1{margin:0!important;font:700 clamp(22px,2.4vw,30px)/1.2 Inter,sans-serif!important;letter-spacing:-.01em!important;color:var(--kbp-text)!important;text-wrap:balance}
+body.kb-command-page .hero h1 span{color:var(--kbp-muted)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+body.kb-command-page .hero p{margin:0!important;max-width:620px!important;font:400 14px/1.55 Inter,sans-serif!important;color:var(--kbp-muted)!important;text-wrap:pretty}
+body.kb-command-page .hero-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin:4px 0 0!important}
+body.kb-command-page .action-primary,body.kb-command-page .action-secondary{display:inline-flex!important;align-items:center!important;gap:6px!important;height:36px!important;padding:0 14px!important;border-radius:8px!important;font:700 12px Inter,sans-serif!important;letter-spacing:.04em!important;text-decoration:none!important;box-shadow:none!important;transform:none!important}
+body.kb-command-page .action-primary{background:var(--kbp-gold)!important;color:#1a1204!important;border:0!important}
+body.kb-command-page .action-secondary{background:transparent!important;color:var(--kbp-text)!important;border:1px solid var(--kbp-line)!important}
+body.kb-command-page .action-primary:hover{filter:brightness(1.08)}
+body.kb-command-page .action-secondary:hover{background:#151d2b!important}
+body.kb-command-page .hero-foot{display:flex!important;flex-direction:column!important;gap:8px!important;position:static!important;padding:0!important;border:0!important;background:none!important}
+body.kb-command-page .hero-foot span{display:flex!important;align-items:center!important;gap:8px!important;font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.08em!important;color:var(--kbp-muted)!important}
+body.kb-command-page .tiny-dot{width:6px!important;height:6px!important;border-radius:50%!important;background:var(--kbp-green)!important}
+body.kb-command-page .tiny-dot.gold-dot{background:var(--kbp-gold)!important}
+body.kb-command-page .tiny-dot.blue-dot{background:var(--kbp-cyan)!important}
+
+/* KPI strip */
+body.kb-command-page .metric-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+body.kb-command-page .metric-card{display:flex!important;flex-direction:column!important;gap:8px!important;min-height:0!important;padding:14px 16px!important;border:1px solid var(--kbp-line)!important;border-radius:12px!important;background:var(--kbp-panel)!important;box-shadow:none!important;transform:none!important}
+body.kb-command-page .metric-card:before,body.kb-command-page .metric-card:after{display:none!important}
+body.kb-command-page .metric-top{display:flex!important;justify-content:space-between!important;align-items:center!important}
+body.kb-command-page .metric-label{font:500 12px Inter,sans-serif!important;color:var(--kbp-muted)!important;letter-spacing:0!important;text-transform:none!important}
+body.kb-command-page .metric-icon{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;border-radius:6px!important;font-size:12px!important;background:#151d2b!important;border:1px solid var(--kbp-line)!important;box-shadow:none!important;color:var(--kbp-muted)!important}
+body.kb-command-page .metric-icon.cyan-icon{color:var(--kbp-cyan)!important}
+body.kb-command-page .metric-icon.gold-icon{color:var(--kbp-gold)!important}
+body.kb-command-page .metric-icon.green-icon{color:var(--kbp-green)!important}
+body.kb-command-page .metric-icon.red-icon{color:var(--kbp-red)!important}
+body.kb-command-page .metric-value{font:700 clamp(18px,1.6vw,24px)/1.15 "JetBrains Mono",monospace!important;color:var(--kbp-text)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+body.kb-command-page .metric-foot{display:flex!important;align-items:center!important;gap:7px!important;font:500 11px Inter,sans-serif!important;color:#6b7a90!important}
+body.kb-command-page .metric-dot{flex-shrink:0;width:6px!important;height:6px!important;border-radius:50%!important;background:#3a4659!important;box-shadow:none!important}
+
+/* Panels */
+body.kb-command-page .dashboard-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:14px!important;margin:0!important}
+body.kb-command-page .market-panel{grid-column:span 8!important}
+body.kb-command-page .risk-panel{grid-column:span 4!important}
+body.kb-command-page .engines-panel{grid-column:span 8!important}
+body.kb-command-page .account-panel{grid-column:span 4!important}
+body.kb-command-page .ai-panel{grid-column:span 5!important}
+body.kb-command-page .events-panel{grid-column:span 7!important}
+body.kb-command-page .panel{position:relative!important;display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:16px!important;border:1px solid var(--kbp-line)!important;border-radius:14px!important;background:var(--kbp-panel)!important;box-shadow:none!important;transform:none!important;backdrop-filter:none!important}
+body.kb-command-page .panel:before,body.kb-command-page .panel:after{display:none!important}
+body.kb-command-page .panel-head,body.kb-command-page .section-heading{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important}
+body.kb-command-page .panel-kicker{font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.12em!important;color:var(--kbp-gold)!important;margin:0 0 4px!important}
+body.kb-command-page .panel h2,body.kb-command-page .section-heading h2{margin:0!important;font:700 15px/1.3 Inter,sans-serif!important;letter-spacing:.01em!important;color:var(--kbp-text)!important;text-transform:none!important}
+body.kb-command-page .panel-head p,body.kb-command-page .section-heading p{margin:4px 0 0!important;font:400 13px/1.5 Inter,sans-serif!important;color:var(--kbp-muted)!important}
+body.kb-command-page .panel-link,body.kb-command-page .panel-footer-link{display:inline-flex!important;align-items:center!important;gap:6px!important;flex-shrink:0;height:30px!important;padding:0 12px!important;border-radius:8px!important;border:1px solid var(--kbp-line)!important;background:transparent!important;color:var(--kbp-text)!important;font:700 11px Inter,sans-serif!important;letter-spacing:.04em!important;text-decoration:none!important;box-shadow:none!important}
+body.kb-command-page .panel-link:hover,body.kb-command-page .panel-footer-link:hover{background:#151d2b!important;border-color:#2c3a4f!important}
+body.kb-command-page .panel-footer-link{margin-top:auto!important;align-self:flex-start!important}
+body.kb-command-page .state-badge,body.kb-command-page .capability-count{display:inline-flex!important;align-items:center!important;flex-shrink:0;height:24px!important;padding:0 9px!important;border-radius:6px!important;border:1px solid rgba(34,197,94,.35)!important;background:rgba(34,197,94,.08)!important;color:var(--kbp-green)!important;font:700 10px "JetBrains Mono",monospace!important;letter-spacing:.06em!important;box-shadow:none!important}
+body.kb-command-page .panel-foot{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:8px!important;margin-top:auto!important;padding:10px 0 0!important;border-top:1px solid var(--kbp-line)!important;font:500 10px "JetBrains Mono",monospace!important;letter-spacing:.06em!important;color:var(--kbp-muted)!important;background:none!important}
+body.kb-command-page .empty-state{padding:22px 12px!important;text-align:center!important;font:500 12px "JetBrains Mono",monospace!important;color:var(--kbp-muted)!important;border:1px dashed var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel-2)!important}
+
+/* Market table */
+body.kb-command-page .market-table{display:flex!important;flex-direction:column!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;overflow:hidden!important;background:var(--kbp-panel-2)!important}
+body.kb-command-page .market-table-head{display:grid!important;grid-template-columns:1.2fr 1fr 1fr!important;gap:8px!important;padding:9px 12px!important;border-bottom:1px solid var(--kbp-line)!important;background:#0f1520!important;font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.08em!important;color:var(--kbp-muted)!important}
+body.kb-command-page .market-rows{display:flex!important;flex-direction:column!important}
+body.kb-command-page .market-rows>*:not(.empty-state){display:grid!important;grid-template-columns:1.2fr 1fr 1fr!important;gap:8px!important;padding:10px 12px!important;border-bottom:1px solid var(--kbp-line)!important;font:600 13px "JetBrains Mono",monospace!important;color:var(--kbp-text)!important;background:none!important}
+body.kb-command-page .market-rows>*:last-child{border-bottom:0!important}
+body.kb-command-page .market-rows .empty-state{border:0!important;border-radius:0!important}
+
+/* Detail rows */
+body.kb-command-page .detail-rows{display:flex!important;flex-direction:column!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;overflow:hidden!important;background:var(--kbp-panel-2)!important}
+body.kb-command-page .detail-row{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:10px 12px!important;border-bottom:1px solid var(--kbp-line)!important;background:none!important}
+body.kb-command-page .detail-row:last-child{border-bottom:0!important}
+body.kb-command-page .detail-row span{font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.08em!important;color:var(--kbp-muted)!important}
+body.kb-command-page .detail-row b{font:600 13px "JetBrains Mono",monospace!important;color:var(--kbp-text)!important;text-align:right!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Risk */
+body.kb-command-page .risk-visual{display:flex!important;align-items:center!important;gap:12px!important;padding:12px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel-2)!important}
+body.kb-command-page .risk-shield{display:grid!important;place-items:center!important;flex-shrink:0;width:40px!important;height:40px!important;border-radius:10px!important;background:rgba(47,211,236,.1)!important;border:1px solid rgba(47,211,236,.3)!important;color:var(--kbp-cyan)!important;font-size:18px!important;box-shadow:none!important;animation:none!important}
+body.kb-command-page .risk-visual strong{display:block!important;font:600 14px Inter,sans-serif!important;color:var(--kbp-text)!important}
+body.kb-command-page .risk-visual small{display:block!important;margin-top:2px!important;font:400 12px/1.45 Inter,sans-serif!important;color:var(--kbp-muted)!important}
+
+/* Engines */
+body.kb-command-page .engine-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important;gap:10px!important}
+body.kb-command-page .engine-card{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:12px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel-2)!important;box-shadow:none!important;transform:none!important}
+body.kb-command-page .engine-card:before,body.kb-command-page .engine-card:after{display:none!important}
+body.kb-command-page .engine-card b{display:block!important;font:600 13px Inter,sans-serif!important;color:var(--kbp-text)!important}
+body.kb-command-page .engine-card small{display:block!important;font:500 11px Inter,sans-serif!important;color:var(--kbp-muted)!important}
+body.kb-command-page .engine-card>div{flex:1;min-width:0}
+body.kb-command-page .engine-mark{display:grid!important;place-items:center!important;flex-shrink:0;width:34px!important;height:34px!important;border-radius:8px!important;background:rgba(242,182,50,.12)!important;border:1px solid rgba(242,182,50,.3)!important;color:var(--kbp-gold)!important;font:800 11px "JetBrains Mono",monospace!important;box-shadow:none!important}
+body.kb-command-page .engine-status{flex-shrink:0;padding:3px 7px!important;border-radius:5px!important;border:1px solid rgba(34,197,94,.35)!important;background:rgba(34,197,94,.08)!important;color:var(--kbp-green)!important;font:700 9px "JetBrains Mono",monospace!important;letter-spacing:.06em!important}
+body.kb-command-page .engine-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;margin-top:auto!important;padding:12px 0 0!important;border-top:1px solid var(--kbp-line)!important;background:none!important}
+body.kb-command-page .engine-summary div{display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0}
+body.kb-command-page .engine-summary span{font:600 10px "JetBrains Mono",monospace!important;letter-spacing:.08em!important;color:var(--kbp-muted)!important}
+body.kb-command-page .engine-summary strong{font:700 14px "JetBrains Mono",monospace!important;color:var(--kbp-text)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* AI links */
+body.kb-command-page .ai-emblem{display:grid!important;place-items:center!important;width:32px!important;height:32px!important;border-radius:8px!important;background:rgba(242,182,50,.12)!important;border:1px solid rgba(242,182,50,.3)!important;color:var(--kbp-gold)!important;box-shadow:none!important;animation:none!important}
+body.kb-command-page .ai-links{display:flex!important;flex-direction:column!important;gap:8px!important}
+body.kb-command-page .ai-links a{display:flex!important;align-items:center!important;gap:12px!important;padding:11px 12px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel-2)!important;color:var(--kbp-text)!important;text-decoration:none!important;box-shadow:none!important;transform:none!important;transition:border-color .15s,background .15s}
+body.kb-command-page .ai-links a:hover{border-color:rgba(242,182,50,.45)!important;background:#131a26!important}
+body.kb-command-page .ai-links a>span:nth-child(2){flex:1;min-width:0;display:flex!important;flex-direction:column!important}
+body.kb-command-page .ai-links b{font:600 13px Inter,sans-serif!important;color:var(--kbp-text)!important}
+body.kb-command-page .ai-links small{font:400 12px Inter,sans-serif!important;color:var(--kbp-muted)!important}
+body.kb-command-page .ai-links i{font-style:normal!important;color:var(--kbp-muted)!important}
+body.kb-command-page .ai-link-icon{display:grid!important;place-items:center!important;flex-shrink:0;width:30px!important;height:30px!important;border-radius:8px!important;background:#151d2b!important;border:1px solid var(--kbp-line)!important;color:var(--kbp-cyan)!important;box-shadow:none!important}
+body.kb-command-page .ai-note{display:flex!important;align-items:flex-start!important;gap:8px!important;margin-top:auto!important;padding:10px 12px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:none!important;font:400 12px/1.5 Inter,sans-serif!important;color:var(--kbp-muted)!important}
+body.kb-command-page .note-led{flex-shrink:0;margin-top:6px;width:6px!important;height:6px!important;border-radius:50%!important;background:var(--kbp-cyan)!important}
+
+/* Events */
+body.kb-command-page .event-list{display:flex!important;flex-direction:column!important;gap:6px!important;max-height:280px!important;overflow-y:auto!important}
+body.kb-command-page .event-list>*:not(.empty-state){padding:9px 12px!important;border:1px solid var(--kbp-line)!important;border-radius:8px!important;background:var(--kbp-panel-2)!important;font:500 12px "JetBrains Mono",monospace!important;color:var(--kbp-text)!important;box-shadow:none!important}
+
+/* Capabilities */
+body.kb-command-page .capability-section{display:flex!important;flex-direction:column!important;gap:14px!important;margin:0!important;padding:16px!important;border:1px solid var(--kbp-line)!important;border-radius:14px!important;background:var(--kbp-panel)!important;box-shadow:none!important}
+body.kb-command-page .capability-section:before,body.kb-command-page .capability-section:after{display:none!important}
+body.kb-command-page .capability-count{color:var(--kbp-gold)!important;border-color:rgba(242,182,50,.35)!important;background:rgba(242,182,50,.08)!important}
+body.kb-command-page .capability-filters{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+body.kb-command-page .filter-chip{height:30px!important;padding:0 12px!important;border-radius:999px!important;border:1px solid var(--kbp-line)!important;background:transparent!important;color:var(--kbp-muted)!important;font:600 11px "JetBrains Mono",monospace!important;letter-spacing:.06em!important;cursor:pointer;box-shadow:none!important;transition:color .15s,border-color .15s,background .15s}
+body.kb-command-page .filter-chip:hover{color:var(--kbp-text)!important;border-color:#2c3a4f!important}
+body.kb-command-page .filter-chip.active{background:rgba(242,182,50,.12)!important;border-color:rgba(242,182,50,.45)!important;color:var(--kbp-gold)!important}
+body.kb-command-page .filter-chip:focus-visible{outline:2px solid var(--kbp-cyan)!important;outline-offset:2px}
+body.kb-command-page .module-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))!important;gap:10px!important}
+body.kb-command-page .module-grid>*:not(.empty-state){min-width:0!important;padding:14px!important;border:1px solid var(--kbp-line)!important;border-radius:10px!important;background:var(--kbp-panel-2)!important;color:var(--kbp-text)!important;box-shadow:none!important;transform:none!important;transition:border-color .15s}
+body.kb-command-page .module-grid>*:not(.empty-state):hover{border-color:rgba(242,182,50,.45)!important}
+body.kb-command-page .module-grid>*:before,body.kb-command-page .module-grid>*:after{display:none!important}
+
+body.kb-command-page .workspace-footer{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;gap:8px!important;margin:0!important;padding:12px 0 0!important;border-top:1px solid var(--kbp-line)!important;background:none!important;font:500 10px "JetBrains Mono",monospace!important;letter-spacing:.08em!important;color:var(--kbp-muted)!important}
+
+/* Symbol glyph icons need a font that actually contains them */
+body.kb-command-page .nav-icon,body.kb-command-page .metric-icon,body.kb-command-page .risk-shield span,body.kb-command-page .ai-emblem,body.kb-command-page .ai-link-icon,body.kb-command-page .refresh-icon{font-family:"Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans",sans-serif!important;font-weight:400!important}
+body.kb-command-page .brand-copy{min-width:0!important}
+body.kb-command-page .brand-copy strong{font-size:13px!important;white-space:nowrap!important}
+body.kb-command-page .brand-copy small{letter-spacing:.14em!important;white-space:nowrap!important}
+
+/* Responsive */
+@media (max-width:1280px){
+  body.kb-command-page .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  body.kb-command-page .market-panel,body.kb-command-page .engines-panel{grid-column:span 12!important}
+  body.kb-command-page .risk-panel,body.kb-command-page .account-panel,body.kb-command-page .ai-panel,body.kb-command-page .events-panel{grid-column:span 6!important}
+}
+@media (max-width:960px){
+  body.kb-command-page .sidebar{position:fixed!important;left:0!important;z-index:60!important;transform:translateX(-100%);transition:transform .2s}
+  body.kb-command-page .sidebar.open,body.kb-command-page .sidebar.is-open,body.kb-command-page.sidebar-open .sidebar{transform:none}
+  body.kb-command-page .topbar,body.kb-command-page .workspace{padding-left:16px!important;padding-right:16px!important}
+  body.kb-command-page .user-copy{display:none!important}
+}
+@media (max-width:760px){
+  body.kb-command-page .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.kb-command-page .dashboard-grid>.panel{grid-column:span 12!important}
+  body.kb-command-page .hero-foot{flex-direction:row!important;flex-wrap:wrap!important}
+  body.kb-command-page .engine-summary{grid-template-columns:1fr!important}
+}
+@media (prefers-reduced-motion:reduce){body.kb-command-page *{animation:none!important;transition:none!important}}
