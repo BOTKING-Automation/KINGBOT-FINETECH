@@ -740,6 +740,16 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
   <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261226-cyberpunk-core">
+<style>
+body.kb-terminal-page .terminal-hero-visual .terminal-dashboard-animation{
+  position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;object-fit:contain!important;
+  filter:drop-shadow(0 0 15px rgba(0,187,255,.5)) drop-shadow(0 0 34px rgba(0,85,255,.32))!important;
+  animation:none!important;
+}
+body.kb-terminal-page .terminal-hero-visual .terminal-energy-rings,
+body.kb-terminal-page .terminal-hero-visual .terminal-energy-android{display:none!important}
+</style>
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -825,6 +835,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
       </div>
             <div class="terminal-world-globe" aria-hidden="true"><span></span></div>
             <div class="terminal-hero-visual" aria-hidden="true">
+        <img class="terminal-dashboard-animation" src="assets/images/Kingbot%20Finetech%20Christmas%20Dashboard%20Animation(1).gif?v=slow-1" alt="">
         <svg class="terminal-energy-rings" viewBox="0 0 640 640" aria-hidden="true">
           <defs>
             <radialGradient id="kbEnergyCoreGradient">
