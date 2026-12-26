@@ -739,7 +739,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
-  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261219-ref">
+  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261226-premium">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -759,7 +759,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
 
 <main class="shell">
   <section id="pixel-perfect-stage" aria-label="KINGBOT FINETECH terminal">
-    <img class="pixel-reference-image" src="assets/images/kingbot-terminal-reference.png" alt="KINGBOT FINETECH trading terminal" fetchpriority="high" decoding="async">
+    <img class="pixel-reference-image" src="assets/images/kingbot-terminal-reference.png" alt="KINGBOT FINETECH trading terminal" loading="lazy" fetchpriority="low" decoding="async">
     <div class="pixel-brand-panel">
       <img src="assets/images/kingbot-fintech-logo.png" alt="Original KINGBOT logo">
       <div><strong>FINETECH</strong><small>TRADE SMARTER · WIN BIGGER</small></div>
@@ -1400,19 +1400,8 @@ body.kb-terminal-page > .toast{position:fixed!important}
     [0,1,4,5].forEach(i=>{if(cards[i])move(cards[i],slot)});
     move($("live-market"),$("referenceChartSlot"));
     move($("botFleetSection"),$("referenceFleetSlot"));
-    move(document.querySelector("#open-trades .position-terminal"),$("referencePositionsSlot"));
-    const overview=$("account-overview");if(overview)overview.hidden=true;
-    const trades=$("open-trades");if(trades)trades.hidden=true;
   }
   composeReferenceDashboard();
-
-  function composePixelArtwork(){
-    const move=(node,target)=>{if(node&&target)target.appendChild(node)};
-    move($("live-market"),$("pixelChartSlot"));
-    move($("botFleetGrid"),$("pixelFleetSlot"));
-    move(document.querySelector(".reference-positions-slot .position-terminal")||document.querySelector("#open-trades .position-terminal"),$("pixelPositionSlot"));
-  }
-  composePixelArtwork();
 
   function fmtTime(v){
     if(!v)return "—";
