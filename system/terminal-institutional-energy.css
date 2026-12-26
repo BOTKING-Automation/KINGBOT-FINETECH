@@ -1549,6 +1549,14 @@ body.kb-terminal-page .shell{
  padding:22px 0 42px!important;overflow:visible!important;
 }
 body.kb-terminal-page #pixel-perfect-stage{display:none!important}
+body.kb-terminal-page .terminal-tv-container{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ min-height:0!important;background:#030914!important;
+}
+body.kb-terminal-page .terminal-tv-container[hidden],
+body.kb-terminal-page #tickChart[hidden]{display:none!important}
+body.kb-terminal-page .terminal-tv-container iframe{width:100%!important;height:100%!important;border:0!important}
+body.kb-terminal-page .live-chart-wrap[data-chart-mode="standby"] .live-chart-overlay{display:none!important}
 body.kb-terminal-page .hero{
  display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr)!important;
  align-items:stretch!important;gap:14px!important;margin:0!important;

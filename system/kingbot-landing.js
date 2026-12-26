@@ -89,5 +89,27 @@
   const year = document.getElementById("current-year");
   if (year) year.textContent = String(new Date().getFullYear());
 
+  const snowfall = document.getElementById("kb-snowfall");
+  if (snowfall && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const flakeCount = window.matchMedia("(max-width: 600px)").matches ? 24 : 48;
+    const flakes = document.createDocumentFragment();
+
+    for (let i = 0; i < flakeCount; i += 1) {
+      const flake = document.createElement("i");
+      const duration = 10 + Math.random() * 12;
+      const crystal = i % 9 === 0;
+      flake.className = crystal ? "kb-snowflake kb-snowflake-crystal" : "kb-snowflake";
+      flake.style.setProperty("--snow-x", (Math.random() * 100).toFixed(2) + "%");
+      flake.style.setProperty("--snow-size", (crystal ? 2.5 + Math.random() * 1.5 : 1.5 + Math.random() * 2.5).toFixed(1) + "px");
+      flake.style.setProperty("--snow-duration", duration.toFixed(2) + "s");
+      flake.style.setProperty("--snow-delay", (-Math.random() * duration).toFixed(2) + "s");
+      flake.style.setProperty("--snow-drift", ((Math.random() - 0.5) * 140).toFixed(1) + "px");
+      flake.style.setProperty("--snow-opacity", (0.32 + Math.random() * 0.58).toFixed(2));
+      flakes.appendChild(flake);
+    }
+
+    snowfall.appendChild(flakes);
+  }
+
   // Keep native anchor behaviour; only close the mobile menu after navigation.
 })();

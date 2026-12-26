@@ -305,6 +305,7 @@ import "./system/session.js";
   const durationRaw=Number(params.get("duration"));
   const duration=(Number.isFinite(durationRaw)&&durationRaw>=800&&durationRaw<=10000)?durationRaw:3000;
   const previewOnly=params.get("preview")==="1";
+  const embedded=params.get("embed")==="1";
   document.documentElement.classList.toggle("kb-preview-mode",previewOnly);
   document.documentElement.style.setProperty("--loader-duration",duration+"ms");
   const status=document.getElementById("status");
@@ -397,7 +398,7 @@ import "./system/session.js";
     try{
       const session=window.KINGBOT_SESSION;
       if(!session){
-        go("landing.html");
+        go("access-stable.html?return="+encodeURIComponent("index.html")+"#signin");
         return;
       }
 
@@ -413,14 +414,26 @@ import "./system/session.js";
         return;
       }
 
-      go("landing.html");
+      go("access-stable.html?return="+encodeURIComponent("index.html")+"#signin");
     }catch(error){
       console.warn("[KINGBOT LOADER] Startup auth routing failed:",error?.message||error);
-      go("landing.html");
+      go("access-stable.html?return="+encodeURIComponent("index.html")+"#signin");
     }
   }
 
-  if(!previewOnly)window.setTimeout(routeAfterStartup,duration);
+  if(!previewOnly){
+    window.setTimeout(()=>{
+      if(embedded){
+        window.clearInterval(ticker);
+        window.parent.postMessage(
+          {type:"KINGBOT_BOOT_COMPLETE"},
+          window.location.origin
+        );
+        return;
+      }
+      routeAfterStartup();
+    },duration);
+  }
 })();
 </script>
 </body>

@@ -739,7 +739,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
-  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261226-premium">
+  <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261226-energy-standby">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -1234,11 +1234,12 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <section class="section" id="live-market">
     <div class="panel live-chart-panel">
       <div class="panel-head">
-        <div class="panel-head-left"><div class="section-title">LIVE MARKET</div><div class="section-sub">Watch the selected market move from the live broker feed.</div></div>
+        <div class="panel-head-left"><div class="section-title">LIVE MARKET</div><div class="section-sub">KINGBOT energy standby while disconnected; live charts return with verified broker quotes.</div></div>
         <div class="history-tools"><span class="panel-badge" id="chartBadge">WAITING FOR TICKS</span><span class="panel-badge" id="chartLatency">—</span></div>
       </div>
       <div class="live-chart-wrap">
-        <canvas id="tickChart" aria-label="Live broker tick chart"></canvas>
+        <canvas id="tickChart" aria-label="KINGBOT Fintech broker chart or animated standby display"></canvas>
+        <div id="terminal-tv-chart" class="terminal-tv-container" aria-label="TradingView live market chart" hidden></div>
         <div class="live-chart-overlay"><span id="chartSymbol">—</span><strong id="chartPrice">—</strong><span id="chartTickCount">0 TICKS</span></div>
       </div>
     </div>
@@ -1391,6 +1392,20 @@ body.kb-terminal-page > .toast{position:fixed!important}
   const $=(id)=>document.getElementById(id);
   const esc=(v)=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
   const state={selection:null,engine:null,runtimeBots:[],account:null,quote:null,risk:null,history:[],historyRangeDays:7,historyLastAt:0,cycle:0,lastSyncAt:null,marketSymbol:null,tickSeries:[],live:{running:false,reader:null,abort:null,reconnectTimer:null,reconnectDelayMs:1000,lastSnapshotAt:0,lastQuoteAt:0,lastQuoteServerAt:null,lastQuoteCount:0,lastSnapshotLatencyMs:null,events:0}};
+  const tradingViewSymbols={
+    XAUUSD:"OANDA:XAUUSD",XAGUSD:"OANDA:XAGUSD",EURUSD:"OANDA:EURUSD",GBPUSD:"OANDA:GBPUSD",USDJPY:"OANDA:USDJPY",
+    BTCUSDT:"BINANCE:BTCUSDT",ETHUSDT:"BINANCE:ETHUSDT",SOLUSDT:"BINANCE:SOLUSDT",BNBUSDT:"BINANCE:BNBUSDT",
+    XRPUSDT:"BINANCE:XRPUSDT",DOGEUSDT:"BINANCE:DOGEUSDT",ADAUSDT:"BINANCE:ADAUSDT",AVAXUSDT:"BINANCE:AVAXUSDT",
+    LINKUSDT:"BINANCE:LINKUSDT",LTCUSDT:"BINANCE:LTCUSDT",TRXUSDT:"BINANCE:TRXUSDT",UNIUSDT:"BINANCE:UNIUSDT",
+    NEARUSDT:"BINANCE:NEARUSDT",INJUSDT:"BINANCE:INJUSDT",SUIUSDT:"BINANCE:SUIUSDT",
+    NAS100USD:"OANDA:NAS100USD",NASDAQ:"OANDA:NAS100USD"
+  };
+  let tradingViewScriptPromise=null;
+  let currentChartMarketKey=null;
+  let chartLoadGeneration=0;
+  let chartPresentation="idle";
+  let standbyAnimationFrame=0;
+  let standbyLastFrame=0;
   let refreshRunning=false;
 
   function composeReferenceDashboard(){
@@ -1402,6 +1417,234 @@ body.kb-terminal-page > .toast{position:fixed!important}
     move($("botFleetSection"),$("referenceFleetSlot"));
   }
   composeReferenceDashboard();
+
+  function resolveTradingViewSymbol(rawSymbol){
+    const raw=String(rawSymbol||"").trim().toUpperCase();
+    if(/^(OANDA|BINANCE|DERIV):[A-Z0-9_]+$/.test(raw))return raw;
+    return tradingViewSymbols[raw.replace(/[^A-Z0-9]/g,"")]||null;
+  }
+
+  function loadTradingViewApi(){
+    if(typeof window.TradingView?.widget==="function")return Promise.resolve();
+    if(tradingViewScriptPromise)return tradingViewScriptPromise;
+    tradingViewScriptPromise=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://s3.tradingview.com/tv.js";
+      script.async=true;
+      script.onload=()=>{
+        if(typeof window.TradingView?.widget==="function")resolve();
+        else reject(new Error("TRADINGVIEW_WIDGET_API_UNAVAILABLE"));
+      };
+      script.onerror=()=>reject(new Error("TRADINGVIEW_SCRIPT_LOAD_FAILED"));
+      document.head.appendChild(script);
+    });
+    return tradingViewScriptPromise;
+  }
+
+  function hasFreshBrokerQuote(){
+    const receivedAt=Number(state.live.lastQuoteAt);
+    const quote=state.quote?.data;
+    if(!Number.isFinite(receivedAt)||receivedAt<=0||!quote)return false;
+    const sourceAge=Number(quote.ageMs);
+    const age=Date.now()-receivedAt+(Number.isFinite(sourceAge)?Math.max(0,sourceAge):0);
+    const hasPrice=[quote.price,quote.bid,quote.ask].some(value=>value!==null&&value!==undefined&&value!==""&&Number.isFinite(Number(value)));
+    return age<=10000&&hasPrice;
+  }
+
+  function drawStandbyFrame(timestamp=0,staticFrame=false){
+    const canvas=$("tickChart");
+    if(!canvas)return;
+    const rect=canvas.getBoundingClientRect();
+    const dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+    const w=Math.max(320,Math.floor(rect.width*dpr));
+    const h=Math.max(180,Math.floor(rect.height*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    const ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    const t=staticFrame?0:timestamp;
+    const cx=w/2,cy=h*.46,unit=Math.min(w,h),hue=190+Math.sin(t*.00035)*42;
+    const bg=ctx.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0,"#030a19");bg.addColorStop(.55,"#07152b");bg.addColorStop(1,"#030816");
+    ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,unit*.62);
+    glow.addColorStop(0,`hsla(${hue},95%,55%,.15)`);glow.addColorStop(.55,`hsla(${hue+38},90%,45%,.055)`);glow.addColorStop(1,"rgba(2,8,20,0)");
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+
+    const grid=38*dpr,offset=staticFrame?0:(t*.012)%grid;
+    ctx.lineWidth=dpr;ctx.strokeStyle="rgba(88,174,230,.09)";
+    for(let x=-grid+offset;x<w+grid;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+    for(let y=-grid+offset;y<h+grid;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+
+    for(let i=0;i<22;i++){
+      const px=((i*97+(staticFrame?0:t*.018))%(w+24*dpr))-12*dpr;
+      const particleRange=h*.76,py=((i*53+Math.sin(t*.001+i*1.7)*12*dpr)%particleRange+particleRange)%particleRange;
+      ctx.beginPath();ctx.fillStyle=`hsla(${hue+(i%3)*36},100%,74%,${.18+(i%4)*.09})`;
+      ctx.arc(px,py,((i%3)+1)*.65*dpr,0,Math.PI*2);ctx.fill();
+    }
+
+    const radius=unit*.205,pulse=staticFrame?0:Math.sin(t*.002)*unit*.008;
+    ctx.save();ctx.translate(cx,cy);
+    for(let ring=0;ring<4;ring++){
+      ctx.beginPath();ctx.strokeStyle=`hsla(${hue+ring*25},100%,${66-ring*5}%,${.38-ring*.055})`;
+      ctx.lineWidth=(ring===0?1.8:1)*dpr;
+      ctx.setLineDash(ring%2?[3*dpr,5*dpr]:[]);
+      ctx.arc(0,0,radius+ring*8*dpr+(ring===0?pulse:0),t*.00025*(ring%2?-1:1),Math.PI*1.82+t*.00025*(ring%2?-1:1));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    const core=ctx.createRadialGradient(-radius*.22,-radius*.3,0,0,0,radius*.72);
+    core.addColorStop(0,`hsla(${hue+48},100%,78%,.24)`);core.addColorStop(.62,`hsla(${hue},95%,48%,.09)`);core.addColorStop(1,"rgba(4,12,30,0)");
+    ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,radius*.72,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+
+    const scanX=staticFrame?w*.5:(t*.045)%(w+80*dpr)-40*dpr;
+    const scan=ctx.createLinearGradient(scanX-22*dpr,0,scanX+22*dpr,0);
+    scan.addColorStop(0,"rgba(65,226,255,0)");scan.addColorStop(.5,"rgba(65,226,255,.09)");scan.addColorStop(1,"rgba(65,226,255,0)");
+    ctx.fillStyle=scan;ctx.fillRect(scanX-22*dpr,0,44*dpr,h*.78);
+
+    const waveY=h*.72;
+    const wave=ctx.createLinearGradient(0,waveY,w,waveY);
+    wave.addColorStop(0,"rgba(64,213,255,0)");wave.addColorStop(.22,`hsla(${hue},100%,68%,.85)`);
+    wave.addColorStop(.72,"rgba(112,151,255,.72)");wave.addColorStop(1,"rgba(255,201,97,0)");
+    ctx.beginPath();
+    for(let x=0;x<=w;x+=3*dpr){
+      const phase=staticFrame?0:t*.0015;
+      const y=waveY+Math.sin(x/w*12+phase)*h*.022+Math.sin(x/w*27-phase*1.3)*h*.009;
+      x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle=wave;ctx.lineWidth=1.6*dpr;ctx.shadowColor=`hsla(${hue},100%,65%,.6)`;ctx.shadowBlur=9*dpr;ctx.stroke();ctx.shadowBlur=0;
+
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.font=`700 ${9*dpr}px "JetBrains Mono",monospace`;ctx.fillStyle="rgba(156,197,225,.82)";
+    ctx.fillText("KINGBOT FINETECH  /  ENERGY CORE",cx,h*.105);
+    const titleSize=Math.min(31*dpr,w*.082);
+    ctx.font=`900 ${titleSize}px Orbitron,sans-serif`;
+    const title=ctx.createLinearGradient(cx-titleSize*2,0,cx+titleSize*2,0);
+    title.addColorStop(0,"#51dbff");title.addColorStop(.52,"#f0f7ff");title.addColorStop(1,"#ffd36a");
+    ctx.fillStyle=title;ctx.shadowColor=`hsla(${hue},100%,65%,.56)`;ctx.shadowBlur=14*dpr;
+    ctx.fillText("KINGBOT",cx,cy);ctx.shadowBlur=0;
+    ctx.font=`800 ${10*dpr}px "JetBrains Mono",monospace`;ctx.fillStyle="#f1ca70";
+    ctx.fillText("FINETECH  ·  MARKET ENERGY",cx,cy+titleSize*.82);
+    ctx.font=`700 ${8*dpr}px "JetBrains Mono",monospace`;ctx.fillStyle="rgba(144,180,210,.9)";
+    ctx.fillText("BROKER LINK STANDBY  ·  AWAITING VERIFIED QUOTE",cx,h*.91);
+  }
+
+  function animateStandby(timestamp){
+    standbyAnimationFrame=0;
+    if(chartPresentation!=="standby"||document.hidden)return;
+    if(timestamp-standbyLastFrame<33){standbyAnimationFrame=requestAnimationFrame(animateStandby);return}
+    standbyLastFrame=timestamp;
+    drawStandbyFrame(timestamp);
+    if(!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)standbyAnimationFrame=requestAnimationFrame(animateStandby);
+  }
+
+  function startStandbyAnimation(){
+    if(document.hidden)return;
+    if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches){drawStandbyFrame(0,true);return}
+    if(!standbyAnimationFrame)standbyAnimationFrame=requestAnimationFrame(animateStandby);
+  }
+
+  function stopStandbyAnimation(){
+    if(standbyAnimationFrame)cancelAnimationFrame(standbyAnimationFrame);
+    standbyAnimationFrame=0;
+  }
+
+  function showChartStandby(){
+    if(chartPresentation==="standby"){
+      if(!standbyAnimationFrame&&!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)startStandbyAnimation();
+      return;
+    }
+    chartLoadGeneration++;
+    stopStandbyAnimation();
+    $("terminal-tv-chart").innerHTML="";
+    $("terminal-tv-chart").hidden=true;
+    $("tickChart").hidden=false;
+    $("live-market").querySelector(".live-chart-wrap").dataset.chartMode="standby";
+    chartPresentation="standby";
+    state.tickSeries=[];
+    $("chartSymbol").textContent=state.marketSymbol||"KINGBOT FINETECH";
+    $("chartPrice").textContent="—";
+    $("chartTickCount").textContent="AWAITING FEED";
+    $("chartBadge").textContent="KINGBOT ENERGY STANDBY";
+    $("chartLatency").textContent="WAITING FOR FEED";
+    $("tickChart").setAttribute("aria-label","KINGBOT Fintech animated standby display; awaiting verified broker quote");
+    startStandbyAnimation();
+  }
+
+  async function syncTradingViewChart(rawSymbol){
+    const marketKey=String(rawSymbol||"").trim().toUpperCase();
+    const marketChanged=marketKey!==currentChartMarketKey;
+    if(marketChanged)currentChartMarketKey=marketKey;
+    if(!hasFreshBrokerQuote()){showChartStandby();return}
+    if(!marketChanged&&["loading","live","broker","unsupported","error"].includes(chartPresentation))return;
+    const generation=++chartLoadGeneration;
+    stopStandbyAnimation();
+    const widget=$("terminal-tv-chart"),canvas=$("tickChart"),wrap=$("live-market").querySelector(".live-chart-wrap");
+    const tvSymbol=resolveTradingViewSymbol(rawSymbol);
+    wrap.dataset.chartMode="live";
+    $("tickChart").setAttribute("aria-label","Live broker tick chart");
+    if(!tvSymbol){
+      chartPresentation="unsupported";
+      widget.innerHTML="";
+      widget.hidden=true;
+      canvas.hidden=false;
+      $("chartBadge").textContent="LIVE BROKER TICKS · TV SYMBOL UNAVAILABLE";
+      $("chartLatency").textContent="LIVE FEED";
+      drawTickChart();
+      return;
+    }
+
+    chartPresentation="loading";
+    $("chartBadge").textContent="LOADING TRADINGVIEW";
+    widget.innerHTML="";
+    widget.hidden=true;
+    canvas.hidden=false;
+    drawTickChart();
+    try{
+      await loadTradingViewApi();
+      if(generation!==chartLoadGeneration)return;
+      widget.innerHTML="";
+      widget.hidden=false;
+      canvas.hidden=true;
+      new window.TradingView.widget({
+        autosize:true,
+        symbol:tvSymbol,
+        interval:"15",
+        timezone:"Etc/UTC",
+        theme:"dark",
+        style:"1",
+        locale:"en",
+        enable_publishing:false,
+        hide_top_toolbar:false,
+        hide_side_toolbar:false,
+        hide_legend:false,
+        hide_volume:false,
+        allow_symbol_change:true,
+        withdateranges:true,
+        save_image:true,
+        calendar:false,
+        hotlist:false,
+        details:true,
+        studies:["Volume@tv-basicstudies"],
+        backgroundColor:"rgba(5,10,24,1)",
+        gridColor:"rgba(100,130,180,.07)",
+        container_id:"terminal-tv-chart"
+      });
+      chartPresentation="live";
+      $("chartBadge").textContent="TRADINGVIEW · "+tvSymbol;
+    }catch(error){
+      if(generation!==chartLoadGeneration)return;
+      chartPresentation="error";
+      widget.innerHTML="";
+      widget.hidden=true;
+      canvas.hidden=false;
+      $("chartBadge").textContent="TRADINGVIEW UNAVAILABLE · BROKER TICKS";
+      console.warn("[KINGBOT TERMINAL] TradingView chart unavailable:",error?.message||error);
+      addActivity("TradingView chart unavailable; showing broker tick chart.");
+      drawTickChart();
+    }
+  }
 
   function fmtTime(v){
     if(!v)return "—";
@@ -1703,26 +1946,30 @@ body.kb-terminal-page > .toast{position:fixed!important}
     const rect=canvas.getBoundingClientRect(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1)),w=Math.max(320,Math.floor(rect.width*dpr)),h=Math.max(180,Math.floor(rect.height*dpr));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
     const ctx=canvas.getContext("2d");if(!ctx)return;ctx.clearRect(0,0,w,h);
-    const values=state.tickSeries.map(x=>x.price).filter(Number.isFinite);if(values.length<2)return;
-    const pad=34*dpr,min=Math.min(...values),max=Math.max(...values),span=Math.max(1e-9,max-min),plotW=w-pad*1.25,plotH=h-pad*1.15;
+    const values=state.tickSeries.map(x=>x.price).filter(Number.isFinite);if(!values.length)return;
+    const pad=34*dpr,min=Math.min(...values),max=Math.max(...values),range=max-min,span=range>0?range:Math.max(Math.abs(min)*.001,1e-6),chartMin=range>0?min:min-span/2,plotW=w-pad*1.25,plotH=h-pad*1.15;
     ctx.strokeStyle="rgba(255,255,255,.055)";ctx.lineWidth=1*dpr;
     for(let i=0;i<6;i++){const y=pad+i*(plotH/5);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad*.15,y);ctx.stroke()}
     for(let i=0;i<8;i++){const x=pad+i*(plotW/7);ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,pad+plotH);ctx.stroke()}
+    const points=values.map((v,i)=>({x:pad+(i/Math.max(1,values.length-1))*plotW,y:pad+(1-(v-chartMin)/span)*plotH}));
+    if(points.length===1){
+      ctx.beginPath();ctx.moveTo(pad,points[0].y);ctx.lineTo(pad+plotW,points[0].y);ctx.setLineDash([4*dpr,5*dpr]);ctx.strokeStyle="rgba(34,230,255,.42)";ctx.lineWidth=1.5*dpr;ctx.stroke();ctx.setLineDash([]);
+    }else{
+      ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+      ctx.lineTo(pad+plotW,pad+plotH);ctx.lineTo(pad,pad+plotH);ctx.closePath();ctx.fillStyle="rgba(34,230,255,.07)";ctx.fill();
+    }
     ctx.beginPath();
-    values.forEach((v,i)=>{const x=pad+(i/Math.max(1,values.length-1))*plotW,y=pad+(1-(v-min)/span)*plotH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
-    ctx.lineTo(pad+plotW,pad+plotH);ctx.lineTo(pad,pad+plotH);ctx.closePath();ctx.fillStyle="rgba(34,230,255,.07)";ctx.fill();
-    ctx.beginPath();
-    values.forEach((v,i)=>{const x=pad+(i/Math.max(1,values.length-1))*plotW,y=pad+(1-(v-min)/span)*plotH;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+    points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     ctx.strokeStyle="#22e6ff";ctx.lineWidth=2*dpr;ctx.stroke();
-    const last=values[values.length-1],ly=pad+(1-(last-min)/span)*plotH;ctx.fillStyle="#f7c55b";ctx.beginPath();ctx.arc(pad+plotW,ly,3*dpr,0,Math.PI*2);ctx.fill();
+    const last=values[values.length-1],ly=points[points.length-1].y;ctx.fillStyle="#f7c55b";ctx.beginPath();ctx.arc(pad+plotW,ly,3*dpr,0,Math.PI*2);ctx.fill();
     ctx.font=700*(dpr)+" 9px JetBrains Mono";ctx.fillStyle="#566176";ctx.fillText(max.toFixed(last>=100?2:5),pad+plotW+5*dpr,pad+8*dpr);ctx.fillText(min.toFixed(last>=100?2:5),pad+plotW+5*dpr,pad+plotH);
   }
   function pushTickChart(q){
     const price=Number(q?.price);if(!Number.isFinite(price))return;
     state.tickSeries.push({time:Date.now(),price});
     if(state.tickSeries.length>240)state.tickSeries.splice(0,state.tickSeries.length-240);
-    $("chartSymbol").textContent=q?.symbol||state.marketSymbol||"—";$("chartPrice").textContent=fmtNumber(price,price>=100?2:5);$("chartTickCount").textContent=state.tickSeries.length+" TICKS";$("chartBadge").textContent="LIVE TICK";$("chartLatency").textContent=(Number(q?.ageMs)||0)+"ms";
-    drawTickChart();
+    $("chartSymbol").textContent=q?.symbol||state.marketSymbol||"—";$("chartPrice").textContent=fmtNumber(price,price>=100?2:5);$("chartTickCount").textContent=state.tickSeries.length+" TICKS";if(chartPresentation==="broker")$("chartBadge").textContent="LIVE BROKER TICKS";$("chartLatency").textContent=(Number(q?.ageMs)||0)+"ms";
+    if(["broker","loading","unsupported","error"].includes(chartPresentation))drawTickChart();
   }
 
   function renderLiveQuote(q){
@@ -1753,7 +2000,9 @@ body.kb-terminal-page > .toast{position:fixed!important}
     $("syncMarketTime").textContent=fmtTime(new Date().toISOString());
     state.quote={data:{...d,bid:Number.isFinite(bid)?bid:null,ask:Number.isFinite(ask)?ask:null}};$("itTapeSymbol").textContent=symbol;$("itTapeBid").textContent=Number.isFinite(bid)?fmtNumber(bid,dec):"—";$("itTapeAsk").textContent=Number.isFinite(ask)?fmtNumber(ask,dec):"—";$("itTapeEvent").textContent="TICK #"+(++state.live.lastQuoteCount);$("itTapePositions").textContent=state.account && Number.isFinite(Number(state.account.positionCount)) ? String(state.account.positionCount) : "—";if(q?.serverReceivedAt){state.live.lastQuoteServerAt=q.serverReceivedAt;}$("itQuoteAge").textContent="0ms";
     state.live.lastQuoteAt=Date.now();
-    const age=Number.isFinite(Number(d.ageMs))?Math.max(0,Number(d.ageMs)):0;pushTickChart(d);
+    const age=Number.isFinite(Number(d.ageMs))?Math.max(0,Number(d.ageMs)):0;
+    if(Number.isFinite(mid))pushTickChart({...d,price:mid});
+    void syncTradingViewChart(state.marketSymbol||d.symbol);
     $("footerState").textContent="LIVE STREAM · TICK AGE "+Math.round(age)+"ms";
     renderEnergyHud();
   }
@@ -1880,7 +2129,14 @@ body.kb-terminal-page > .toast{position:fixed!important}
           return null;
         }
       })();
-      state.marketSymbol = requestedMarket || state.engine?.symbol || null;
+      const nextMarket = requestedMarket || state.engine?.symbol || null;
+      if(nextMarket!==state.marketSymbol){
+        state.quote=null;
+        state.live.lastQuoteAt=0;
+        state.tickSeries=[];
+      }
+      state.marketSymbol = nextMarket;
+      void syncTradingViewChart(state.marketSymbol);
       return x;
     }catch(e){
       // Do not select a first/earliest bot. This is deliberately fail-closed.
@@ -2195,6 +2451,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   setInterval(()=>{
     const quoteAge=state.live.lastQuoteAt?Math.max(0,Date.now()-state.live.lastQuoteAt):null;
     const snapshotAge=state.live.lastSnapshotAt?Math.max(0,Date.now()-state.live.lastSnapshotAt):null;
+    void syncTradingViewChart(state.marketSymbol);
     $("nextSync").textContent=state.live.running
       ? "LIVE · "+(quoteAge===null?"—":quoteAge+"ms")
       : "RECONNECT";
@@ -2204,8 +2461,9 @@ body.kb-terminal-page > .toast{position:fixed!important}
   },250);
   // Safety fallback only. Normal terminal telemetry comes from the realtime stream.
   setInterval(()=>{if(!state.live.running)refreshAll(false)},30000);
-  window.addEventListener("resize",drawTickChart);
+  window.addEventListener("resize",()=>chartPresentation==="standby"?drawStandbyFrame(0,true):drawTickChart());
   $("clock").textContent=new Date().toLocaleTimeString([], {hour12:false});
+  showChartStandby();
   refreshAll(true);
   loadBotFleet();
   refreshHistory(true);

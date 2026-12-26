@@ -419,3 +419,32 @@ body.kb-public-landing::after{
     animation:none!important;transition:none!important;
   }
 }
+
+/* Restrained snowfall on the public landing page. */
+.kb-snowfall{
+  position:fixed;inset:0;z-index:10;overflow:hidden;
+  pointer-events:none;contain:strict;
+  mask-image:linear-gradient(to bottom,transparent,#000 9%,#000 92%,transparent);
+}
+.kb-snowflake{
+  position:absolute;top:-8vh;left:var(--snow-x);
+  width:var(--snow-size);height:var(--snow-size);border-radius:50%;
+  background:rgba(230,247,255,.94);
+  box-shadow:0 0 8px rgba(143,225,255,.46);
+  opacity:0;will-change:transform,opacity;
+  animation:kbLandingSnow var(--snow-duration) linear var(--snow-delay) infinite;
+}
+.kb-snowflake-crystal{
+  background:#fff;box-shadow:0 0 4px 1px rgba(213,245,255,.8),0 0 13px rgba(97,210,255,.58);
+}
+.kb-snowflake-crystal::after{
+  content:"";position:absolute;inset:-3px;border:1px solid rgba(226,247,255,.48);border-radius:50%;
+}
+@keyframes kbLandingSnow{
+  0%{transform:translate3d(0,-5vh,0);opacity:0}
+  10%,88%{opacity:var(--snow-opacity)}
+  100%{transform:translate3d(var(--snow-drift),110vh,0);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .kb-snowflake{display:none!important;animation:none!important}
+}

@@ -154,17 +154,6 @@ function start(){
     return;
   }
 
-  if(homeEntry && !seen){
-    /* First customer entry goes directly to the loader. The Home
-       surface remains hidden until authentication has completed. */
-    window.location.replace(
-      "loader.html?duration=3000&next="+
-      encodeURIComponent("access-stable.html?return=index.html#signin")+
-      "&v=7"
-    );
-    return;
-  }
-
   document.documentElement.classList.add("kb-boot-lock");
 
   const frame=document.createElement("iframe");
@@ -195,16 +184,9 @@ function start(){
       frame.remove();
       document.documentElement.classList.remove("kb-boot-lock");
 
-      /*
-        The loader has completed. Only the customer Home entry
-        performs the Sign In handoff. Admin uses its own gate.
-      */
+      /* Home stays hidden until its Firebase-backed auth check completes. */
       if(homeEntry){
-        window.location.replace(
-          "access-stable.html?return="+
-          encodeURIComponent("index.html")+
-          "#signin"
-        );
+        handoffHome();
       }
     },460);
   };
