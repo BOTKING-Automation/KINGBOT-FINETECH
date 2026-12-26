@@ -809,12 +809,25 @@ body.kb-terminal-page .metric-icon{
   width:18px!important;height:18px!important;line-height:1!important;
   overflow:hidden!important;white-space:nowrap!important;font-size:clamp(7px,.65vw,9px)!important;
 }
+body.kb-terminal-page #account-overview>.grid-4 .metric-top{
+  display:grid!important;grid-template-columns:minmax(0,1fr) 20px!important;align-items:start!important;gap:6px!important;
+}
+body.kb-terminal-page #account-overview>.grid-4 .metric-label{
+  min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.4!important;
+}
+body.kb-terminal-page #account-overview>.grid-4 .metric-icon{
+  justify-self:end!important;flex-basis:20px!important;width:20px!important;height:20px!important;font-size:8px!important;
+}
+body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!important;overflow-wrap:anywhere!important}
 @media(max-width:760px){
   body.kb-terminal-page .hero{grid-template-columns:minmax(0,1fr)!important}
   body.kb-terminal-page .hero-main{padding:17px!important}
   body.kb-terminal-page .terminal-hero-copy h1{font-size:clamp(19px,5vw,30px)!important}
   body.kb-terminal-page .terminal-dashboard-animation{width:min(100%,340px)!important}
   body.kb-terminal-page .reference-ai-icon{flex-basis:24px!important;width:24px!important;height:24px!important}
+}
+@media(max-width:1100px){
+  body.kb-terminal-page #account-overview>.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
 </head>
