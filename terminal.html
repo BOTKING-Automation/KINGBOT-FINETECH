@@ -740,6 +740,7 @@ body.kb-terminal-page > .toast{position:fixed!important}
   <link rel="stylesheet" href="system/terminal-energy.css?v=1">
   <link rel="stylesheet" href="system/terminal-blueprint.css?v=1">
   <link rel="stylesheet" href="system/terminal-institutional-energy.css?v=20261219-ref">
+  <link rel="stylesheet" href="system/terminal-pro.css?v=20261226">
 </head>
 <body class="kb-terminal-page kb-app-refresh">
 <div data-kingbot-navigation></div>
@@ -758,54 +759,94 @@ body.kb-terminal-page > .toast{position:fixed!important}
 </header>
 
 <main class="shell">
-  <section id="pixel-perfect-stage" aria-label="KINGBOT FINETECH terminal">
-    <img class="pixel-reference-image" src="assets/images/kingbot-terminal-reference.png" alt="KINGBOT FINETECH trading terminal" fetchpriority="high" decoding="async">
-    <div class="pixel-brand-panel">
-      <img src="assets/images/kingbot-fintech-logo.png" alt="Original KINGBOT logo">
-      <div><strong>FINETECH</strong><small>TRADE SMARTER · WIN BIGGER</small></div>
-    </div>
-    <div class="pixel-runtime-panel"><div><i></i><b id="pixelLiveState">CONNECTING</b></div><time id="pixelClock">--:--:--</time><small id="pixelDate">—</small><small id="pixelEngineState">KINGBOT AI · SYNCING</small></div>
-    <div class="pixel-account-value pixel-balance" id="pixelBalance">—</div>
-    <div class="pixel-account-value pixel-equity" id="pixelEquity">—</div>
-    <div class="pixel-account-value pixel-margin-level" id="pixelMarginLevel">—</div>
-    <div class="pixel-account-value pixel-free-margin" id="pixelFreeMargin">—</div>
-    <div class="pixel-robot-energy" aria-hidden="true">
-      <i class="energy-aura"></i><i class="energy-ring energy-ring-one"></i><i class="energy-ring energy-ring-two"></i><i class="energy-ring energy-ring-three"></i>
-      <i class="energy-particle energy-particle-one"></i><i class="energy-particle energy-particle-two"></i><i class="energy-particle energy-particle-three"></i><i class="energy-scan"></i>
-    </div>
-    <div id="pixelChartSlot" aria-label="Live broker tick chart"><div class="pixel-chart-waiting" id="pixelChartWaiting">WAITING FOR VERIFIED BROKER TICKS</div></div>
-    <div id="pixelFleetSlot" aria-label="Live KINGBOT bot fleet"></div>
-    <div id="pixelPositionSlot" aria-label="Broker confirmed open positions"></div>
-    <div id="pixelPositionsBadge">0 POSITIONS</div>
-    <section class="pixel-market-live" aria-label="Live broker market">
-      <div class="market-live-main"><span id="pixelMarketSymbol">WAITING FOR SYMBOL</span><strong id="pixelMarketPrice">—</strong></div>
-      <div class="market-live-grid">
-        <div><small>BID</small><strong id="pixelMarketBid">—</strong></div>
-        <div><small>ASK</small><strong id="pixelMarketAsk">—</strong></div>
-        <div><small>SPREAD</small><strong id="pixelMarketSpread">—</strong></div>
+  <section id="kbProStage" aria-label="KINGBOT FINETECH trading terminal">
+    <aside class="kbp-sidebar" aria-label="KINGBOT terminal navigation">
+      <a class="kbp-brand" href="index.html" aria-label="KINGBOT FINETECH home">
+        <img src="assets/images/kingbot-fintech-logo.png" alt="KINGBOT FINETECH logo" width="56" height="56" decoding="async" fetchpriority="high">
+        <span><strong>KINGBOT</strong><small>FINETECH</small></span>
+      </a>
+      <nav class="kbp-nav">
+        <a class="is-active" href="command-center.html" aria-current="page">Dashboard</a>
+        <a href="bots.html">Bot Generator</a>
+        <a href="bots.html#sniper">Sniper EA</a>
+        <a href="bots.html#suite">EA Suite</a>
+        <a href="ai.html">AI Agent</a>
+        <a href="broker-connect.html">Broker Connect</a>
+        <a href="markets.html">Live Market</a>
+        <a href="markets.html#watchlist">Watchlist</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="settings.html">Settings</a>
+        <a href="admin.html">Admin Panel</a>
+        <a href="support-center.html">Chatbot</a>
+      </nav>
+      <div class="kbp-powered">
+        <img src="assets/images/kingbot-fintech-logo.png" alt="" width="32" height="32" loading="lazy">
+        <span><small>POWERED BY</small><strong>GIBSONFX TECH</strong></span>
       </div>
-      <div class="market-live-status"><i></i><span id="pixelMarketFeed">WAITING FOR BROKER FEED</span></div>
-    </section>
-    <nav class="pixel-hotspots" aria-label="Terminal controls">
-      <a class="hit hit-dashboard" href="command-center.html" aria-label="Dashboard"></a>
-      <a class="hit hit-bots" href="bots.html" aria-label="Bot Generator"></a>
-      <a class="hit hit-sniper" href="bots.html#sniper" aria-label="Sniper EA"></a>
-      <a class="hit hit-suite" href="bots.html#suite" aria-label="EA Suite"></a>
-      <a class="hit hit-ai" href="ai.html" aria-label="AI Agent"></a>
-      <a class="hit hit-broker" href="broker-connect.html" aria-label="Broker Connect"></a>
-      <a class="hit hit-markets" href="markets.html" aria-label="Live Market"></a>
-      <a class="hit hit-watchlist" href="markets.html#watchlist" aria-label="Watchlist"></a>
-      <a class="hit hit-analytics" href="analytics.html" aria-label="Analytics"></a>
-      <a class="hit hit-settings" href="settings.html" aria-label="Settings"></a>
-      <a class="hit hit-admin" href="admin.html" aria-label="Admin Panel"></a>
-      <a class="hit hit-chatbot" href="support-center.html" aria-label="Chatbot"></a>
-      <a class="hit hit-buy" href="bots.html" aria-label="Open Bot Control for BUY settings"></a>
-      <a class="hit hit-sell" href="bots.html" aria-label="Open Bot Control for SELL settings"></a>
-      <a class="hit hit-chart" href="markets.html" aria-label="Open market chart"></a>
-      <a class="hit hit-fleet" href="bots.html" aria-label="Manage bots"></a>
-      <a class="hit hit-positions" href="analytics.html" aria-label="View positions"></a>
-      <a class="hit hit-market-watch" href="markets.html" aria-label="View market watch"></a>
-    </nav>
+    </aside>
+
+    <div class="kbp-main">
+      <header class="kbp-topbar">
+        <div class="kbp-title"><h1>Trading Terminal</h1><span>Live broker data · AI execution · risk control</span></div>
+        <div class="kbp-top-actions">
+          <span class="kbp-chip kbp-chip-live"><i></i><b id="pixelLiveState">CONNECTING</b></span>
+          <span class="kbp-clock"><time id="pixelClock">--:--:--</time><small id="pixelDate">—</small></span>
+          <span class="kbp-chip kbp-chip-gold" id="pixelEngineState">KINGBOT AI · SYNCING</span>
+          <div class="kbp-action-slot" id="kbActionSlot"></div>
+        </div>
+      </header>
+
+      <div class="kbp-sync" id="kbSyncSlot"></div>
+
+      <div class="kbp-metrics" id="kbMetricsSlot">
+        <div class="metric kbp-margin-level"><div class="metric-top"><span class="metric-label">Margin Level</span></div><div class="metric-value" id="pixelMarginLevel">—</div><div class="metric-note">EQUITY / MARGIN</div></div>
+      </div>
+
+      <div class="kbp-row kbp-row-chart">
+        <div class="kbp-card kbp-chart" id="kbChartSlot">
+          <div class="kbp-chart-waiting" id="pixelChartWaiting">WAITING FOR VERIFIED BROKER TICKS</div>
+        </div>
+        <aside class="kbp-card kbp-control" aria-label="KINGBOT trade control">
+          <div class="kbp-card-head"><h2>KINGBOT CONTROL</h2><span class="kbp-badge" id="pixelPositionsBadge">0 POSITIONS</span></div>
+          <div class="kbp-quote">
+            <span id="pixelMarketSymbol">WAITING FOR SYMBOL</span>
+            <strong id="pixelMarketPrice">—</strong>
+            <div class="kbp-quote-grid">
+              <div><small>BID</small><b id="pixelMarketBid">—</b></div>
+              <div><small>ASK</small><b id="pixelMarketAsk">—</b></div>
+              <div><small>SPREAD</small><b id="pixelMarketSpread">—</b></div>
+            </div>
+            <small class="kbp-feed"><i></i><span id="pixelMarketFeed">WAITING FOR BROKER FEED</span></small>
+          </div>
+          <div class="kbp-trade-buttons">
+            <a class="kbp-buy" href="bots.html">BUY<small>Open Bot Control</small></a>
+            <a class="kbp-sell" href="bots.html">SELL<small>Open Bot Control</small></a>
+          </div>
+          <div id="kbEngineSlot"></div>
+        </aside>
+      </div>
+
+      <div class="kbp-row kbp-row-four">
+        <div class="kbp-card" id="kbFleetSlot"></div>
+        <div class="kbp-card" id="kbPositionsSlot"></div>
+        <div class="kbp-card" id="kbRiskSlot"></div>
+        <div class="kbp-card" id="kbPerfSlot"></div>
+      </div>
+
+      <div class="kbp-row kbp-row-history">
+        <div class="kbp-card" id="kbHistorySlot"></div>
+        <div class="kbp-card" id="kbOrdersSlot"></div>
+      </div>
+
+      <div class="kbp-row kbp-row-three">
+        <div class="kbp-card" id="kbAccountSlot"></div>
+        <div class="kbp-card" id="kbMarketSlot"></div>
+        <div class="kbp-card" id="kbActivitySlot"></div>
+      </div>
+
+      <div class="kbp-card kbp-health" id="kbHealthSlot"></div>
+      <div id="kbFooterSlot"></div>
+    </div>
   </section>
 
   <section class="hero">
@@ -1408,9 +1449,24 @@ body.kb-terminal-page > .toast{position:fixed!important}
 
   function composePixelArtwork(){
     const move=(node,target)=>{if(node&&target)target.appendChild(node)};
-    move($("live-market"),$("pixelChartSlot"));
-    move($("botFleetGrid"),$("pixelFleetSlot"));
-    move(document.querySelector(".reference-positions-slot .position-terminal")||document.querySelector("#open-trades .position-terminal"),$("pixelPositionSlot"));
+    const panelOf=(id,sel)=>{const el=$(id);return el?(el.closest(sel)||el.parentElement):null};
+    const metrics=$("kbMetricsSlot"),marginLevel=metrics?.querySelector(".kbp-margin-level");
+    ["balance","equity","floatingPnl","dailyPnl","margin","freeMargin","positionCount","drawdown"].forEach(id=>{const card=panelOf(id,".metric");if(card&&metrics)metrics.insertBefore(card,marginLevel)});
+    move(document.querySelector(".sync-grid"),$("kbSyncSlot"));
+    move($("goldTestBtn"),$("kbActionSlot"));
+    move($("live-market"),$("kbChartSlot"));
+    move(panelOf("engineBadge",".panel"),$("kbEngineSlot"));
+    move($("botFleetSection"),$("kbFleetSlot"));
+    move(document.querySelector(".position-terminal"),$("kbPositionsSlot"));
+    move(panelOf("riskBadge",".panel"),$("kbRiskSlot"));
+    move(document.querySelector(".performance-wrap"),$("kbPerfSlot"));
+    move(panelOf("historyTable",".history-panel"),$("kbHistorySlot"));
+    move(panelOf("ordersBadge",".panel"),$("kbOrdersSlot"));
+    move(panelOf("accountBadge",".panel"),$("kbAccountSlot"));
+    move(panelOf("marketBadge",".panel"),$("kbMarketSlot"));
+    move(panelOf("activityList",".panel"),$("kbActivitySlot"));
+    move(document.querySelector(".it-console"),$("kbHealthSlot"));
+    move(document.querySelector(".terminal-footer"),$("kbFooterSlot"));
   }
   composePixelArtwork();
 
