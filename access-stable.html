@@ -29,8 +29,13 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(25,1
 .phone{display:grid;grid-template-columns:100px 1fr;gap:7px}
 .checkline{display:flex;align-items:flex-start;gap:8px;margin:14px 0 18px;color:#c1cbd9;font-size:12px;line-height:1.5}.checkline input{flex:0 0 15px;width:15px;height:15px;margin:2px 0 0;accent-color:#0789f4}
 .action{width:100%;height:54px;border:0;border-radius:8px;background:linear-gradient(100deg,#0879ed,#00aef4);color:#fff;font-size:14px;font-weight:800;cursor:pointer}.action:disabled{opacity:.55;cursor:not-allowed}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:#aebbd0;font-size:12px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(174,187,208,.25)}
+.google-auth-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:54px;border:1px solid rgba(255,255,255,.75);border-radius:8px;background:#fff;color:#111820;font-size:14px;font-weight:700;cursor:pointer}
+.google-auth-button:hover{background:#f4f7fa}
+.google-mark{font-size:22px;font-weight:900;line-height:1;background:conic-gradient(#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .helper{margin-top:12px;color:#aebbd0;font-size:12px}.helper a,.bottom a{color:#00baff;text-decoration:none;font-weight:700}
-.message{display:none;margin-top:12px;padding:11px;border-radius:10px;font-size:11px;line-height:1.5}.message.show{display:block}.message.error{color:#ffc1ca;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.18)}.message.success{color:#b8ffe1;background:rgba(35,247,163,.07);border:1px solid rgba(35,247,163,.16)}
+.message{display:none;margin-top:12px;padding:11px;border-radius:10px;font-size:11px;line-height:1.5}.message.show{display:block}.message.error{color:#ffc1ca;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.18)}.message.success{color:#b8ffe1;background:rgba(35,247,163,.07);border:1px solid rgba(35,247,163,.16)}.message.info{color:#b9dfff;background:rgba(0,151,255,.08);border:1px solid rgba(0,151,255,.2)}
 .bottom{text-align:center;margin-top:20px;color:#c1cbd9;font-size:12px}.secure{text-align:center;margin-top:auto;padding-top:18px;color:#8190a5;font-size:8px;letter-spacing:1.3px}
 .gateway[data-mode="signup"]{transform:none}
 .gateway[data-mode="signup"] .auth{min-height:0}
@@ -87,6 +92,9 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(25,1
 <button id="signupBtn" class="action" type="submit">CREATE SECURE ACCOUNT</button>
 </form>
 
+<div class="auth-divider" aria-hidden="true">OR</div>
+<button id="googleSignInBtn" class="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
+
 <div id="message" class="message" role="status" aria-live="polite"></div>
 <div class="bottom"><span id="switchPrompt">Don’t have an account?</span> <a id="switchText" href="#signup">Sign up</a></div>
 <div class="secure">FIREBASE AUTH · EMAIL VERIFIED · SECURE SESSION</div>
@@ -101,6 +109,7 @@ input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(25,1
   const signInTab=$("signInTab"),signUpTab=$("signUpTab"),signInForm=$("signInForm"),signUpForm=$("signUpForm"),message=$("message"),switchText=$("switchText");
 
   function showMessage(text,type){message.textContent=text;message.className="message show "+type}
+  $("googleSignInBtn").addEventListener("click",()=>showMessage("Google sign-in is coming soon. Use email and password for now.","info"));
   function switchMode(mode){
     const up=mode==="signup";
     $("gateway").dataset.mode=mode;

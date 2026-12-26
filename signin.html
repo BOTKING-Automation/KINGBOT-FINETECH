@@ -30,10 +30,16 @@ input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(25,190,255,.12)}
 .link,.bottom a{color:#00baff;font-size:12px;font-weight:700;text-decoration:none}
 button{width:100%;height:54px;border:0;border-radius:8px;background:linear-gradient(100deg,#0879ed,#00aef4);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
 button:disabled{opacity:.55;cursor:not-allowed}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:17px 0;color:#aebbd0;font-size:12px}
+.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:rgba(174,187,208,.25)}
+.google-auth-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:54px;border:1px solid rgba(255,255,255,.75);border-radius:8px;background:#fff;color:#111820;font-size:14px;font-weight:700;cursor:pointer}
+.google-auth-button:hover{background:#f4f7fa}
+.google-mark{font-size:22px;font-weight:900;line-height:1;background:conic-gradient(#4285f4 0 25%,#34a853 25% 50%,#fbbc05 50% 75%,#ea4335 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .message{display:none;margin-top:13px;padding:11px;border-radius:10px;font-size:11px;line-height:1.5}
 .message.show{display:block}
 .message.error{color:#ffc2cc;background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.18)}
 .message.success{color:#b9ffe3;background:rgba(35,247,163,.07);border:1px solid rgba(35,247,163,.16)}
+.message.info{color:#b9dfff;background:rgba(0,151,255,.08);border:1px solid rgba(0,151,255,.2)}
 .bottom{text-align:center;margin-top:20px;color:#c1cbd9;font-size:12px}
 .security{text-align:center;margin-top:auto;padding-top:18px;color:#8190a5;font-size:8px;letter-spacing:1.3px}
 @media(max-width:650px){body{background-attachment:scroll}.page{padding:16px}.card{min-height:0;padding:28px 22px 22px;transform:none}}
@@ -63,6 +69,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <a class="link" href="forgot-password.html">Forgot password?</a>
 </div>
 <button id="loginBtn" type="submit">SIGN IN TO KINGBOT</button>
+<div class="auth-divider" aria-hidden="true">OR</div>
+<button id="googleSignInBtn" class="google-auth-button" type="button"><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
 <div id="message" class="message" role="status" aria-live="polite"></div>
 </form>
 
@@ -83,6 +91,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
     msg.textContent=text;
     msg.className="message show "+type;
   }
+
+  document.getElementById("googleSignInBtn").addEventListener("click",function(){
+    show("Google sign-in is coming soon. Use email and password for now.","info");
+  });
 
   function safeReturn(value){
     if(!value) return "";
