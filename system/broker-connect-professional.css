@@ -1127,3 +1127,135 @@ body.kb-broker-page :is(button,a,input,select):focus-visible{
   outline:2px solid rgba(183,155,255,.95);
   outline-offset:3px;
 }
+
+/* =========================================================
+   KINGBOT BROKER CONNECT — MIDNIGHT BLUE THEME
+   Replaces the shared indigo/violet cast with pure midnight
+   navy, royal blue and electric-cyan lighting. Visual-only.
+========================================================= */
+body.kb-broker-page{
+  color:#eff7ff!important;
+  background:
+    radial-gradient(ellipse at 7% -8%,rgba(0,112,255,.22),transparent 37%),
+    radial-gradient(ellipse at 96% 4%,rgba(0,190,255,.13),transparent 32%),
+    radial-gradient(ellipse at 48% 90%,rgba(0,73,166,.12),transparent 40%),
+    linear-gradient(145deg,#020711 0%,#04152b 46%,#020a16 100%)!important;
+}
+body.kb-broker-page .network,
+body.kb-broker-page .network-health,
+body.kb-broker-page .mode-panel,
+body.kb-broker-page .intel-panel,
+body.kb-broker-page .mt5-cloud-banner,
+body.kb-broker-page .mt5-vps-panel,
+body.kb-broker-page .foot-panel,
+body.kb-broker-page .modal,
+body.kb-broker-page .drawer,
+body.kb-broker-page .access-mode{
+  color:#edf7ff;
+  border-color:rgba(43,145,255,.25);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(0,119,255,.12),transparent 50%),
+    linear-gradient(145deg,#081b35 0%,#06152a 58%,#040f20 100%);
+  box-shadow:0 18px 48px rgba(0,0,0,.46),inset 0 1px 0 rgba(112,183,255,.07);
+}
+body.kb-broker-page .hero-copy{background:transparent!important}
+body.kb-broker-page .network-head{
+  background:linear-gradient(100deg,rgba(0,112,255,.14),rgba(0,190,255,.06),transparent);
+  border-color:rgba(43,145,255,.22);
+}
+body.kb-broker-page .network-title,
+body.kb-broker-page .broker-name{color:#f2f8ff}
+body.kb-broker-page .network-kicker,
+body.kb-broker-page .kicker{color:#67c5ff}
+body.kb-broker-page .hero-copy p,
+body.kb-broker-page .health-sub,
+body.kb-broker-page .mode-copy,
+body.kb-broker-page .smart-route,
+body.kb-broker-page .broker-copy,
+body.kb-broker-page .broker>.status-line,
+body.kb-broker-page .notice{color:#a9c5e2}
+body.kb-broker-page .hero-pills span,
+body.kb-broker-page .health-item,
+body.kb-broker-page .intel-chip,
+body.kb-broker-page .smart-route,
+body.kb-broker-page .filter,
+body.kb-broker-page .search,
+body.kb-broker-page .notice{
+  color:#c8e4ff;
+  border-color:rgba(54,151,255,.23);
+  background:rgba(2,14,30,.86);
+}
+body.kb-broker-page .hero-pills span strong,
+body.kb-broker-page .health-item b,
+body.kb-broker-page .intel-chip b{color:#8bd1ff}
+body.kb-broker-page .health-label,
+body.kb-broker-page .intel-label,
+body.kb-broker-page .mode-label,
+body.kb-broker-page .health-item span,
+body.kb-broker-page .intel-chip span{color:#82a9ce}
+body.kb-broker-page .health-state{color:#6be7bd}
+body.kb-broker-page .search input{color:#f1f8ff}
+body.kb-broker-page .search input::placeholder{color:#7394b6}
+body.kb-broker-page .filter.active,
+body.kb-broker-page .mode-btn.active{
+  color:#f5fbff;
+  border-color:rgba(67,171,255,.76);
+  background:linear-gradient(120deg,rgba(0,120,255,.36),rgba(0,196,255,.18));
+  box-shadow:0 0 22px rgba(0,132,255,.18);
+}
+
+/* Deep navy broker cards; colour appears as controlled accent light. */
+body.kb-broker-page .broker{
+  --kb-accent:#48baff;
+  --kb-accent-rgb:72,186,255;
+  border-color:rgba(var(--kb-accent-rgb),.28);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(var(--kb-accent-rgb),.13),transparent 48%),
+    linear-gradient(148deg,#09213e 0%,#06172d 57%,#040f20 100%);
+  box-shadow:inset 0 1px 0 rgba(126,192,255,.07),0 16px 36px rgba(0,0,0,.44);
+}
+body.kb-broker-page .broker.oanda{--kb-accent:#46d8f4;--kb-accent-rgb:70,216,244}
+body.kb-broker-page .broker.deriv{--kb-accent:#ff6cb8;--kb-accent-rgb:255,108,184}
+body.kb-broker-page .broker.exness{--kb-accent:#ff9b61;--kb-accent-rgb:255,155,97}
+body.kb-broker-page .broker.ig{--kb-accent:#4be0a4;--kb-accent-rgb:75,224,164}
+body.kb-broker-page .broker.fxcm{--kb-accent:#ffc66e;--kb-accent-rgb:255,198,110}
+body.kb-broker-page .broker.ibkr{--kb-accent:#6da8ff;--kb-accent-rgb:109,168,255}
+body.kb-broker-page .broker:hover,
+body.kb-broker-page .broker.selected{
+  border-color:rgba(var(--kb-accent-rgb),.66);
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(var(--kb-accent-rgb),.19),transparent 49%),
+    linear-gradient(148deg,#0b2c52 0%,#071d39 57%,#041226 100%);
+  box-shadow:inset 0 1px 0 rgba(167,210,255,.09),0 20px 42px rgba(0,0,0,.5),0 0 26px rgba(var(--kb-accent-rgb),.13);
+}
+body.kb-broker-page .broker .logo{
+  border-color:rgba(var(--kb-accent-rgb),.58);
+  background:
+    radial-gradient(circle at 18% 10%,rgba(var(--kb-accent-rgb),.22),transparent 60%),
+    linear-gradient(145deg,#0b2a4c,#06152b);
+}
+body.kb-broker-page .broker .spec,
+body.kb-broker-page .broker .diag,
+body.kb-broker-page .broker .meta span,
+body.kb-broker-page .broker .environment span{
+  color:#c5e0fa;
+  border-color:rgba(var(--kb-accent-rgb),.20);
+  background:rgba(2,13,27,.78);
+}
+body.kb-broker-page .broker .spec b,
+body.kb-broker-page .broker .diag b{color:var(--kb-accent)}
+body.kb-broker-page .broker .spec span,
+body.kb-broker-page .broker .broker-copy,
+body.kb-broker-page .broker>.status-line{color:#a9c7e5}
+body.kb-broker-page .network-foot{
+  border-color:transparent;
+  background:transparent;
+}
+body.kb-broker-page .foot-panel{
+  border-color:rgba(43,145,255,.22);
+  background:linear-gradient(145deg,#081b35,#040f20);
+}
+body.kb-broker-page :is(button,a,input,select):focus-visible{
+  outline:2px solid rgba(67,171,255,.98);
+  outline-offset:3px;
+}
