@@ -4,6 +4,10 @@ import { requireUser } from "./subscriptions.js";
 import { isAdminEmail } from "./admin-access.js";
 import { evaluateBot, getBotDefinitions } from "./bot-engines.js";
 import { authorizeOrder } from "./risk-engine.js";
+import { getGlobalRiskState, getWorkerHealth } from "./global-risk.js";
+import { aiExecutionGateEnabled } from "./ai-trade-gate.js";
+import { listMlSignalModels, probeMlSignalService } from "./ml-signal-client.js";
+import { buildBotReadiness } from "./runtime-readiness.js";
 
 const RUN_STATES = new Set(["STOPPED","RUNNING","PAUSED","ERROR"]);
 
@@ -44,6 +48,122 @@ export function createBotRuntimeRouter({pool,broker}){
     const user=await requireUser(pool,req,res);if(!user)return;
     const bots=await Promise.all(Object.values(getBotDefinitions()).map(async b=>{const r=await runtime(pool,user.id,b.id),s=await settings(pool,user.id,b.id),entitled=await entitlement(pool,user.id,b.id,user.email);return {botId:b.id,name:b.name,mode:b.mode||null,entitled,runtime:r?.state||"STOPPED",executionMode:s.executionMode,killSwitch:s.killSwitch,symbol:r?.symbol||null,timeframe:r?.timeframe||b.timeframeProfile?.execution||"5m",lastSignal:r?.last_signal||null,lastRunAt:r?.last_run_at||null,lastError:r?.last_error||null,signalThreshold:b.signalThreshold||null,tradePlan:b.tradePlan||null,strategies:b.strategies||[]};}));
     res.json({ok:true,bots});
+  });
+
+  router.get("/readiness",async(req,res)=>{
+    const user=await requireUser(pool,req,res);if(!user)return;
+    if(!pool)return res.status(503).json({ok:false,error:"BOT_READINESS_DATABASE_UNAVAILABLE"});
+    try{
+      const [workerHealth,globalRisk,mlService,modelRegistry,brokerStatus]=await Promise.all([
+        getWorkerHealth(pool),
+        getGlobalRiskState(pool),
+        probeMlSignalService(),
+        listMlSignalModels(),
+        (async()=>{
+          const [mapping,accountStatus]=await Promise.all([
+            broker.getMapping(user.id),
+            broker.getStatus(user.id)
+          ]);
+          let reconciliation=null;
+          if(mapping){
+            const result=await pool.query(
+              "SELECT status,checked_at FROM kingbot_broker_reconciliation WHERE user_id=$1 AND provider=$2 AND account_id=$3",
+              [user.id,mapping.provider,mapping.account_id]
+            );
+            reconciliation=result.rows?.[0]||null;
+          }
+          const reconciliationCheckedAt=reconciliation?.checked_at||null;
+          const reconciliationAgeMs=reconciliationCheckedAt
+            ? Math.max(0,Date.now()-new Date(reconciliationCheckedAt).getTime())
+            : null;
+          const workerVerified=Boolean(
+            reconciliation&&
+            String(reconciliation.status||"").toUpperCase()==="MATCHED"&&
+            reconciliationAgeMs!==null&&
+            reconciliationAgeMs<=Math.max(60_000,Number(process.env.KINGBOT_WORKER_STALE_MS)||15_000)
+          );
+          return {
+            configured:Boolean(mapping),
+            executionMode:mapping?.execution_mode||"NOT_CONNECTED",
+            workerVerified,
+            reconciliationStatus:String(reconciliation?.status||"UNKNOWN").toUpperCase(),
+            reconciliationCheckedAt,
+            reconciliationAgeMs,
+            accountSnapshot:accountStatus?.accountSnapshot||null
+          };
+        })()
+      ]);
+      const models=Array.isArray(modelRegistry?.models)?modelRegistry.models:[];
+      const bots=await Promise.all(Object.values(getBotDefinitions()).map(async bot=>{
+        const [botRuntime,botSettings,entitled]=await Promise.all([
+          runtime(pool,user.id,bot.id),
+          settings(pool,user.id,bot.id),
+          entitlement(pool,user.id,bot.id,user.email)
+        ]);
+        let liveAuthorization=null;
+        if(String(botSettings.executionMode||"").toUpperCase()==="LIVE"){
+          liveAuthorization=await broker.getLiveAuthorization(user.id);
+        }
+        return buildBotReadiness({
+          bot,
+          runtime:botRuntime,
+          entitled,
+          settings:botSettings,
+          brokerStatus,
+          liveAuthorization,
+          globalRisk,
+          workerHealth,
+          mlService,
+          models,
+          aiRequired:aiExecutionGateEnabled(),
+          liveAuthorizationRequired:String(process.env.KINGBOT_LIVE_AUTH_REQUIRED||"true").toLowerCase()!=="false"
+        });
+      }));
+      res.setHeader("Cache-Control","no-store");
+      return res.json({
+        ok:true,
+        generatedAt:new Date().toISOString(),
+        aiStrategyRequired:aiExecutionGateEnabled(),
+        mlService:{
+          configured:Boolean(mlService?.configured),
+          reachable:Boolean(mlService?.ok),
+          ready:Boolean(mlService?.ready),
+          status:mlService?.status||"ML_SERVICE_STATUS_UNKNOWN",
+          modelRegistryAvailable:Boolean(modelRegistry?.ok),
+          modelRegistryStatus:modelRegistry?.status||"ML_MODEL_REGISTRY_UNKNOWN"
+        },
+        worker:{
+          healthy:Boolean(workerHealth?.healthy),
+          executionWorkerHealthy:Boolean(workerHealth?.workers?.some(item=>
+            String(item?.role||"").toLowerCase()==="execution"&&item?.healthy
+          )),
+          staleMs:workerHealth?.staleMs||null,
+          workers:(workerHealth?.workers||[]).map(item=>({
+            role:item.role,
+            status:item.status,
+            healthy:Boolean(item.healthy),
+            lastSeenAt:item.lastSeenAt,
+            ageMs:item.ageMs
+          }))
+        },
+        globalRisk:{
+          tradingPaused:Boolean(globalRisk?.tradingPaused),
+          globalKillSwitch:Boolean(globalRisk?.globalKillSwitch),
+          reason:globalRisk?.reason||null
+        },
+        broker:{
+          configured:Boolean(brokerStatus?.configured),
+          workerVerified:Boolean(brokerStatus?.workerVerified),
+          reconciliationStatus:brokerStatus?.reconciliationStatus||"UNKNOWN",
+          reconciliationCheckedAt:brokerStatus?.reconciliationCheckedAt||null,
+          reconciliationAgeMs:brokerStatus?.reconciliationAgeMs??null
+        },
+        bots
+      });
+    }catch(error){
+      console.error("[KINGBOT BOT READINESS]",error?.message||error);
+      return res.status(503).json({ok:false,error:"BOT_READINESS_UNAVAILABLE"});
+    }
   });
 
   router.get("/selection/current",async(req,res)=>{

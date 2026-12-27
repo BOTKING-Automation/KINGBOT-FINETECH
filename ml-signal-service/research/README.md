@@ -84,6 +84,16 @@ From the repository root, after installing the existing ML dependencies:
 python ml-signal-service/research/v13_sequence_transformer.py --input ml-signal-service/research/data/v13-deriv-5m-closed-candles.json --strategy all --timeframe 5m --sequence-length 16 --epochs 18 --report /path/to/v13-sequence-transformer-report.json
 ~~~
 
+The research runner requires an explicit `--round-trip-cost-atr` value: estimate
+the full round-trip spread, commission, swap and slippage cost divided by the
+signal-time ATR for the tested broker and market. For example, append
+`--round-trip-cost-atr 0.08` only if that value is supported by your own fill and
+cost data. The optional `--probability-threshold` defaults to 0.60 and is fixed
+before the final-period evaluation. The report compares both models on the same
+untouched final period using next-bar-open entries, fixed-horizon-close exits,
+and non-overlapping trades per symbol. Results are per-trade R, not portfolio
+returns; they do not prove profitability or authorize production use.
+
 Use --strategy strategic, flipper, breakout, smc-pro, or ladder-flip to run one specialist. Repeat with other available timeframe histories and record each data file's SHA-256 report value. Each invocation requires a sufficient common historical window across at least three markets.
 
 ## Status

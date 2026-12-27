@@ -28,6 +28,7 @@ from torch import nn
 _SERVICE_DIR = Path(__file__).resolve().parents[1]
 if str(_SERVICE_DIR) not in sys.path:
     sys.path.insert(0, str(_SERVICE_DIR))
+from research.cost_aware_backtest import simulate_cost_aware_predictions  # noqa: E402
 import service as engine  # noqa: E402
 
 
@@ -185,6 +186,10 @@ def build_market_samples(
     sample_times: list[float] = []
     label_end_times: list[float] = []
     regimes: list[str] = []
+    entry_prices: list[float] = []
+    exit_prices: list[float] = []
+    atr_values: list[float] = []
+    exit_times: list[float] = []
     forward = engine.FORWARD_HORIZON
 
     # Feature generation only sees bars through the current index. Labels inspect
@@ -221,6 +226,10 @@ def build_market_samples(
         sample_times.append(float(bars[index]["_timestamp"]))
         label_end_times.append(float(bars[index + forward]["_timestamp"]))
         regimes.append(_regime_from_bars(bars, index, raw_features))
+        entry_prices.append(float(bars[index + 1]["open"]))
+        exit_prices.append(float(bars[index + forward]["close"]))
+        atr_values.append(float(atr_value))
+        exit_times.append(float(bars[index + forward]["_timestamp"]))
 
     if not sequences:
         raise ValueError(f"V13_NO_VALID_SEQUENCES:{symbol}")
@@ -232,6 +241,10 @@ def build_market_samples(
         "times": np.asarray(sample_times, dtype=np.float64),
         "label_end_times": np.asarray(label_end_times, dtype=np.float64),
         "regimes": np.asarray(regimes, dtype=object),
+        "entry_prices": np.asarray(entry_prices, dtype=np.float64),
+        "exit_prices": np.asarray(exit_prices, dtype=np.float64),
+        "atr_values": np.asarray(atr_values, dtype=np.float64),
+        "exit_times": np.asarray(exit_times, dtype=np.float64),
         "bars": len(bars),
     }
 
@@ -298,7 +311,10 @@ def assemble_three_way_split(
     final_cutoff = float(shared_times[final_index])
 
     split_rows: dict[str, dict[str, list[np.ndarray]]] = {
-        name: {"X": [], "y": [], "symbols": [], "regimes": [], "times": []}
+        name: {
+            "X": [], "y": [], "symbols": [], "regimes": [], "times": [],
+            "entry_prices": [], "exit_prices": [], "atr_values": [], "exit_times": [],
+        }
         for name in ("train", "dev", "final")
     }
     market_audit: list[dict[str, Any]] = []
@@ -337,6 +353,10 @@ def assemble_three_way_split(
             rows["symbols"].append(np.full(count, part["symbol"], dtype=object))
             rows["regimes"].append(part["regimes"][mask])
             rows["times"].append(part["times"][mask])
+            rows["entry_prices"].append(part["entry_prices"][mask])
+            rows["exit_prices"].append(part["exit_prices"][mask])
+            rows["atr_values"].append(part["atr_values"][mask])
+            rows["exit_times"].append(part["exit_times"][mask])
 
     validated = sum(bool(row["accepted"]) for row in market_audit)
     if validated < engine.MIN_VALIDATION_MARKETS:
@@ -679,6 +699,8 @@ def run_experiment(
     sequence_length: int = SEQUENCE_LENGTH,
     epochs: int = 18,
     seed: int = 42,
+    round_trip_cost_atr: float | None = None,
+    probability_threshold: float = 0.60,
 ) -> dict[str, Any]:
     if strategy not in STRATEGIES:
         raise ValueError("V13_STRATEGY_NOT_SUPPORTED")
@@ -744,6 +766,31 @@ def run_experiment(
         split["final"]["y"],
         transformer_final_probabilities,
     )
+    trade_simulation = {
+        "status": "COST_INPUT_REQUIRED",
+        "message": "Supply round_trip_cost_atr using the full estimated round-trip cost divided by signal-time ATR."
+    }
+    if round_trip_cost_atr is not None:
+        simulation_inputs = {
+            "symbols": split["final"]["symbols"],
+            "decision_times": split["final"]["times"],
+            "exit_times": split["final"]["exit_times"],
+            "entry_prices": split["final"]["entry_prices"],
+            "exit_prices": split["final"]["exit_prices"],
+            "atr_values": split["final"]["atr_values"],
+            "round_trip_cost_atr": round_trip_cost_atr,
+            "probability_threshold": probability_threshold,
+        }
+        trade_simulation = {
+            "costInput": "user_supplied_round_trip_cost_atr",
+            "probabilityThreshold": probability_threshold,
+            "baseline": simulate_cost_aware_predictions(
+                baseline_final_probabilities, **simulation_inputs
+            ),
+            "transformer": simulate_cost_aware_predictions(
+                transformer_final_probabilities, **simulation_inputs
+            ),
+        }
     delta = float(transformer_final["selectionScore"] - baseline_final["selectionScore"])
     supports = transformer_final["support"]
     recalls = transformer_final["recall"]
@@ -818,10 +865,10 @@ def run_experiment(
                 transformer_dev_probabilities,
             ),
         },
+        "costAwareFinalPeriodSimulation": trade_simulation,
         "nextStageRequirements": [
             "repeat on multiple non-overlapping future walk-forward periods",
             "confirm performance by market regime and by all five specialist bots",
-            "run cost-aware trade simulation with spread, commission, slippage and swap",
             "compare signal quality and abstention rate in shadow mode",
             "obtain explicit approval before any production integration or model promotion",
         ],
@@ -846,6 +893,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--sequence-length", type=int, default=SEQUENCE_LENGTH)
     parser.add_argument("--epochs", type=int, default=18)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--round-trip-cost-atr",
+        type=float,
+        required=True,
+        help="Estimated full round-trip spread, commission, swap and slippage cost divided by signal-time ATR",
+    )
+    parser.add_argument("--probability-threshold", type=float, default=0.60)
     parser.add_argument("--report", type=Path, default=Path("v13-sequence-transformer-report.json"))
     args = parser.parse_args(argv)
 
@@ -869,6 +923,8 @@ def main(argv: list[str] | None = None) -> int:
                 sequence_length=args.sequence_length,
                 epochs=args.epochs,
                 seed=args.seed,
+                round_trip_cost_atr=args.round_trip_cost_atr,
+                probability_threshold=args.probability_threshold,
             )
             report["experiments"].append(result)
             if result["status"] != "PROMISING_MATCHED_FINAL_IMPROVEMENT":

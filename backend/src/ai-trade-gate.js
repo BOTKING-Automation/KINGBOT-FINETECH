@@ -22,6 +22,11 @@ const STRATEGY_PROFILES = {
 
 const num=(v,d=0)=>Number.isFinite(Number(v))?Number(v):d;
 const upper=v=>String(v||"").toUpperCase();
+export function combineDirectionalScores({nativeScore,mlScore,direction}={}){
+  const magnitude=Math.round(Math.abs(num(nativeScore))*0.30+Math.abs(num(mlScore))*0.70);
+  const side=upper(direction);
+  return side==="BUY"?magnitude:side==="SELL"?-magnitude:0;
+}
 const candidateDirection=v=>{
   const s=upper(v);
   return s==="LONG_CANDIDATE"||s==="BUY"?"BUY":s==="SHORT_CANDIDATE"||s==="SELL"?"SELL":null;
@@ -456,7 +461,7 @@ export async function warmAiStrategySignal({userId,botId,market,analysis,risk}={
       const mlDirection=candidateDirection(ml.direction);
       const mlScore=num(ml.score,0);
       const nativeScore=num(native.score,0);
-      const combinedScore=Math.round(nativeScore*0.30+mlScore*0.70);
+      const combinedScore=combineDirectionalScores({nativeScore,mlScore,direction:mlDirection});
       const directionAgreement=!nativeDirection||!mlDirection||nativeDirection===mlDirection;
       const mlConfidence=num(ml.confidence,0);
       const consensusDirection=candidateDirection(ml?.consensus?.direction);

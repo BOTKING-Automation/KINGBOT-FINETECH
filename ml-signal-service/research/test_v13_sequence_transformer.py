@@ -215,10 +215,14 @@ class V13SequenceResearchTests(unittest.TestCase):
             sequence_length=8,
             epochs=2,
             seed=123,
+            round_trip_cost_atr=0.08,
         )
 
         self.assertTrue(result["researchOnly"])
         self.assertFalse(result["promotionAllowed"])
+        self.assertEqual(result["costAwareFinalPeriodSimulation"]["costInput"], "user_supplied_round_trip_cost_atr")
+        self.assertIn("baseline", result["costAwareFinalPeriodSimulation"])
+        self.assertIn("transformer", result["costAwareFinalPeriodSimulation"])
         self.assertEqual(result["regimeMethodVersion"], v13.REGIME_METHOD_VERSION)
         self.assertEqual(result["calibration"]["fitPartition"], "development_only")
         self.assertIn(
