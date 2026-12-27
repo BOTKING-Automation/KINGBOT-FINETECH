@@ -694,3 +694,69 @@ body.kb-broker-page :is(button,a,input,select):focus-visible{
   body.kb-broker-page .fields{grid-template-columns:1fr}
   body.kb-broker-page .modal-actions .modal-btn{flex:1 1 100%;text-align:center}
 }
+
+/* Premium violet broker logo tiles — visual layer only. */
+body.kb-broker-page .logo,
+body.kb-broker-page .modal-title .mini-logo{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid rgba(190,139,255,.58);
+  border-radius:12px;
+  background:
+    radial-gradient(circle at 18% 12%,rgba(214,177,255,.28),transparent 43%),
+    linear-gradient(145deg,#352052 0%,#21143b 56%,#131c30 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.16),
+    inset 0 0 22px rgba(174,112,255,.18),
+    0 0 0 1px rgba(157,99,255,.09),
+    0 9px 24px rgba(0,0,0,.28),
+    0 0 22px rgba(165,108,255,.18);
+  transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease;
+}
+body.kb-broker-page .logo{
+  width:60px;
+  height:50px;
+  flex:0 0 60px;
+  padding:7px;
+}
+body.kb-broker-page .logo::before,
+body.kb-broker-page .modal-title .mini-logo::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  background:
+    linear-gradient(125deg,rgba(255,255,255,.14),transparent 28%,transparent 70%,rgba(177,126,255,.12)),
+    radial-gradient(circle at 82% 88%,rgba(147,91,255,.22),transparent 46%);
+}
+body.kb-broker-page .logo img,
+body.kb-broker-page .modal-title .mini-logo img{
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  filter:saturate(1.12) contrast(1.06) drop-shadow(0 0 7px rgba(195,151,255,.42));
+}
+body.kb-broker-page .broker:hover .logo,
+body.kb-broker-page .broker.selected .logo{
+  border-color:rgba(211,174,255,.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    inset 0 0 25px rgba(184,126,255,.24),
+    0 0 0 1px rgba(174,112,255,.16),
+    0 10px 27px rgba(0,0,0,.3),
+    0 0 27px rgba(173,117,255,.3);
+  transform:translateY(-1px);
+}
+body.kb-broker-page .modal-title .mini-logo{
+  padding:6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.15),
+    inset 0 0 18px rgba(174,112,255,.16),
+    0 0 18px rgba(165,108,255,.14);
+}
+
