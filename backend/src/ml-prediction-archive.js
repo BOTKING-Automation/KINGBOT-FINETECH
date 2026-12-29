@@ -237,6 +237,8 @@ export async function ensureMlPredictionArchiveSchema(pool) {
     "  actual_outcome text CHECK (actual_outcome IN ('UP','FLAT','DOWN')),",
     "  outcome_observed_at timestamptz,",
     "  outcome_source text,",
+    "  outcome_bars_sha256 text,",
+    "  outcome_bar_count integer,",
     "  outcome_verified boolean NOT NULL DEFAULT false,",
     "  created_at timestamptz NOT NULL DEFAULT NOW(),",
     "  UNIQUE(model_id, event_id),",
@@ -248,6 +250,85 @@ export async function ensureMlPredictionArchiveSchema(pool) {
     "  CHECK (probability_up + probability_flat + probability_down BETWEEN 0.999 AND 1.001),",
     "  CHECK (outcome_verified = FALSE OR (actual_outcome IS NOT NULL AND outcome_observed_at IS NOT NULL AND outcome_observed_at >= target_end_at AND outcome_source IS NOT NULL AND length(trim(outcome_source)) > 0))",
     ");",
+    "ALTER TABLE " + SCHEMA + ".ml_prediction_archive ADD COLUMN IF NOT EXISTS outcome_bars_sha256 text;",
+    "ALTER TABLE " + SCHEMA + ".ml_prediction_archive ADD COLUMN IF NOT EXISTS outcome_bar_count integer;",
+    "DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'ck_kb_ml_archive_outcome_bar_provenance' AND conrelid = ('" + SCHEMA + ".ml_prediction_archive')::regclass) THEN ALTER TABLE " + SCHEMA + ".ml_prediction_archive ADD CONSTRAINT ck_kb_ml_archive_outcome_bar_provenance CHECK (outcome_verified = FALSE OR (outcome_bars_sha256 ~ '^[0-9a-f]{64}
+    "CREATE INDEX IF NOT EXISTS idx_kb_ml_prediction_archive_event ON " + SCHEMA + ".ml_prediction_archive(symbol,timeframe,regime,target_start_at);",
+    "CREATE INDEX IF NOT EXISTS idx_kb_ml_prediction_archive_unlabelled ON " + SCHEMA + ".ml_prediction_archive(outcome_verified,target_end_at) WHERE outcome_verified = FALSE;",
+    "ALTER TABLE " + SCHEMA + ".ml_prediction_archive ENABLE ROW LEVEL SECURITY;",
+    "REVOKE ALL ON TABLE " + SCHEMA + ".ml_prediction_archive FROM PUBLIC;"
+  ].join("\n");
+  await pool.query(sql);
+}
+
+export async function recordMlPredictionArchive(pool, { forecasts, symbol } = {}) {
+  if (!pool) throw new Error("ML_PREDICTION_ARCHIVE_DATABASE_UNAVAILABLE");
+  const prepared = prepareMlPredictionArchiveRows({ forecasts, symbol });
+  const freshRows = prepared.rows.filter(row =>
+    !RECENT_ARCHIVE_IDS.has(row.prediction_id) && !IN_FLIGHT_ARCHIVE_IDS.has(row.prediction_id)
+  );
+  if (!freshRows.length) {
+    return {
+      attempted: prepared.rows.length,
+      inserted: 0,
+      skippedRecent: prepared.rows.length,
+      excluded: prepared.excluded
+    };
+  }
+
+  for (const row of freshRows) IN_FLIGHT_ARCHIVE_IDS.add(row.prediction_id);
+  const sql = [
+    "INSERT INTO " + SCHEMA + ".ml_prediction_archive (",
+    " prediction_id,event_id,model_id,correlation_group,model_key,feature_version,",
+    " prediction_role,symbol,timeframe,regime,issued_at,model_trained_at,",
+    " training_data_available_through_at,market_as_of_at,market_entry_price,market_atr,target_start_at,target_end_at,",
+    " forward_horizon_bars,label_method,label_atr,label_fallback_atr,",
+    " probability_up,probability_flat,probability_down",
+    ")",
+    "SELECT",
+    " row.prediction_id,row.event_id,row.model_id,row.correlation_group,row.model_key,row.feature_version,",
+    " row.prediction_role,row.symbol,row.timeframe,row.regime,row.issued_at,row.model_trained_at,",
+    " row.training_data_available_through_at,row.market_as_of_at,row.market_entry_price,row.market_atr,row.target_start_at,row.target_end_at,",
+    " row.forward_horizon_bars,row.label_method,row.label_atr,row.label_fallback_atr,",
+    " row.probability_up,row.probability_flat,row.probability_down",
+    "FROM jsonb_to_recordset($1::jsonb) AS row(",
+    " prediction_id text,event_id text,model_id text,correlation_group text,model_key text,feature_version text,",
+    " prediction_role text,symbol text,timeframe text,regime text,issued_at timestamptz,model_trained_at timestamptz,",
+    " training_data_available_through_at timestamptz,market_as_of_at timestamptz,market_entry_price numeric,market_atr numeric,target_start_at timestamptz,",
+    " target_end_at timestamptz,forward_horizon_bars integer,label_method text,label_atr numeric,",
+    " label_fallback_atr numeric,probability_up numeric,probability_flat numeric,probability_down numeric",
+    ")",
+    "ON CONFLICT(model_id,event_id) DO NOTHING",
+    "RETURNING prediction_id"
+  ].join("\n");
+
+  let result;
+  try {
+    result = await pool.query(sql, [JSON.stringify(freshRows)]);
+    for (const row of freshRows) RECENT_ARCHIVE_IDS.add(row.prediction_id);
+    if (RECENT_ARCHIVE_IDS.size > MAX_RECENT_ARCHIVE_IDS) {
+      const removeCount = RECENT_ARCHIVE_IDS.size - 15_000;
+      let removed = 0;
+      for (const key of RECENT_ARCHIVE_IDS) {
+        RECENT_ARCHIVE_IDS.delete(key);
+        removed += 1;
+        if (removed >= removeCount) break;
+      }
+    }
+  } finally {
+    for (const row of freshRows) IN_FLIGHT_ARCHIVE_IDS.delete(row.prediction_id);
+  }
+
+  return {
+    attempted: prepared.rows.length,
+    inserted: Number(result?.rowCount ?? result?.rows?.length ?? 0),
+    skippedRecent: prepared.rows.length - freshRows.length,
+    excluded: prepared.excluded
+  };
+}
+
+// Research telemetry: deliberately isolated from production signal selection and order execution.
+ AND outcome_bar_count = forward_horizon_bars)); END IF; END $;",
     "CREATE INDEX IF NOT EXISTS idx_kb_ml_prediction_archive_event ON " + SCHEMA + ".ml_prediction_archive(symbol,timeframe,regime,target_start_at);",
     "CREATE INDEX IF NOT EXISTS idx_kb_ml_prediction_archive_unlabelled ON " + SCHEMA + ".ml_prediction_archive(outcome_verified,target_end_at) WHERE outcome_verified = FALSE;",
     "ALTER TABLE " + SCHEMA + ".ml_prediction_archive ENABLE ROW LEVEL SECURITY;",
