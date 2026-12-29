@@ -277,20 +277,11 @@ function fmtDate(v){if(!v)return"—";const d=new Date(v);return Number.isNaN(d.
 function money(v){return Number(v||0).toLocaleString("en-US",{maximumFractionDigits:2})}
 function toastMsg(msg,kind){toast.textContent=msg;toast.className="toast show "+(kind||"");setTimeout(()=>toast.className="toast",3500)}
 async function adminApiRequest(path,options={}){
- const fb=window.KINGBOT_FIREBASE;
- if(!fb?.auth?.currentUser||!fb?.getToken)throw new Error("Authentication required.");
- const send=async(force=false)=>{
-   const token=await fb.getToken(force);
-   if(!token)throw new Error("Authentication required.");
-   const headers=new Headers(options.headers||{});
-   headers.set("Accept","application/json");
-   if(options.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");
-   headers.set("Authorization","Bearer "+token);
-   const rawPath=String(path||""); const apiPath=rawPath.startsWith("/api") ? rawPath : "/api"+(rawPath.startsWith("/")?rawPath:"/"+rawPath); return fetch("https://kingbot-fintech-api-etfv.onrender.com"+apiPath,{...options,headers,cache:"no-store"});
- };
- let response=await send(false);
- if(response.status===401)response=await send(true);
- return response;
+ const client=window.KINGBOT_API;
+ if(!client?.request)throw new Error("KINGBOT_API_CLIENT_UNAVAILABLE");
+ // Reuse the shared authenticated API client so localhost/127.0.0.1 admin
+ // pages route to the local Docker API while hosted pages use the Render API.
+ return client.request(path,options);
 }
 async function api(path,options={}){
  const controller=new AbortController();
