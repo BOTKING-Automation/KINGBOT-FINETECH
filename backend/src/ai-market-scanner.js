@@ -8,7 +8,8 @@ import { predictPendingOrderZones } from "./pending-order-model.js";
 import { technicalAnalysisBookContext } from "./technical-analysis-book.js";
 import { WebSocketServer, WebSocket } from "ws";
 import { getBotDefinitions } from "./bot-engines.js";
-import { trainMlStrategyModel, mlSignalServiceStatus, probeMlSignalService } from "./ml-signal-client.js";
+import { trainMlStrategyModel, mlSignalServiceStatus, probeMlSignalService, listMlSignalModels } from "./ml-signal-client.js";
+import { buildMlModelReadiness, summarizeMlTrainingCycle } from "./ml-training-observability.js";
 import { calculateMarketIndicators } from "./worker-market-perception.js";
 
 const DEFAULT_SYMBOLS = ["XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD"];
@@ -17,6 +18,20 @@ const publicGoldPriceFeed = getGoldPriceFeed();
 const publicDerivFeed = getDerivMarketFeed();
 const publicDerivTechnicalCache = new Map();
 const PUBLIC_TECHNICAL_CACHE_MS = Math.max(5000, Number(process.env.KINGBOT_SCANNER_TECHNICAL_CACHE_MS || 15000));
+let aiStrategyTrainingState = {
+  state: "NOT_STARTED",
+  configured: false,
+  running: false,
+  trained: 0,
+  targetModels: 0,
+  botsReady: 0,
+  reports: [],
+  startedAt: null,
+  completedAt: null,
+  nextRunAt: null,
+  durationMs: null,
+  lastError: null
+};
 
 function cleanSymbols(value) {
   const input = Array.isArray(value) ? value : String(value || "").split(",");
@@ -443,9 +458,9 @@ async function fetchPublicDerivQuotes(symbols) {
         ask:quote.ask,
         spread:quote.bid!=null&&quote.ask!=null?quote.ask-quote.bid:null,
         time:quote.time||null,
-        timestamp:quote.epoch!=null?Number(quote.epoch)*1000:Date.now(),
-        available:true,
-        ageMs:Number(quote.ageMs||0),
+        timestamp:quote.epoch!=null&&Number.isFinite(Number(quote.epoch))?Number(quote.epoch)*1000:null,
+        available:Boolean(quote.epoch!=null&&Number.isFinite(Number(quote.epoch))&&Number.isFinite(Number(quote.price))&&Number(quote.price)>0&&Number(quote.ageMs??Infinity)<=5000),
+        ageMs:quote.ageMs==null?null:Number(quote.ageMs),
         source:quote.source||"Deriv public live feed"
       };
     }catch(error){
@@ -976,41 +991,65 @@ async function trainAiStrategyModels(twelveData){
 }
 
 function startAiStrategyModelTraining(twelveData){
-  if(!mlSignalServiceStatus().configured)return;
+  if(!mlSignalServiceStatus().configured){
+    aiStrategyTrainingState={...aiStrategyTrainingState,state:"NOT_CONFIGURED",configured:false,running:false,lastError:"ML_SERVICE_NOT_CONFIGURED"};
+    return;
+  }
   const intervalMs=Math.max(5*60*1000,Number(process.env.KINGBOT_ML_RETRAIN_MS||30*60*1000));
   const retryMs=Math.max(60*1000,Number(process.env.KINGBOT_ML_RETRY_MS||5*60*1000));
   let running=false;
-  let lastTrainingResult=null;
   const run=async()=>{
     if(running)return;
     running=true;
+    const startedAt=Date.now();
+    aiStrategyTrainingState={...aiStrategyTrainingState,state:"RUNNING",configured:true,running:true,startedAt:new Date(startedAt).toISOString(),completedAt:null,nextRunAt:null,lastError:null};
+    let result;
     try{
-      const result=await trainAiStrategyModels(twelveData);
-      lastTrainingResult=result;
+      result=await trainAiStrategyModels(twelveData);
+      const trained=Number(result?.trained||0);
+      const target=Number(result?.targetModels||0);
+      aiStrategyTrainingState={
+        ...result,
+        state:target>0&&trained>=target?"READY":trained>0?"DEGRADED":"FAILED",
+        configured:true,
+        running:false,
+        startedAt:new Date(startedAt).toISOString(),
+        completedAt:new Date().toISOString(),
+        durationMs:Date.now()-startedAt,
+        lastError:result?.reason||null
+      };
       console.log("[KINGBOT ML TRAIN] strategy models:",JSON.stringify(result));
     }catch(error){
-      lastTrainingResult={configured:true,trained:0,reason:String(error?.message||"TRAINING_CYCLE_FAILED").slice(0,180)};
+      result={configured:true,trained:0,targetModels:AI_STRATEGY_BOTS.reduce((n,botId)=>n+trainingTimeframes(botId).length,0),botsReady:0,reports:[],reason:String(error?.message||"TRAINING_CYCLE_FAILED").slice(0,180)};
+      aiStrategyTrainingState={
+        ...result,
+        state:"FAILED",
+        running:false,
+        startedAt:new Date(startedAt).toISOString(),
+        completedAt:new Date().toISOString(),
+        durationMs:Date.now()-startedAt,
+        lastError:result.reason
+      };
       console.warn("[KINGBOT ML TRAIN] cycle failed:",error?.message||error);
     }finally{
       running=false;
     }
-    // A restarted/free-tier ML service can be unavailable during the first
-    // training cycle. Retry quickly when no strategy model was trained instead
-    // of leaving AI execution blocked until the normal 30-minute retrain.
-    const trained = Number(lastTrainingResult?.trained||0);
-    const target = Number(lastTrainingResult?.targetModels||0);
-    if(target>0 && trained<target){
-      const hasRateLimit = (lastTrainingResult?.reports||[]).some(item=>/HTTP_429/.test(String(item?.error||"")));
-      const retryDelay = hasRateLimit
-        ? Math.max(retryMs,Number(process.env.KINGBOT_ML_429_RETRY_MS||10*60*1000))
-        : retryMs;
+    const trained=Number(aiStrategyTrainingState.trained||0);
+    const target=Number(aiStrategyTrainingState.targetModels||0);
+    if(target>0&&trained<target){
+      const hasRateLimit=(aiStrategyTrainingState.reports||[]).some(item=>/HTTP_429/.test(String(item?.error||"")));
+      const retryDelay=hasRateLimit?Math.max(retryMs,Number(process.env.KINGBOT_ML_429_RETRY_MS||10*60*1000)):retryMs;
+      aiStrategyTrainingState.nextRunAt=new Date(Date.now()+retryDelay).toISOString();
       setTimeout(()=>void run(),retryDelay);
+    }else{
+      aiStrategyTrainingState.nextRunAt=new Date(Date.now()+intervalMs).toISOString();
     }
   };
-  setTimeout(()=>void run(),Number(process.env.KINGBOT_ML_INITIAL_TRAIN_DELAY_MS||12000));
+  const initialDelay=Math.max(1000,Number(process.env.KINGBOT_ML_INITIAL_TRAIN_DELAY_MS||12000));
+  aiStrategyTrainingState={...aiStrategyTrainingState,state:"SCHEDULED",configured:true,running:false,nextRunAt:new Date(Date.now()+initialDelay).toISOString()};
+  setTimeout(()=>void run(),initialDelay);
   setInterval(()=>void run(),intervalMs);
 }
-
 function scannerCanonicalSymbol(value) {
   const raw = String(value || "").trim().toUpperCase();
   return raw.startsWith("FRX") ? raw.slice(3) : raw.replace("/", "");
@@ -1614,9 +1653,13 @@ export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, serv
   app.get("/api/ai/market-scanner/status", async (_req,res) => {
     let tvCount=0;
     try { const q=await pool.query("SELECT COUNT(*)::int AS count FROM kingbot_tradingview_snapshots WHERE received_at > NOW() - INTERVAL '10 minutes'"); tvCount=q.rows[0]?.count || 0; } catch {}
-    const mlService = await probeMlSignalService();
+    const [mlService,mlModelCatalog]=await Promise.all([probeMlSignalService(),listMlSignalModels()]);
+    const expectedModelKeys=AI_STRATEGY_BOTS.flatMap(botId=>trainingTimeframes(botId).map(timeframe=>botId+":"+timeframe));
+    const modelReadiness=buildMlModelReadiness(expectedModelKeys,mlModelCatalog.models||[]);
+    const training=summarizeMlTrainingCycle(aiStrategyTrainingState);
     return res.json({
-      ok:true, scanner:"KINGBOT AI MARKET SCANNER", aiReady:true, provider:"KINGBOT_NATIVE",
+      ok:true, scanner:"KINGBOT AI MARKET SCANNER", scannerReady:true,
+      aiReady:Boolean(mlService?.ready&&modelReadiness.ready), provider:"KINGBOT_NATIVE",
       marketData:{
         twelveData:twelveData.status(),
         instrumentCatalog:{
@@ -1636,7 +1679,9 @@ export function registerAiMarketScanner(app, { pool, rateLimit, twelveData, serv
       aiStrategies:{
         stage:"AI_STRATEGIES",
         purpose:"ML_SIGNAL_GENERATION",
-        modelService:mlService
+        modelService:mlService,
+        modelReadiness,
+        training
       },
       tradingViewConnected:tvCount>0, tradingViewSnapshotsLast10m:tvCount, webhookConfigured:Boolean(process.env.TRADINGVIEW_WEBHOOK_SECRET),
       defaultSymbols:DEFAULT_SYMBOLS,
