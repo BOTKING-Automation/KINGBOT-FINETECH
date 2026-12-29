@@ -21,6 +21,7 @@ import { ensureBotRuntimeSchema } from "./bot-runtime.js";
 import { ensureGlobalRiskSchema, getGlobalRiskState, globalExecutionGate, recordWorkerHeartbeat } from "./global-risk.js";
 import { ensureAdaptiveIntelligenceSchema, recordAdaptiveDecision, settleAdaptiveDecision } from "./adaptive-intelligence.js";
 import { ensureMlArtifactsSchema } from "./ml-artifacts.js";
+import { ensureMlPredictionArchiveSchema, recordMlPredictionArchive } from "./ml-prediction-archive.js";
 
 const { Pool } = pg;
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: databaseSslOptions(process.env.DATABASE_URL) }) : null;
@@ -49,6 +50,7 @@ async function ensureWorkerSchema(){
   await ensureGlobalRiskSchema(pool);
   await ensureAdaptiveIntelligenceSchema(pool);
   await ensureMlArtifactsSchema(pool);
+  await ensureMlPredictionArchiveSchema(pool);
   // Normalize historical access failures that were incorrectly persisted as engine errors.
   await pool.query("UPDATE kingbot_bot_runtime SET state='STOPPED',updated_at=NOW() WHERE state='ERROR' AND last_error='SUBSCRIPTION_NOT_ACTIVE'");
   await pool.query("CREATE TABLE IF NOT EXISTS kingbot_account_risk_state (user_id UUID NOT NULL REFERENCES kingbot_users(id) ON DELETE CASCADE,provider TEXT NOT NULL,account_id TEXT NOT NULL,baseline_date DATE NOT NULL,day_start_equity NUMERIC NOT NULL,peak_equity NUMERIC NOT NULL,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(user_id,provider,account_id))");
@@ -1163,6 +1165,15 @@ async function execute(row){
     mlStatus:aiStrategySignal?.mlStatus||null,
     source:aiStrategySignal?.source||null
   });
+
+  // Archive raw, timestamped model forecasts independently of trade approval.
+  // The write is asynchronous and cannot delay or authorize an order.
+  void recordMlPredictionArchive(pool,{
+    forecasts:aiStrategySignal?.mlTimeframes,
+    symbol:aiMarket.symbol
+  }).then(archive=>{
+    if(archive?.inserted)trace("ML_FORECASTS_ARCHIVED",{attempted:archive.attempted,inserted:archive.inserted});
+  }).catch(error=>console.warn("[KINGBOT ML ARCHIVE] write failed:",error?.message||error));
 
   let adaptiveExecutionDecision=null;
   const adaptiveExecutionEligible=Boolean(
