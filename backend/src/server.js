@@ -14,6 +14,7 @@ import { createBotEngineRouter, ensureBotEngineSchema } from "./bot-engines.js";
 import { UserBrokerManager } from "./user-broker-manager.js";
 import { DerivTraderClient } from "./deriv-trader-client.js";
 import { getDerivMarketFeed } from "./deriv-market-feed.js";
+import { getMarketFeedTelemetry } from "./market-feed-telemetry.js";
 import { PartnerManager } from "./partner-manager.js";
 import { requireUser, requireRecentAuth } from "./subscriptions.js";
 import { isAdminEmail } from "./admin-access.js";
@@ -213,6 +214,7 @@ app.get("/api/market-data/status", (_req,res)=>{
     providers:marketDataFabric.providerStatus(),
     streams:{deriv:getDerivMarketFeed().status(),twelveData:twelveData.status()},
     freshnessPolicy:{maxQuoteAgeMs:5000,sourceTimestampRequired:true,executionAuthority:"BROKER_ADAPTER_ONLY"},
+    telemetry:getMarketFeedTelemetry(),
     capabilities:marketDataFabric.capabilities()
   });
 });
