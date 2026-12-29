@@ -529,7 +529,7 @@ export function createSubscriptionRouter({pool,broker}) {
     const client=await pool.connect();
     try {
       await client.query("BEGIN");
-      const q=await client.query("SELECT id,user_id,plan_id,selected_bot_id,billing_months,status,payment_method,provider_status FROM kingbot_payments WHERE id=$1 FOR UPDATE",[String(req.params.id||"")]);
+      const q=await client.query("SELECT id,user_id,plan_id,amount_kes,selected_bot_id,billing_months,status,payment_method,provider_status FROM kingbot_payments WHERE id=$1 FOR UPDATE",[String(req.params.id||"")]);
       if(!q.rowCount){await client.query("ROLLBACK");return res.status(404).json({ok:false,error:"Payment not found."});}
       const p=q.rows[0]; if(p.status!=="pending"){await client.query("ROLLBACK");return res.status(409).json({ok:false,error:"Payment has already been reviewed."});}
       if(String(p.payment_method||"").toUpperCase()==="PAYSTACK" && String(p.provider_status||"").toLowerCase()!=="success"){
