@@ -348,7 +348,6 @@ export function createSubscriptionRouter({pool,broker}) {
         return item?.Value??null;
       };
       const receipt=valueOf("MpesaReceiptNumber");
-      const callbackAmount=Number(valueOf("Amount"));
       const callbackPhone=valueOf("PhoneNumber");
       const q=await pool.query(
         "SELECT id,user_id,amount_kes,payer_phone,merchant_request_id,status FROM kingbot_payments WHERE checkout_request_id=$1 LIMIT 1",
@@ -372,7 +371,7 @@ export function createSubscriptionRouter({pool,broker}) {
         });
         const mismatch=!validation.verified;
         await pool.query(
-          "UPDATE kingbot_payments SET status='pending',stk_status=$2,stk_result_code='0',stk_result_desc=$3,mpesa_receipt=$4,stk_completed_at=NOW(),merchant_request_id=COALESCE($5,merchant_request_id),reviewer_note=CASE WHEN $2='COMPLETED' THEN NULL ELSE 'STK callback metadata is missing or does not match the payment; verify with M-Pesa before approval' END WHERE id=$1",
+          "UPDATE kingbot_payments SET status='pending',stk_status=$2,stk_result_code='0',stk_result_desc=$3,mpesa_receipt=$4,stk_completed_at=NOW(),merchant_request_id=COALESCE(merchant_request_id,$5),reviewer_note=CASE WHEN $2='COMPLETED' THEN NULL ELSE 'STK callback metadata is missing or does not match the payment; verify with M-Pesa before approval' END WHERE id=$1",
           [payment.id,mismatch?"MISMATCH":"COMPLETED",resultDesc,receipt?String(receipt).slice(0,40):null,merchantId||null]
         );
         await pool.query(
