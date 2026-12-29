@@ -180,4 +180,7 @@ test("creates an isolated private archive schema", async () => {
   assert.match(statement, /ENABLE ROW LEVEL SECURITY/);
   assert.match(statement, /REVOKE ALL ON TABLE kingbot_private\.ml_prediction_archive FROM PUBLIC/);
   assert.match(statement, /UNIQUE\(model_id, event_id\)/);
+  assert.match(statement, /outcome_bars_sha256 text/);
+  assert.match(statement, /outcome_bar_count integer/);
+  assert.match(statement, /ADD COLUMN IF NOT EXISTS outcome_bars_sha256/);
 });
