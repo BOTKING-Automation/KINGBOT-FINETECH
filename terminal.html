@@ -2288,6 +2288,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
       }
       if(Array.isArray(payload?.positions))renderPositions(payload.positions);
       if(Array.isArray(payload?.orders))renderOrders(payload.orders);
+      if(payload?.quote)renderLiveQuote(payload.quote);
       state.live.lastSnapshotAt=Date.now();state.live.lastSnapshotLatencyMs=Number(payload?.latencyMs);state.live.events++;$("itTapeEvent").textContent="SNAPSHOT #"+state.live.events;itPush("SNAPSHOT",(Array.isArray(payload?.positions)?payload.positions.length:0)+" positions · broker "+(payload?.latencyMs??"—")+"ms");
       $("syncAccountState").textContent="LIVE";
       $("syncAccountState").className="sync-state live";

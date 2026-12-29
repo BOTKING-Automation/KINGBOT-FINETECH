@@ -1,6 +1,9 @@
 /**
- * Terminal live SSE stream — REAL newlines required for EventSource parsing
+ * Terminal live SSE stream — REAL newlines required for EventSource parsing.
+ * Deriv prices are forwarded directly from the shared native WebSocket tick feed.
  */
+import { getDerivMarketFeed } from "./deriv-market-feed.js";
+
 export function registerTerminalLive(app, { requireUser, pool, broker, firstFinite }) {
   app.get("/api/terminal/live", async (req, res) => {
     const user = await requireUser(pool, req, res);
@@ -32,15 +35,80 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
 
     const symbol = String(req.query?.symbol || "").trim();
     const streamStartedAt = Date.now();
+    let sending = false;
+    let directQuoteActive = false;
+    let quoteSubscriptionAttempted = false;
+    let unsubscribeQuote = null;
+
+    const writeQuote = tick => {
+      if (closed) return;
+      const price = Number(tick?.price);
+      if (!Number.isFinite(price) || price <= 0) return;
+      const receivedAt = Number(tick?.receivedAt) || Date.now();
+      const epoch = Number(tick?.epoch);
+      writeSse("quote", {
+        quote: {
+          symbol: symbol || tick?.symbol || null,
+          brokerSymbol: tick?.brokerSymbol || tick?.symbol || null,
+          bid: firstFinite(tick?.bid, price),
+          ask: firstFinite(tick?.ask, price),
+          price,
+          time: tick?.time || (Number.isFinite(epoch) && epoch > 0 ? new Date(epoch * 1000).toISOString() : new Date(receivedAt).toISOString()),
+          epoch: Number.isFinite(epoch) ? epoch : null,
+          ageMs: Math.max(0, Date.now() - receivedAt),
+          source: "DERIV NATIVE WEBSOCKET",
+          provider: "deriv",
+          serverReceivedAt: new Date().toISOString()
+        }
+      });
+    };
 
     const send = async () => {
-      if (closed) return;
+      if (closed || sending) return;
+      sending = true;
       try {
         const mapping = await broker.getMapping(user.id);
         if (!mapping) {
           writeSse("error", { ok: false, error: "BROKER_NOT_CONNECTED" });
           return;
         }
+        const isDeriv = String(mapping.provider || "").toLowerCase() === "deriv";
+        if (isDeriv && symbol && !quoteSubscriptionAttempted) {
+          quoteSubscriptionAttempted = true;
+          try {
+            const feed = getDerivMarketFeed();
+            unsubscribeQuote = await feed.onTick(symbol, writeQuote);
+            directQuoteActive = true;
+            writeSse("status", {
+              state: "CONNECTED",
+              provider: "deriv-native-websocket",
+              symbol,
+              generatedAt: new Date().toISOString()
+            });
+            try {
+              const initialQuote = await feed.getQuote(symbol, { maxAgeMs: 5000, timeoutMs: 5000 });
+              if (initialQuote) writeQuote(initialQuote);
+            } catch (quoteError) {
+              writeSse("status", {
+                state: "CONNECTED",
+                provider: "deriv-native-websocket",
+                symbol,
+                reason: "WAITING_FOR_NEXT_TICK",
+                detail: String(quoteError?.message || "INITIAL_TICK_NOT_YET_AVAILABLE").slice(0, 140)
+              });
+            }
+          } catch (feedError) {
+            quoteSubscriptionAttempted = false;
+            directQuoteActive = false;
+            writeSse("status", {
+              state: "DEGRADED",
+              provider: "deriv-native-websocket",
+              symbol,
+              reason: String(feedError?.message || "DERIV_TICK_STREAM_UNAVAILABLE").slice(0, 180)
+            });
+          }
+        }
+
         let entry;
         try {
           entry = await broker.connectionFor(user.id);
@@ -57,7 +125,7 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
           entry?.api?.getAccount ? entry.api.getAccount() : Promise.resolve({ data: entry?.accountInfo || {} }),
           entry?.api?.getPositions ? entry.api.getPositions() : Promise.resolve({ data: [] }),
           entry?.api?.getOrders ? entry.api.getOrders() : Promise.resolve({ data: [] }),
-          symbol && entry?.api?.getQuote ? entry.api.getQuote(symbol) : Promise.resolve(null),
+          symbol && entry?.api?.getQuote && !directQuoteActive ? entry.api.getQuote(symbol) : Promise.resolve(null),
         ]);
 
         if (accountResult.status !== "fulfilled") {
@@ -158,6 +226,8 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
           ok: false,
           error: String(error?.message || "STREAM_ERROR").slice(0, 200),
         });
+      } finally {
+        sending = false;
       }
     };
 
@@ -169,11 +239,13 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
       }
       writeHeartbeat();
       send().catch(() => {});
-    }, 1500);
+    }, 3000);
 
     req.on("close", () => {
       clearInterval(timer);
       closed = true;
+      try { unsubscribeQuote?.(); } catch {}
+      unsubscribeQuote = null;
     });
   });
 }
