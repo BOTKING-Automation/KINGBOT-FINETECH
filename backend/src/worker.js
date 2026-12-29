@@ -13,6 +13,7 @@ import { getAiStrategySignal, warmAiStrategySignal, routeAiSignalToEngine, aiExe
 import { recordMlFeedback } from "./ml-signal-client.js";
 import { authorizeOrder, normalizeRiskSettings } from "./risk-engine.js";
 import { submitJournaledOrder } from "./order-submission.js";
+import { validateBrokerExecutionQuote } from "./broker-quote-contract.js";
 import { calculateLadderV8Indicators, ladderRungLot, brokerLadderLots, normalizeLot, ladderLockStepPrice, ladderLockPrice, updateVelocitySamples, velocityPoints, withinLadderSession, ladderBasketRisk, LADDER_V8_DEFAULTS } from "./ladder-v8.js";
 import { ensureAuthSchema } from "./auth.js";
 import { ensureSubscriptionSchema, expireStaleSubscriptions } from "./subscriptions.js";
@@ -26,13 +27,6 @@ import { ensureMlArtifactsSchema } from "./ml-artifacts.js";
 const { Pool } = pg;
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: databaseSslOptions(process.env.DATABASE_URL) }) : null;
 const broker = new UserBrokerManager({pool});
-
-function brokerQuoteTimestampMs(value) {
-  const numeric = Number(value);
-  if (Number.isFinite(numeric) && numeric > 0) return numeric < 1e12 ? numeric * 1000 : numeric;
-  const parsed = Date.parse(String(value || ""));
-  return Number.isFinite(parsed) ? parsed : null;
-}
 
 async function submitJournaledBrokerOrder(journalId, submit, preflight = async () => {}) {
   return submitJournaledOrder({
@@ -1104,11 +1098,10 @@ async function execute(row){
 
   const quote=(await broker.getQuote(config.symbol,userId)).data||{};
   trace("QUOTE_READY",{symbol:config.symbol,quoteFresh:Boolean(quote.fresh),ageMs:Number(quote.ageMs||0)});
-  const bid=Number(quote.bid),ask=Number(quote.ask);
-  const quoteTime=brokerQuoteTimestampMs(quote.sourceTimestamp??quote.time??quote.timestamp);
-  const quoteAgeMs=Number.isFinite(quoteTime)?Date.now()-quoteTime:Infinity;
-  if(!Number.isFinite(bid)||!Number.isFinite(ask)||bid<=0||ask<bid)throw new Error("INVALID_BROKER_QUOTE");
-  if(!Number.isFinite(quoteTime)||quoteAgeMs<0||quoteAgeMs>s.staleDataMs)throw new Error(quoteAgeMs<0?"FUTURE_DATED_BROKER_QUOTE":"STALE_BROKER_QUOTE");
+  const quoteValidation=validateBrokerExecutionQuote(quote,{maxAgeMs:s.staleDataMs});
+  if(!quoteValidation.ok)throw new Error(quoteValidation.reason);
+  Object.assign(quote,quoteValidation.quote);
+  const bid=quote.bid,ask=quote.ask,quoteAgeMs=quote.ageMs;
 
   const executionTimeframe=String(config.timeframe||getBotDefinitions()[botId]?.timeframeProfile?.execution||"5m");
   const multiTimeframe=await getMultiTimeframeContext(userId,config.symbol,botId,executionTimeframe);
