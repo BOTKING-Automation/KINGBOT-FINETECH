@@ -1,7 +1,8 @@
 import { getGoldPriceFeed } from "./gold-price-feed.js";
 import { getDerivMarketFeed } from "./deriv-market-feed.js";
 
-const DEFAULT_FRESHNESS_MS = Math.max(15000, Number(process.env.KINGBOT_MARKET_DATA_MAX_AGE_MS || 120000));
+// Source timestamps are mandatory; cap configurable ages so old polling snapshots cannot masquerade as live.
+const DEFAULT_FRESHNESS_MS = Math.min(10000, Math.max(1000, Number(process.env.KINGBOT_MARKET_DATA_MAX_AGE_MS || 5000)));
 const REQUEST_TIMEOUT_MS = Math.max(1000, Number(process.env.KINGBOT_MARKET_DATA_TIMEOUT_MS || 4500));
 
 const CRYPTO_QUOTES = {
@@ -26,13 +27,14 @@ const GOLD_API_SYMBOLS = new Set(["XAUUSD", "XAGUSD"]);
 const MAJOR_FOREX = /^[A-Z]{6}$/;
 
 const SOURCE_ORDER = {
-  metals: ["gold-api", "twelve-data", "deriv"],
-  forex: ["twelve-data", "massive", "deriv"],
+  // Persistent streams lead wherever supported; REST/snapshot vendors remain explicit fallbacks.
+  metals: ["deriv", "twelve-data", "gold-api"],
+  forex: ["deriv", "twelve-data", "massive"],
   crypto: ["binance", "twelve-data", "massive"],
   stocks: ["massive", "twelve-data"],
-  indices: ["massive", "twelve-data", "deriv"],
-  commodities: ["massive", "twelve-data", "deriv"],
-  unknown: ["twelve-data", "massive", "deriv"]
+  indices: ["deriv", "massive", "twelve-data"],
+  commodities: ["deriv", "massive", "twelve-data"],
+  unknown: ["deriv", "twelve-data", "massive"]
 };
 
 function finite(value) {
@@ -72,21 +74,35 @@ export function classifyMarketSymbol(symbol) {
 }
 
 function timestampMs(value) {
-  const n = finite(value);
-  if (n === null) return null;
-  return n > 1e15 ? n / 1e6 : n;
+  if (value instanceof Date) return Number.isFinite(value.getTime()) ? value.getTime() : null;
+  const numeric = finite(value);
+  if (numeric !== null) return numeric > 1e15 ? numeric / 1e6 : numeric;
+  if (typeof value === "string" && value.trim()) {
+    const parsed = Date.parse(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
 }
 
-function normalizeQuote({ symbol, category, price, bid = null, ask = null, change = null, volume = null, high = null, low = null, timestamp = null, source, provider, freshnessMaxAgeMs = DEFAULT_FRESHNESS_MS, raw = null }) {
+function normalizeQuote({ symbol, category, price, bid = null, ask = null, change = null, volume = null, high = null, low = null, timestamp = null, source, provider, quoteMode = null, freshnessMaxAgeMs = DEFAULT_FRESHNESS_MS, raw = null }) {
   const normalized = normalizeMarketSymbol(symbol);
-  const ts = timestampMs(timestamp) || Date.now();
-  const age = Math.max(0, Date.now() - ts);
-  const fresh = age <= freshnessMaxAgeMs && Number.isFinite(Number(price)) && Number(price) > 0;
+  const ts = timestampMs(timestamp);
+  const hasSourceTimestamp = ts !== null && ts > 0;
+  const age = hasSourceTimestamp ? Math.max(0, Date.now() - ts) : null;
+  const priceValue = finite(price);
+  const mode = String(quoteMode || (
+    provider === "deriv" || (provider === "twelve-data" && /websocket/i.test(String(source || "")))
+      ? "LIVE_WEBSOCKET"
+      : "REFERENCE_SNAPSHOT"
+  )).toUpperCase();
+  const requestedAge = finite(freshnessMaxAgeMs);
+  const maxAge = Math.min(DEFAULT_FRESHNESS_MS, Math.max(1000, requestedAge === null ? DEFAULT_FRESHNESS_MS : requestedAge));
+  const fresh = hasSourceTimestamp && age <= maxAge && priceValue !== null && priceValue > 0;
 
   return {
     symbol: normalized,
     category,
-    price: finite(price),
+    price: priceValue,
     bid: finite(bid),
     ask: finite(ask),
     spread: finite(bid) !== null && finite(ask) !== null ? finite(ask) - finite(bid) : null,
@@ -94,14 +110,15 @@ function normalizeQuote({ symbol, category, price, bid = null, ask = null, chang
     volume: finite(volume),
     high: finite(high),
     low: finite(low),
-    timestamp: new Date(ts).toISOString(),
+    timestamp: hasSourceTimestamp ? new Date(ts).toISOString() : null,
     ageMs: age,
-    freshnessMaxAgeMs,
+    freshnessMaxAgeMs: maxAge,
     available: fresh,
-    verified: fresh,
+    verified: fresh && ["LIVE_WEBSOCKET", "LIVE_SNAPSHOT"].includes(mode),
+    quoteMode: mode,
+    quality: !hasSourceTimestamp ? "TIMESTAMP_MISSING" : fresh ? "FRESH" : "STALE",
     source,
     provider,
-    quality: fresh ? "VERIFIED" : "STALE",
     executionAuthorized: false,
     executionAuthority: "NONE",
     raw: raw || undefined
@@ -155,7 +172,7 @@ async function readGoldApi(symbol, goldFeed) {
 async function readBinance(symbol) {
   const ticker = cryptoTicker(symbol);
   const payload = await fetchJson("https://api.binance.com/api/v3/ticker/24hr?symbol=" + encodeURIComponent(ticker), { timeoutMs: REQUEST_TIMEOUT_MS });
-  const timestamp = finite(payload?.closeTime) || Date.now();
+  const timestamp = finite(payload?.closeTime);
   const price = finite(payload?.lastPrice);
   if (!(price > 0)) throw new Error("BINANCE_QUOTE_EMPTY");
   return {
@@ -167,21 +184,20 @@ async function readBinance(symbol) {
     high: finite(payload?.highPrice),
     low: finite(payload?.lowPrice),
     source: "Binance public spot ticker",
-    provider: "binance"
+    provider: "binance",
+    quoteMode: "REFERENCE_SNAPSHOT"
   };
 }
 
 async function readTwelveData(symbol, twelveData) {
   if (!twelveData?.enabled) throw new Error("TWELVE_DATA_NOT_CONFIGURED");
-  const rows = await twelveData.latestQuotes([symbol], { allowRestFallback: true, restTimeoutMs: 1800 });
+  const rows = await twelveData.latestQuotes([symbol], { allowRestFallback: false });
   const quote = rows.find(row => normalizeMarketSymbol(row?.symbol) === normalizeMarketSymbol(symbol) && row?.available);
   if (!quote || !(Number(quote.price) > 0)) throw new Error("TWELVE_DATA_QUOTE_UNAVAILABLE");
-  return {
-    ...quote,
-    symbol,
-    timestamp: quote.timestamp || Date.now(),
-    provider: "twelve-data"
-  };
+  if (quote.quoteMode !== "LIVE_WEBSOCKET" || quote.timestamp === null || !Number.isFinite(Number(quote.timestamp))) {
+    throw new Error("TWELVE_DATA_LIVE_TICK_NOT_VERIFIED");
+  }
+  return { ...quote, symbol, timestamp: quote.timestamp, provider: "twelve-data", quoteMode: "LIVE_WEBSOCKET" };
 }
 
 async function readMassive(symbol, category, apiKey) {
@@ -235,7 +251,8 @@ async function readMassive(symbol, category, apiKey) {
     low: finite(day?.l),
     timestamp,
     source: "Massive market snapshot",
-    provider: "massive"
+    provider: "massive",
+    quoteMode: "REFERENCE_SNAPSHOT"
   };
 }
 
@@ -248,9 +265,10 @@ async function readDeriv(symbol, derivFeed) {
     price: quote.price,
     bid: quote.bid,
     ask: quote.ask,
-    timestamp: finite(quote.epoch) !== null ? Number(quote.epoch) * 1000 : Date.now(),
+    timestamp: finite(quote.epoch) !== null ? Number(quote.epoch) * 1000 : null,
     source: quote.source || "Deriv public live feed",
-    provider: "deriv"
+    provider: "deriv",
+    quoteMode: String(quote.source || "").includes("snapshot") ? "LIVE_SNAPSHOT" : "LIVE_WEBSOCKET"
   };
 }
 
@@ -308,11 +326,8 @@ export class MarketDataFabric {
           symbol,
           category,
           ...raw,
-          freshnessMaxAgeMs: Number(raw?.freshnessMaxAgeMs) || (
-            raw?.provider === "gold-api.com" || provider === "gold-api"
-              ? Number(process.env.KINGBOT_GOLDPRICE_MAX_AGE_MS || 120000)
-              : DEFAULT_FRESHNESS_MS
-          )
+          // Use the strict live-feed age ceiling for every source; older reference data is not "live".
+          freshnessMaxAgeMs: DEFAULT_FRESHNESS_MS
         });
 
         if (quote.available) {

@@ -17,33 +17,19 @@ test("classifies core market families", () => {
   assert.equal(classifyMarketSymbol("AAPL"), "stocks");
 });
 
-test("uses direct gold provider before fallback providers", async () => {
+test("prefers the persistent Deriv stream for XAUUSD over the Gold API reference", async () => {
   const fabric = new MarketDataFabric({
-    goldFeed: {
-      async getQuote() {
-        return {
-          symbol: "XAUUSD",
-          price: 4142.25,
-          timestamp: Date.now(),
-          available: true,
-          verified: true,
-          source: "test-gold",
-          provider: "gold-api.com"
-        };
-      }
-    },
+    goldFeed: { async getQuote() { return { symbol: "XAUUSD", price: 4142.25, timestamp: Date.now(), available: true, source: "test-gold", provider: "gold-api.com" }; } },
     twelveData: { enabled: false },
-    derivFeed: {
-      async getQuote() {
-        throw new Error("DERIV_SHOULD_NOT_BE_USED");
-      }
-    }
+    derivFeed: { async getQuote() { return { symbol: "XAUUSD", price: 4143.50, bid: 4143.40, ask: 4143.60, epoch: Math.floor(Date.now() / 1000), source: "deriv-shared-live-feed" }; } }
   });
 
   const quote = await fabric.getQuote("XAUUSD");
   assert.equal(quote.ok, true);
   assert.equal(quote.symbol, "XAUUSD");
-  assert.equal(quote.provider, "gold-api.com");
+  assert.equal(quote.provider, "deriv");
+  assert.equal(quote.quoteMode, "LIVE_WEBSOCKET");
+  assert.equal(quote.verified, true);
   assert.equal(quote.fallbackUsed, false);
   assert.equal(quote.executionAuthorized, false);
 });
@@ -92,6 +78,32 @@ test("fails closed when no provider returns a fresh quote", async () => {
   assert.equal(quote.executionAuthority, "NONE");
   assert.ok(Array.isArray(quote.failures));
   assert.ok(quote.failures.length >= 2);
+});
+
+test("does not invent a current timestamp when a provider omits source time", async () => {
+  const fabric = new MarketDataFabric({
+    goldFeed: { async getQuote() { return { symbol: "XAUUSD", price: 4142.25, available: true, source: "untimed-test", provider: "gold-api.com" }; } },
+    twelveData: { enabled: false },
+    derivFeed: { async getQuote() { throw new Error("NO_DERIV"); } }
+  });
+  const quote = await fabric.getQuote("XAUUSD");
+  assert.equal(quote.ok, false);
+  assert.equal(quote.available, false);
+  assert.equal(quote.verified, false);
+  assert.equal(quote.timestamp, null);
+  assert.ok(quote.failures.some(item => item.error === "STALE_QUOTE"));
+});
+
+test("does not use Twelve Data REST fallback as a WebSocket live quote", async () => {
+  let optionsSeen = null;
+  const fabric = new MarketDataFabric({
+    goldFeed: { async getQuote() { throw new Error("NO_GOLD"); } },
+    twelveData: { enabled: true, async latestQuotes(_symbols, options) { optionsSeen = options; return [{ symbol: "EURUSD", price: 1.08, timestamp: Date.now(), available: true, quoteMode: "REFERENCE_SNAPSHOT" }]; } },
+    derivFeed: { async getQuote() { throw new Error("NO_DERIV"); } }
+  });
+  const quote = await fabric.getQuote("EURUSD");
+  assert.deepEqual(optionsSeen, { allowRestFallback: false });
+  assert.equal(quote.ok, false);
 });
 
 test("snapshot exposes provider and verification counts", async () => {

@@ -114,9 +114,10 @@ export class TwelveDataFeed {
           ask: finite(data?.ask),
           spread: finite(data?.bid) !== null && finite(data?.ask) !== null ? finite(data?.ask) - finite(data?.bid) : null,
           volume: finite(data?.day_volume ?? data?.volume),
-          timestamp: finite(data?.timestamp) ? Number(data.timestamp) * 1000 : Date.now(),
+          timestamp: finite(data?.timestamp) !== null ? Number(data.timestamp) * 1000 : null,
           source: "Twelve Data WebSocket",
-          available: true,
+          quoteMode: "LIVE_WEBSOCKET",
+          available: finite(data?.timestamp) !== null,
           receivedAt: Date.now()
         };
         this.last.set(symbol, quote);
@@ -238,10 +239,11 @@ export class TwelveDataFeed {
           bid,
           ask,
           spread: bid !== null && ask !== null ? ask - bid : null,
-          timestamp: finite(data?.timestamp) ? Number(data.timestamp) * 1000 : Date.now(),
+          timestamp: finite(data?.timestamp) !== null ? Number(data.timestamp) * 1000 : null,
           time: data?.datetime || null,
           source: "Twelve Data REST quote",
-          available: true
+          quoteMode: "REFERENCE_SNAPSHOT",
+          available: finite(data?.timestamp) !== null
         };
       } catch (error) {
         return {
@@ -439,17 +441,18 @@ export class TwelveDataFeed {
     return () => this.quoteListeners.delete(listener);
   }
 
-  quotes(symbols) {
+  quotes(symbols, { maxAgeMs = 5000 } = {}) {
     return symbols.map(symbol => {
       const tdSymbol = normalizeSymbol(symbol);
       const quote = this.last.get(tdSymbol);
       if (!quote) return {
-        symbol: kingbotSymbol(tdSymbol),
-        twelveDataSymbol: tdSymbol,
-        available: false,
-        source: "Twelve Data WebSocket"
+        symbol: kingbotSymbol(tdSymbol), twelveDataSymbol: tdSymbol, available: false,
+        quoteMode: "LIVE_WEBSOCKET", ageMs: null, source: "Twelve Data WebSocket"
       };
-      return { ...quote, available: true };
+      const timestamp = finite(quote.timestamp);
+      const ageMs = timestamp === null ? null : Math.max(0, Date.now() - timestamp);
+      const fresh = timestamp !== null && ageMs <= Math.max(1000, Number(maxAgeMs) || 5000);
+      return { ...quote, ageMs, available: fresh, quoteMode: "LIVE_WEBSOCKET", quality: fresh ? "FRESH" : (timestamp === null ? "TIMESTAMP_MISSING" : "STALE") };
     });
   }
 
@@ -460,7 +463,9 @@ export class TwelveDataFeed {
       source: "Twelve Data WebSocket",
       subscribedSymbols: this.symbols.map(kingbotSymbol),
       lastMessageAt: this.lastMessageAt ? new Date(this.lastMessageAt).toISOString() : null,
-      quoteCount: this.last.size
+      quoteCount: this.last.size,
+      freshQuoteCount: this.quotes(this.symbols.map(kingbotSymbol)).filter(q => q.available).length,
+      staleQuoteCount: this.quotes(this.symbols.map(kingbotSymbol)).filter(q => !q.available && this.last.has(normalizeSymbol(q.symbol))).length
     };
   }
 
