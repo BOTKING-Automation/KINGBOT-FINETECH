@@ -1230,7 +1230,7 @@ async function execute(row){
       const sampleList=ladderVelocityBuffers.get(velocityKey)||[];
       const velocity=velocityPoints(sampleList,spec.point,ladderCfg);
       if(state?.active){
-        const managed=await executeLadderV8DerivManage({userId,botId,config,s,account,quote,positions,ind,spec,state,velocity,riskAllowed:risk.allowed});
+        const managed=await executeLadderV8DerivManage({userId,botId,config,s,account,quote,positions,ind,spec,state,velocity,riskAllowed:risk.allowed&&openingReconciled});
         const v8d={contractType:state.deriv_contract_type||null,multiplier:state.deriv_multiplier||null,contractsTracked:managed.state?.positionIds?.length||0,rungsOpened:managed.state?.rungsOpened||0,lockLevel:managed.state?.lockLevel||0,lockedProfit:Number(managed.state?.lastLockPrice||0),velocityPoints:managed.velocity??velocity,ema20:ind.emaFast,ema50:ind.emaSlow,adx14:ind.adx,rsi14:ind.rsi};
         const signalPayload={signal:analysis.signal,score:analysis.score,threshold:analysis.threshold,action:managed.action,executionMode:s.executionMode,strategy:botId,tradePlan:null,riskAllowed:risk.allowed,analysisReason:analysis.reason,riskReason:risk.reason||risk.blockedReasons,v8:v8d,updatedAt:new Date().toISOString()};
         await pool.query("UPDATE kingbot_bot_runtime SET last_signal=$3,last_run_at=NOW(),last_error=NULL,updated_at=NOW() WHERE user_id=$1 AND bot_id=$2",[userId,botId,JSON.stringify(signalPayload)]);
@@ -1241,7 +1241,7 @@ async function execute(row){
       const derivBroker=String(status.broker||"").toLowerCase()==="deriv";
       const spreadPoints=spec.point>0?spread/spec.point:Infinity;
       const spreadOk=derivBroker||spreadPoints<=ladderCfg.maxSpreadPoints;
-      if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&spreadOk&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
+      if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&openingReconciled&&spreadOk&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
         try{
           const start=await executeLadderV8DerivStart({userId,botId,config,s,account,quote,ind,positions,spec,velocity,decisionId:adaptiveExecutionDecision?.decisionId||null});
           action=start.action;started=start.state;startDetails=start.details||null;
@@ -1269,7 +1269,7 @@ async function execute(row){
     const spreadPoints=spread/spec.point;
     const spreadOk=Number.isFinite(spreadPoints)&&spreadPoints<=ladderCfg.maxSpreadPoints;
     if(state?.active){
-      const managed=await executeLadderV8Manage({userId,botId,config,s,account,quote,positions,ind,spec,state,velocity,riskAllowed:risk.allowed&&spreadOk});
+      const managed=await executeLadderV8Manage({userId,botId,config,s,account,quote,positions,ind,spec,state,velocity,riskAllowed:risk.allowed&&openingReconciled&&spreadOk});
       const signalPayload={
         signal:analysis.signal,score:analysis.score,threshold:analysis.threshold,action:managed.action,executionMode:s.executionMode,strategy:botId,
         tradePlan:null,riskAllowed:risk.allowed,analysisReason:analysis.reason,riskReason:risk.reason||risk.blockedReasons,
@@ -1284,7 +1284,7 @@ async function execute(row){
     }
     let action="NO_ACTION";
     let started=null;
-    if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&spreadOk&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
+    if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&openingReconciled&&spreadOk&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
       const start=await executeLadderV8Start({userId,botId,config,s,account,quote,ind,positions,spec,velocity,decisionId:adaptiveExecutionDecision?.decisionId||null});
       action=start.action;started=start.state;
     }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&!spreadOk)action="V8_SPREAD_FILTER_BLOCKED";
@@ -1304,7 +1304,7 @@ async function execute(row){
 
   let action="NO_ACTION",order=null,tradePlan=null;
   if(brokerName==="deriv"){
-    if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&aiExecutionGateEnabled()&&aiTradeGate?.confirm){
+    if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&openingReconciled&&aiExecutionGateEnabled()&&aiTradeGate?.confirm){
       const side=analysis.signal==="LONG_CANDIDATE"?"BUY":"SELL";
       tradePlan=getTradePlan(botId,{symbol:config.symbol,timeframe:executionTimeframe,price:(bid+ask)/2,entryPrice:side==="BUY"?ask:bid,atr:ind.atr},side);
       if(!tradePlan.ok)throw new Error(tradePlan.reason||"TRADE_PLAN_UNAVAILABLE");
@@ -1333,7 +1333,7 @@ async function execute(row){
       }
     }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&!risk.allowed)action="RISK_BLOCKED";
     else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&aiExecutionGateEnabled()&&!aiTradeGate?.confirm)action=aiTradeGate?.status||"AI_STRATEGY_CONFIRMATION_BLOCKED";
-  }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
+  }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&openingReconciled&&(!aiExecutionGateEnabled()||aiTradeGate?.confirm)){
     const side=analysis.signal==="LONG_CANDIDATE"?"BUY":"SELL";
     const specResult=await broker.getSymbolSpecification(config.symbol,userId); const spec=specResult?.data??specResult??{};
     const tickSize=Number(spec.tickSize),minVolume=Number(spec.minVolume),maxVolume=Number(spec.maxVolume),volumeStep=Number(spec.volumeStep),point=Number(spec.point),stopsLevel=Number(spec.stopsLevel);
