@@ -1473,6 +1473,21 @@
 
     async function loadMe(){
       try{
+        // Resolve Firebase persistence before reading the protected account ledger.
+        const sessionState=await window.KINGBOT_SESSION?.check?.({force:true});
+        if(sessionState && (sessionState.authenticated!==true || sessionState.user?.verified!==true)){
+          const returnTo=encodeURIComponent(location.pathname+location.search+location.hash);
+          const destination=sessionState.authenticated===true
+            ? "verify.html?return="+returnTo
+            : "access-stable.html?return="+returnTo+"#signin";
+          const action=sessionState.authenticated===true?"Verify email":"Sign in";
+          accountStatus.innerHTML='<span style="color:var(--gold2);font-weight:800">SIGN-IN REQUIRED</span> · '+action+' to view your subscription and account history. <a href="'+esc(destination)+'">'+action+'</a>.';
+          const accessState=document.getElementById("accessState");
+          accessState.className="access-state waiting";
+          accessState.textContent="● AUTHENTICATION REQUIRED — sign in to load subscription status.";
+          history.innerHTML='<div class="empty">Sign in to view your payment history.</div>';
+          return;
+        }
         const response=await window.KINGBOT_API.request("/api/subscription/me");
         const data=await response.json().catch(()=>({}));
 
@@ -1541,8 +1556,19 @@
           : '<div class="empty">No payment submissions recorded yet.</div>';
 
       }catch(error){
-        accountStatus.textContent=error.message||"Subscription data unavailable.";
-        history.innerHTML='<div class="empty">Payment history is unavailable.</div>';
+        const message=String(error?.message||"Subscription data unavailable.");
+        if(/Authentication required|Email verification is required|Invalid Firebase authentication token/i.test(message)){
+          const returnTo=encodeURIComponent(location.pathname+location.search+location.hash);
+          const destination="access-stable.html?return="+returnTo+"#signin";
+          accountStatus.innerHTML='<span style="color:var(--gold2);font-weight:800">SESSION EXPIRED</span> · Sign in again to securely reload account history. <a href="'+esc(destination)+'">Sign in</a>.';
+          const accessState=document.getElementById("accessState");
+          accessState.className="access-state waiting";
+          accessState.textContent="● SIGN-IN REQUIRED — your account session must be refreshed.";
+          history.innerHTML='<div class="empty">Sign in again to securely load your payment history.</div>';
+          return;
+        }
+        accountStatus.textContent=message;
+        history.innerHTML='<div class="empty">Payment history is temporarily unavailable. Refresh the page to retry.</div>';
       }
     }
 
