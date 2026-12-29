@@ -4,6 +4,7 @@
  */
 import { getDerivMarketFeed } from "./deriv-market-feed.js";
 import { normalizeMarketReferenceTick } from "./market-quote-contract.js";
+import { recordMarketFeedTick } from "./market-feed-telemetry.js";
 
 export function registerTerminalLive(app, { requireUser, pool, broker, firstFinite, twelveData = null, derivFeed = getDerivMarketFeed() }) {
   app.get("/api/terminal/live", async (req, res) => {
@@ -50,6 +51,7 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
       const normalized = normalizeMarketReferenceTick(tick, { symbol, maxAgeMs: 5000 });
       if (!normalized.ok) return;
       const quote = normalized.quote;
+      recordMarketFeedTick(quote);
       writeSse("quote", { quote });
       if (!marketReferenceLiveAnnounced) {
         marketReferenceLiveAnnounced = true;
