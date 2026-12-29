@@ -239,11 +239,11 @@ export class TwelveDataFeed {
           bid,
           ask,
           spread: bid !== null && ask !== null ? ask - bid : null,
-          timestamp: finite(data?.timestamp) !== null ? Number(data.timestamp) * 1000 : null,
+          timestamp: data?.timestamp !== null && data?.timestamp !== undefined && finite(data?.timestamp) !== null ? Number(data.timestamp) * 1000 : null,
           time: data?.datetime || null,
           source: "Twelve Data REST quote",
           quoteMode: "REFERENCE_SNAPSHOT",
-          available: finite(data?.timestamp) !== null
+          available: data?.timestamp !== null && data?.timestamp !== undefined && finite(data?.timestamp) !== null
         };
       } catch (error) {
         return {

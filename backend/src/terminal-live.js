@@ -53,6 +53,30 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
       }
     };
 
+    const startMarketReferenceSubscription = async () => {
+      if (!symbol || quoteSubscriptionAttempted || closed) return;
+      quoteSubscriptionAttempted = true;
+      let derivError = null;
+      try {
+        unsubscribeQuote = await derivFeed.onTick(symbol, tick => writeQuote({ ...tick, provider: "deriv" }));
+        writeSse("status", { state: "SUBSCRIBED", provider: "deriv-public-websocket", symbol, quoteRole: "MARKET_REFERENCE", executionAuthorized: false, generatedAt: new Date().toISOString() });
+        return;
+      } catch (feedError) { derivError = feedError; }
+      const subscribed = new Set(twelveData?.status?.().subscribedSymbols || []);
+      const key = String(symbol).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const supported = [...subscribed].some(value => String(value).toUpperCase().replace(/[^A-Z0-9]/g, "") === key);
+      if (supported && typeof twelveData?.onQuote === "function") {
+        unsubscribeQuote = twelveData.onQuote(tick => {
+          const tickKey = String(tick?.symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (tickKey === key) writeQuote({ ...tick, provider: "twelve-data" });
+        });
+        writeSse("status", { state: "SUBSCRIBED", provider: "twelve-data-websocket", symbol, quoteRole: "MARKET_REFERENCE", executionAuthorized: false, generatedAt: new Date().toISOString() });
+        return;
+      }
+      quoteSubscriptionAttempted = false;
+      writeSse("status", { state: "DEGRADED", provider: "market-reference", symbol, reason: String(derivError?.message || "NO_STREAM_PROVIDER_FOR_SYMBOL").slice(0, 180) });
+    };
+
     const send = async () => {
       if (closed || sending) return;
       sending = true;
@@ -62,28 +86,10 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
           writeSse("error", { ok: false, error: "BROKER_NOT_CONNECTED" });
           return;
         }
-        if (symbol && !quoteSubscriptionAttempted) {
-          quoteSubscriptionAttempted = true;
-          let derivError = null;
-          try {
-            unsubscribeQuote = await derivFeed.onTick(symbol, tick => writeQuote({ ...tick, provider: "deriv" }));
-            writeSse("status", { state: "SUBSCRIBED", provider: "deriv-public-websocket", symbol, quoteRole: "MARKET_REFERENCE", executionAuthorized: false, generatedAt: new Date().toISOString() });
-          } catch (feedError) {
-            derivError = feedError;
-            const subscribed = new Set(twelveData?.status?.().subscribedSymbols || []);
-            const key = String(symbol).toUpperCase().replace(/[^A-Z0-9]/g, "");
-            const supported = [...subscribed].some(value => String(value).toUpperCase().replace(/[^A-Z0-9]/g, "") === key);
-            if (supported && typeof twelveData?.onQuote === "function") {
-              unsubscribeQuote = twelveData.onQuote(tick => {
-                const tickKey = String(tick?.symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-                if (tickKey === key) writeQuote({ ...tick, provider: "twelve-data" });
-              });
-              writeSse("status", { state: "SUBSCRIBED", provider: "twelve-data-websocket", symbol, quoteRole: "MARKET_REFERENCE", executionAuthorized: false, generatedAt: new Date().toISOString() });
-            } else {
-              writeSse("status", { state: "DEGRADED", provider: "market-reference", symbol, reason: String(derivError?.message || "NO_STREAM_PROVIDER_FOR_SYMBOL").slice(0, 180) });
-            }
-          }
-        }
+        if (symbol && !quoteSubscriptionAttempted) startMarketReferenceSubscription().catch(error => {
+          quoteSubscriptionAttempted = false;
+          writeSse("status", { state: "DEGRADED", provider: "market-reference", symbol, reason: String(error?.message || "MARKET_STREAM_SUBSCRIPTION_FAILED").slice(0, 180) });
+        });
 
         let entry;
         try {

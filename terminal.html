@@ -1947,7 +1947,8 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
   function renderItHeartbeat(){
     const live=state.live;
     const now=Date.now();
-    const quoteAge=live.lastQuoteAt?Math.max(0,now-live.lastQuoteAt):null;
+    const sourceQuoteAge=Number(state.quote?.data?.ageMs);
+    const quoteAge=live.lastQuoteAt?Math.max(0,now-live.lastQuoteAt)+(Number.isFinite(sourceQuoteAge)?Math.max(0,sourceQuoteAge):0):null;
     const snapshotAge=live.lastSnapshotAt?Math.max(0,now-live.lastSnapshotAt):null;
     const quoteClass=quoteAge===null?"warn":quoteAge<=750?"good":quoteAge<=2500?"warn":"bad";
     const snapshotClass=snapshotAge===null?"warn":snapshotAge<=1600?"good":snapshotAge<=3500?"warn":"bad";
@@ -1961,11 +1962,11 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     itBar("itQuoteBar",quoteAge);
     itBar("itAccountBar",snapshotAge);
     itBar("itPositionBar",snapshotAge);
-    const connected=Boolean(live.running);
-    itSet("itStream",connected?"ONLINE":"OFFLINE",connected?"good":"bad");
-    $("itStreamSub").textContent=connected?"authenticated event stream":"waiting for reconnect";
+    const connected=Boolean(live.running),marketFresh=hasFreshMarketQuote();
+    itSet("itStream",connected?(marketFresh?"LIVE":"WAITING"):"OFFLINE",connected?(marketFresh?"good":"warn"):"bad");
+    $("itStreamSub").textContent=connected?(marketFresh?"timestamped market-reference ticks":"transport open · waiting for fresh tick"):"waiting for reconnect";
     $("itSocketState").textContent=connected?"CONNECTED":"DISCONNECTED";
-    $("itBusState").textContent=connected?"LIVE BUS":"RECONNECTING";
+    $("itBusState").textContent=connected?(marketFresh?"MARKET TICKS":"WAITING FOR TICKS"):"RECONNECTING";
     $("itDiagState").textContent=connected?"MONITORING":"DEGRADED";
     $("itBeat").textContent="ONLINE";
     $("itBeatSub").textContent="browser event loop healthy";

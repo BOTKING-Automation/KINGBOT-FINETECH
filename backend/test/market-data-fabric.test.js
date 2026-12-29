@@ -34,7 +34,7 @@ test("prefers the persistent Deriv stream for XAUUSD over the Gold API reference
   assert.equal(quote.executionAuthorized, false);
 });
 
-test("records failed primary providers and falls back to Deriv", async () => {
+test("uses Deriv as the primary live stream when Twelve Data is not configured", async () => {
   const fabric = new MarketDataFabric({
     twelveData: { enabled: false },
     derivFeed: {
@@ -55,8 +55,9 @@ test("records failed primary providers and falls back to Deriv", async () => {
   assert.equal(quote.ok, true);
   assert.equal(quote.symbol, "EURUSD");
   assert.equal(quote.provider, "deriv");
-  assert.equal(quote.fallbackUsed, true);
-  assert.ok(quote.failedProviders.some(item => item.provider === "twelve-data"));
+  assert.equal(quote.quoteMode, "LIVE_WEBSOCKET");
+  assert.equal(quote.fallbackUsed, false);
+  assert.deepEqual(quote.failedProviders, []);
 });
 
 test("fails closed when no provider returns a fresh quote", async () => {
