@@ -886,7 +886,7 @@ export async function ensureSubscriptionSchema(pool){
       LOOP
         EXECUTE format('ALTER TABLE kingbot_bot_entitlements DROP CONSTRAINT %I',legacy_constraint.conname);
       END LOOP;
-    END
+    END;
     $kb$;
   `);
   await pool.query("CREATE INDEX IF NOT EXISTS idx_kb_bot_entitlements_subscription ON kingbot_bot_entitlements(user_id,bot_id,subscription_id)");
