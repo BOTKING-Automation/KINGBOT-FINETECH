@@ -532,6 +532,11 @@ export function createSubscriptionRouter({pool,broker}) {
       const q=await client.query("SELECT id,user_id,plan_id,amount_kes,selected_bot_id,billing_months,status,payment_method,provider_status FROM kingbot_payments WHERE id=$1 FOR UPDATE",[String(req.params.id||"")]);
       if(!q.rowCount){await client.query("ROLLBACK");return res.status(404).json({ok:false,error:"Payment not found."});}
       const p=q.rows[0]; if(p.status!=="pending"){await client.query("ROLLBACK");return res.status(409).json({ok:false,error:"Payment has already been reviewed."});}
+      const amountKes=Number(p.amount_kes);
+      if(!Number.isFinite(amountKes)||amountKes<=0){
+        await client.query("ROLLBACK");
+        return res.status(409).json({ok:false,error:"PAYMENT_AMOUNT_INVALID",message:"The payment amount is missing or invalid. No subscription or ledger entry was created."});
+      }
       if(String(p.payment_method||"").toUpperCase()==="PAYSTACK" && String(p.provider_status||"").toLowerCase()!=="success"){
         await client.query("ROLLBACK");
         return res.status(409).json({ok:false,error:"PAYSTACK_PAYMENT_NOT_VERIFIED",message:"This Paystack payment cannot grant access until the server confirms its successful transaction."});
@@ -546,7 +551,7 @@ export function createSubscriptionRouter({pool,broker}) {
       const s=await client.query("INSERT INTO kingbot_subscriptions(user_id,plan_id,status,started_at,expires_at,approved_at,approved_by,payment_id) VALUES($1,$2,'active',NOW(),NOW()+($3::int * INTERVAL '1 month'),NOW(),$4,$5) RETURNING id,plan_id,status,started_at,expires_at",[p.user_id,p.plan_id,billingMonths,a.email,p.id]);
       await client.query("UPDATE kingbot_bot_entitlements SET active=FALSE WHERE user_id=$1",[p.user_id]);
       for(const bot of grantedBots) await client.query("INSERT INTO kingbot_bot_entitlements(user_id,bot_id,subscription_id,active) VALUES($1,$2,$3,TRUE)",[p.user_id,bot,s.rows[0].id]);
-      await appendCommercialLedger(client,{userId:p.user_id,entryType:"SUBSCRIPTION_SALE",direction:"CREDIT",currency:"KES",amount:p.amount_kes,referenceType:"PAYMENT",referenceId:String(p.id),metadata:{subscriptionId:s.rows[0].id,planId:p.plan_id,grantedBots,billingMonths}});
+      await appendCommercialLedger(client,{userId:p.user_id,entryType:"SUBSCRIPTION_SALE",direction:"CREDIT",currency:"KES",amount:amountKes,referenceType:"PAYMENT",referenceId:String(p.id),metadata:{subscriptionId:s.rows[0].id,planId:p.plan_id,grantedBots,billingMonths}});
       await client.query("INSERT INTO kingbot_audit_log(user_id,event_type,metadata) VALUES($1,'PAYMENT_APPROVED',$2::jsonb)",[p.user_id,JSON.stringify({paymentId:p.id,subscriptionId:s.rows[0].id,planId:p.plan_id,selectedBotId:p.selected_bot_id||null,grantedBots,billingMonths,approvedBy:a.email})]);
       await client.query("COMMIT");
       res.json({ok:true,subscription:s.rows[0],billingMonths,grantedBots:grantedBots.map(x=>BOT_NAMES[x])});
