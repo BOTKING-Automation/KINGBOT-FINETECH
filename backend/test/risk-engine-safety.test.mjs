@@ -14,21 +14,23 @@ const safeMarket = {
   consecutiveLosses: 0
 };
 
-test("blocks risk authorization when market-data age is missing", () => {
-  const result = evaluateRisk({ ...safeMarket, dataAgeMs: undefined });
-  assert.equal(result.allowed, false);
-  assert.ok(result.blockedReasons.includes("STALE_MARKET_DATA"));
+test("blocks risk authorization when market-data age is missing or null", () => {
+  for (const dataAgeMs of [undefined, null, ""]) {
+    const result = evaluateRisk({ ...safeMarket, dataAgeMs });
+    assert.equal(result.allowed, false);
+    assert.ok(result.blockedReasons.includes("STALE_MARKET_DATA"));
+  }
 });
 
 test("blocks the spread gate when ATR is missing or invalid", () => {
-  const result = evaluateRisk({ ...safeMarket, atr: undefined });
+  const result = evaluateRisk({ ...safeMarket, atr: null });
   assert.equal(result.allowed, false);
   assert.ok(result.blockedReasons.includes("SPREAD_DATA_UNAVAILABLE"));
   assert.ok(result.blockedReasons.includes("SPREAD_FILTER"));
 });
 
 test("blocks negative or non-finite spread measurements", () => {
-  for (const spread of [-0.1, Infinity, undefined]) {
+  for (const spread of [-0.1, Infinity, undefined, null, ""]) {
     const result = evaluateRisk({ ...safeMarket, spread });
     assert.equal(result.allowed, false);
     assert.ok(result.blockedReasons.includes("SPREAD_DATA_UNAVAILABLE"));
