@@ -462,9 +462,8 @@ async function reconcileBrokerState(userId,status,positions){
   const unverified=[];
   for(const row of journal.rows){
     const refs=orderExecutionIds(row.broker_result);
-    const ageMs=Math.max(0,Date.now()-new Date(row.created_at).getTime());
     if(!refs.length){
-      if(row.status==="SUBMISSION_UNKNOWN"||row.status==="SUBMITTED"||(row.status==="PENDING"&&ageMs>30000)){
+      if(row.status==="SUBMISSION_UNKNOWN"||row.status==="SUBMITTED"||row.status==="PENDING"){
         unverified.push({clientId:row.client_id,botId:row.bot_id,symbol:row.symbol,status:row.status,reason:"BROKER_REFERENCE_NOT_PERSISTED"});
       }
       continue;
