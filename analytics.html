@@ -1,2533 +1,756 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>KINGBOT — Institutional Analytics OS</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
-
- <link rel="stylesheet" href="system/platform.css">  
-    
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<style>
-:root{
-    --bg:#02040a;
-    --bg2:#050916;
-    --panel:rgba(8,13,27,.82);
-    --panel2:rgba(12,19,38,.92);
-
-    --gold:#ffc84a;
-    --gold2:#ff9f1a;
-
-    --cyan:#19e6ff;
-    --blue:#4787ff;
-    --violet:#9b5cff;
-    --pink:#ff4fd8;
-
-    --green:#23f7a3;
-    --red:#ff4d6d;
-    --orange:#ff7a18;
-
-    --text:#f4f7ff;
-    --muted:#8792ad;
-    --muted2:#56627c;
-
-    --border:rgba(255,255,255,.08);
-    --border2:rgba(25,230,255,.16);
-
-    --radius:20px;
-    --shadow:0 24px 70px rgba(0,0,0,.42);
-}
-
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-html{
-    scroll-behavior:auto;
-    overscroll-behavior:none;
-    background:#02040a;
-}
-
-body{
-    overscroll-behavior:none;
-
-    min-height:100vh;
-    color:var(--text);
-    background:
-        radial-gradient(circle at 8% 8%,rgba(25,230,255,.09),transparent 25%),
-        radial-gradient(circle at 88% 12%,rgba(155,92,255,.10),transparent 25%),
-        radial-gradient(circle at 52% 90%,rgba(255,200,74,.06),transparent 30%),
-        var(--bg);
-    font-family:Inter,system-ui,sans-serif;
-    overflow-x:hidden;
-}
-
-/* GRID */
-body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    z-index:-2;
-    background-image:
-        linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
-    background-size:42px 42px;
-    mask-image:linear-gradient(to bottom,black,transparent 90%);
-}
-
-/* AMBIENT LIGHT */
-body::after{
-    content:"";
-    position:fixed;
-    width:650px;
-    height:650px;
-    top:-280px;
-    right:-180px;
-    border-radius:50%;
-    background:radial-gradient(circle,rgba(25,230,255,.10),transparent 68%);
-    filter:blur(25px);
-    pointer-events:none;
-    z-index:-1;
-}
-
-/* SCROLLBAR */
-::-webkit-scrollbar{
-    width:7px;
-}
-
-::-webkit-scrollbar-track{
-    background:#02040a;
-}
-
-::-webkit-scrollbar-thumb{
-    background:linear-gradient(var(--cyan),var(--violet));
-    border-radius:20px;
-}
-
-/* TOPBAR */
-.topbar{
-    position:sticky;
-    top:0;
-    z-index:100;
-    height:76px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 28px;
-    border-bottom:1px solid rgba(255,255,255,.07);
-    background:rgba(2,4,10,.78);
-    backdrop-filter:blur(22px);
-}
-
-.brand{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    min-width:220px;
-}
-
-.brand-mark{
-    width:42px;
-    height:42px;
-    border-radius:13px;
-    display:grid;
-    place-items:center;
-    font-family:Orbitron,sans-serif;
-    font-weight:800;
-    color:#05070c;
-    background:linear-gradient(135deg,var(--gold),var(--cyan));
-    box-shadow:
-        0 0 24px rgba(255,200,74,.20),
-        0 0 35px rgba(25,230,255,.14);
-}
-
-.brand-text strong{
-    display:block;
-    font-family:Orbitron,sans-serif;
-    font-size:14px;
-    letter-spacing:1.5px;
-}
-
-.brand-text span{
-    display:block;
-    margin-top:3px;
-    color:var(--muted);
-    font-size:10px;
-    letter-spacing:1.7px;
-    text-transform:uppercase;
-}
-
-.nav{
-    display:flex;
-    align-items:center;
-    gap:5px;
-}
-
-.nav a{
-    color:#aab4c9;
-    text-decoration:none;
-    font-size:13px;
-    font-weight:600;
-    padding:11px 13px;
-    border-radius:11px;
-    transition:.25s;
-}
-
-.nav a:hover,
-.nav a.active{
-    color:#fff;
-    background:rgba(255,255,255,.055);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
-}
-
-.top-status{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    min-width:220px;
-    justify-content:flex-end;
-}
-
-.status-pill{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding:9px 12px;
-    border:1px solid rgba(35,247,163,.17);
-    border-radius:999px;
-    background:rgba(35,247,163,.055);
-    color:#bafee2;
-    font-size:11px;
-    font-family:"JetBrains Mono",monospace;
-}
-
-.dot{
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:var(--green);
-    box-shadow:0 0 12px var(--green);
-}
-
-/* PAGE */
-.page{
-    width:min(1680px,calc(100% - 40px));
-    margin:0 auto;
-    padding:32px 0 70px;
-}
-
-/* HERO */
-.hero{
-    position:relative;
-    padding:28px;
-    margin-bottom:20px;
-    overflow:hidden;
-    border:1px solid var(--border);
-    border-radius:25px;
-    background:
-        linear-gradient(120deg,rgba(255,200,74,.035),rgba(25,230,255,.025),rgba(155,92,255,.035)),
-        var(--panel);
-    box-shadow:var(--shadow);
-}
-
-.hero::before{
-    content:"";
-    position:absolute;
-    width:480px;
-    height:480px;
-    top:-320px;
-    right:-100px;
-    border-radius:50%;
-    background:radial-gradient(circle,rgba(25,230,255,.13),transparent 70%);
-}
-
-.hero-grid{
-    position:relative;
-    z-index:2;
-    display:grid;
-    grid-template-columns:1fr auto;
-    gap:25px;
-    align-items:center;
-}
-
-.eyebrow{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    color:var(--cyan);
-    font-family:"JetBrains Mono",monospace;
-    font-size:10px;
-    letter-spacing:2px;
-    text-transform:uppercase;
-    margin-bottom:13px;
-}
-
-.hero h1{
-    font-family:Orbitron,sans-serif;
-    font-size:clamp(26px,4vw,46px);
-    line-height:1.08;
-    letter-spacing:-1px;
-}
-
-.gradient-text{
-    background:linear-gradient(90deg,var(--gold),var(--cyan),var(--violet),var(--pink));
-    -webkit-background-clip:text;
-    color:transparent;
-}
-
-.hero p{
-    max-width:780px;
-    margin-top:13px;
-    color:#8f9ab3;
-    line-height:1.65;
-    font-size:14px;
-}
-
-.hero-actions{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    justify-content:flex-end;
-}
-
-.btn{
-    border:1px solid rgba(255,255,255,.09);
-    color:#fff;
-    background:rgba(255,255,255,.04);
-    padding:12px 15px;
-    border-radius:12px;
-    font-weight:700;
-    font-size:12px;
-    cursor:pointer;
-    transition:.25s;
-}
-
-.btn:hover{
-    transform:translateY(-2px);
-    border-color:rgba(25,230,255,.3);
-    box-shadow:0 10px 30px rgba(0,0,0,.25);
-}
-
-.btn.primary{
-    color:#05070c;
-    border:0;
-    background:linear-gradient(135deg,var(--gold),var(--gold2));
-    box-shadow:0 0 25px rgba(255,200,74,.13);
-}
-
-/* CONTROL BAR */
-.controls{
-    display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:10px;
-    padding:13px;
-    margin-bottom:18px;
-    border:1px solid var(--border);
-    border-radius:18px;
-    background:rgba(7,11,23,.78);
-    backdrop-filter:blur(18px);
-}
-
-.control{
-    min-width:0;
-}
-
-.control label{
-    display:block;
-    margin:0 0 6px 3px;
-    color:var(--muted2);
-    font-size:9px;
-    letter-spacing:1.5px;
-    text-transform:uppercase;
-    font-family:"JetBrains Mono",monospace;
-}
-
-.control select,
-.control input{
-    width:100%;
-    height:39px;
-    color:#e9edfa;
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:10px;
-    outline:none;
-    padding:0 10px;
-    background:#080d1a;
-    font-size:11px;
-}
-
-.control select:focus,
-.control input:focus{
-    border-color:rgba(25,230,255,.35);
-}
-
-/* KPI GRID */
-.kpis{
-    display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:12px;
-    margin-bottom:18px;
-}
-
-.card{
-    position:relative;
-    overflow:hidden;
-    border:1px solid var(--border);
-    border-radius:18px;
-    background:linear-gradient(145deg,rgba(11,17,33,.92),rgba(5,9,19,.92));
-    box-shadow:0 16px 45px rgba(0,0,0,.25);
-}
-
-.edge{
-    position:absolute;
-    inset:-1px;
-    border-radius:inherit;
-    pointer-events:none;
-    opacity:.6;
-    background:conic-gradient(
-        from 0deg,
-        transparent 0deg,
-        transparent 250deg,
-        var(--cyan) 285deg,
-        var(--violet) 310deg,
-        var(--gold) 335deg,
-        transparent 355deg
-    );
-    mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-    -webkit-mask:
-        linear-gradient(#000 0 0) content-box,
-        linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;
-    mask-composite:exclude;
-    padding:1px;
-    animation:spinEdge 7s linear infinite;
-}
-
-@keyframes spinEdge{
-    to{transform:rotate(360deg)}
-}
-
-.kpi{
-    padding:18px;
-}
-
-.kpi-top{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    color:#78849e;
-    font-size:10px;
-    letter-spacing:1px;
-    text-transform:uppercase;
-}
-
-.kpi-icon{
-    width:27px;
-    height:27px;
-    display:grid;
-    place-items:center;
-    border-radius:8px;
-    background:rgba(255,255,255,.045);
-    color:var(--cyan);
-    font-size:13px;
-}
-
-.kpi-value{
-    margin-top:17px;
-    font-family:"JetBrains Mono",monospace;
-    font-size:23px;
-    font-weight:700;
-    letter-spacing:-1px;
-}
-
-.kpi-sub{
-    margin-top:7px;
-    font-size:10px;
-    color:var(--muted2);
-}
-
-.unavailable{
-    color:#69748c;
-}
-
-.mini-line{
-    height:3px;
-    width:100%;
-    margin-top:16px;
-    border-radius:5px;
-    background:linear-gradient(90deg,var(--cyan),var(--violet),transparent);
-    opacity:.55;
-}
-
-/* MAIN GRID */
-.main-grid{
-    display:grid;
-    grid-template-columns:minmax(0,2fr) minmax(310px,1fr);
-    gap:18px;
-    margin-bottom:18px;
-}
-
-.panel{
-    padding:19px;
-}
-
-.panel-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:15px;
-    margin-bottom:18px;
-}
-
-.panel-title{
-    font-family:Orbitron,sans-serif;
-    font-size:13px;
-    letter-spacing:.8px;
-}
-
-.panel-sub{
-    margin-top:5px;
-    color:var(--muted2);
-    font-size:10px;
-}
-
-.panel-tools{
-    display:flex;
-    align-items:center;
-    gap:7px;
-}
-
-.tag{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:7px 9px;
-    border-radius:8px;
-    background:rgba(255,255,255,.035);
-    border:1px solid rgba(255,255,255,.06);
-    color:#9ca7bd;
-    font-size:9px;
-    font-family:"JetBrains Mono",monospace;
-}
-
-.tag.live{
-    color:#9effd3;
-    border-color:rgba(35,247,163,.14);
-    background:rgba(35,247,163,.045);
-}
-
-/* CHART */
-.chart-wrap{
-    position:relative;
-    height:390px;
-}
-
-.chart-overlay{
-    position:absolute;
-    left:15px;
-    top:13px;
-    z-index:3;
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-}
-
-.chart-legend{
-    position:absolute;
-    right:10px;
-    bottom:5px;
-    display:flex;
-    gap:15px;
-    font-size:9px;
-    color:var(--muted2);
-    font-family:"JetBrains Mono",monospace;
-}
-
-/* SIDE RISK */
-.risk-stack{
-    display:grid;
-    gap:12px;
-}
-
-.risk-item{
-    padding:14px;
-    border-radius:13px;
-    border:1px solid rgba(255,255,255,.055);
-    background:rgba(255,255,255,.025);
-}
-
-.risk-line{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:9px;
-}
-
-.risk-name{
-    font-size:11px;
-    color:#aab4c8;
-}
-
-.risk-value{
-    font-family:"JetBrains Mono",monospace;
-    font-size:10px;
-    color:#78849d;
-}
-
-.progress{
-    height:7px;
-    border-radius:99px;
-    overflow:hidden;
-    background:#11182a;
-}
-
-.progress span{
-    display:block;
-    width:0%;
-    height:100%;
-    border-radius:99px;
-    background:linear-gradient(90deg,var(--cyan),var(--violet));
-    box-shadow:0 0 14px rgba(25,230,255,.25);
-}
-
-.risk-note{
-    padding:14px;
-    border-radius:13px;
-    border:1px solid rgba(255,200,74,.12);
-    background:rgba(255,200,74,.035);
-    color:#9c957d;
-    font-size:10px;
-    line-height:1.6;
-}
-
-/* SECTION GRID */
-.section-grid{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:18px;
-    margin-bottom:18px;
-}
-
-/* STRATEGY TABLE */
-.table-wrap{
-    overflow-x:auto;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    min-width:720px;
-}
-
-th{
-    color:#606c84;
-    font-size:9px;
-    text-align:left;
-    text-transform:uppercase;
-    letter-spacing:1.2px;
-    font-family:"JetBrains Mono",monospace;
-    font-weight:500;
-    padding:11px 10px;
-    border-bottom:1px solid rgba(255,255,255,.055);
-}
-
-td{
-    padding:13px 10px;
-    border-bottom:1px solid rgba(255,255,255,.035);
-    font-size:11px;
-    color:#aeb8cb;
-}
-
-tr:hover td{
-    background:rgba(255,255,255,.018);
-}
-
-.strategy{
-    display:flex;
-    align-items:center;
-    gap:9px;
-    color:#e7ebf5;
-    font-weight:700;
-}
-
-.strategy-dot{
-    width:8px;
-    height:8px;
-    border-radius:50%;
-    background:var(--cyan);
-    box-shadow:0 0 12px var(--cyan);
-}
-
-.waiting{
-    color:#69748a;
-    font-family:"JetBrains Mono",monospace;
-    font-size:10px;
-}
-
-.status{
-    display:inline-flex;
-    padding:5px 7px;
-    border-radius:7px;
-    font-size:8px;
-    text-transform:uppercase;
-    letter-spacing:.8px;
-}
-
-.status.wait{
-    color:#8e99ae;
-    background:rgba(255,255,255,.045);
-}
-
-.status.ready{
-    color:#a4ffe0;
-    background:rgba(35,247,163,.055);
-}
-
-/* MATRIX */
-.matrix{
-    display:grid;
-    grid-template-columns:repeat(6,1fr);
-    gap:3px;
-    margin-top:7px;
-}
-
-.matrix-cell{
-    min-height:45px;
-    display:grid;
-    place-items:center;
-    border-radius:5px;
-    font-size:8px;
-    font-family:"JetBrains Mono",monospace;
-    color:#79859d;
-    background:rgba(255,255,255,.025);
-}
-
-.matrix-label{
-    color:#8d98ad;
-    font-weight:600;
-}
-
-.matrix-cell.positive{
-    background:rgba(35,247,163,.09);
-    color:#80e9c0;
-}
-
-.matrix-cell.negative{
-    background:rgba(255,77,109,.09);
-    color:#f28a9e;
-}
-
-.matrix-cell.neutral{
-    background:rgba(25,230,255,.06);
-    color:#79cbd5;
-}
-
-/* DISTRIBUTION */
-.distribution{
-    height:250px;
-}
-
-/* EXPOSURE */
-.exposure-list{
-    display:grid;
-    gap:10px;
-}
-
-.exposure-row{
-    display:grid;
-    grid-template-columns:100px 1fr 55px;
-    gap:10px;
-    align-items:center;
-}
-
-.exposure-name{
-    color:#a9b3c7;
-    font-size:10px;
-    font-family:"JetBrains Mono",monospace;
-}
-
-.exposure-bar{
-    height:9px;
-    border-radius:20px;
-    background:#11182a;
-    overflow:hidden;
-}
-
-.exposure-bar span{
-    display:block;
-    width:0%;
-    height:100%;
-    background:linear-gradient(90deg,var(--violet),var(--pink));
-}
-
-.exposure-value{
-    text-align:right;
-    color:#707c94;
-    font-size:9px;
-}
-
-/* AI */
-.ai-panel{
-    background:
-        radial-gradient(circle at 95% 0%,rgba(155,92,255,.10),transparent 30%),
-        radial-gradient(circle at 0% 100%,rgba(25,230,255,.07),transparent 30%),
-        var(--panel);
-}
-
-.ai-head{
-    display:flex;
-    align-items:center;
-    gap:12px;
-}
-
-.ai-core{
-    width:42px;
-    height:42px;
-    border-radius:13px;
-    display:grid;
-    place-items:center;
-    color:#05070c;
-    font-family:Orbitron,sans-serif;
-    font-weight:800;
-    background:linear-gradient(135deg,var(--cyan),var(--violet));
-    box-shadow:0 0 25px rgba(25,230,255,.16);
-}
-
-.ai-status{
-    color:#8c98ae;
-    font-size:10px;
-}
-
-.ai-insight{
-    margin-top:17px;
-    padding:16px;
-    border-radius:14px;
-    border:1px solid rgba(25,230,255,.11);
-    background:rgba(25,230,255,.035);
-}
-
-.ai-insight strong{
-    display:block;
-    color:#d9fbff;
-    font-size:11px;
-    margin-bottom:7px;
-}
-
-.ai-insight p{
-    color:#77839b;
-    font-size:10px;
-    line-height:1.7;
-}
-
-.ai-signals{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:8px;
-    margin-top:12px;
-}
-
-.ai-signal{
-    padding:11px;
-    border-radius:10px;
-    background:rgba(255,255,255,.025);
-    border:1px solid rgba(255,255,255,.05);
-}
-
-.ai-signal span{
-    display:block;
-    color:#606b82;
-    font-size:8px;
-    text-transform:uppercase;
-    letter-spacing:1px;
-}
-
-.ai-signal b{
-    display:block;
-    margin-top:7px;
-    font-family:"JetBrains Mono",monospace;
-    font-size:10px;
-    color:#8e99ad;
-}
-
-/* EXECUTION */
-.exec-grid{
-    display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:10px;
-}
-
-.exec-card{
-    padding:15px;
-    border-radius:13px;
-    border:1px solid rgba(255,255,255,.055);
-    background:rgba(255,255,255,.025);
-}
-
-.exec-card label{
-    display:block;
-    color:#626e86;
-    font-size:8px;
-    letter-spacing:1px;
-    text-transform:uppercase;
-}
-
-.exec-card strong{
-    display:block;
-    margin-top:9px;
-    color:#b7c0d1;
-    font-family:"JetBrains Mono",monospace;
-    font-size:14px;
-}
-
-/* BOTTOM */
-.bottom-grid{
-    display:grid;
-    grid-template-columns:1.4fr 1fr;
-    gap:18px;
-}
-
-/* DATA STATE */
-.data-state{
-    display:flex;
-    align-items:center;
-    gap:11px;
-    padding:12px 14px;
-    border-radius:12px;
-    border:1px solid rgba(25,230,255,.10);
-    background:rgba(25,230,255,.025);
-    margin-top:15px;
-}
-
-.data-state-icon{
-    width:28px;
-    height:28px;
-    display:grid;
-    place-items:center;
-    border-radius:9px;
-    background:rgba(25,230,255,.08);
-    color:var(--cyan);
-}
-
-.data-state strong{
-    display:block;
-    font-size:10px;
-}
-
-.data-state span{
-    display:block;
-    margin-top:3px;
-    color:#66738c;
-    font-size:9px;
-}
-
-/* FOOTER */
-footer{
-    padding:25px 4px 0;
-    color:#4d5870;
-    font-size:9px;
-    line-height:1.7;
-    text-align:center;
-}
-
-footer strong{
-    color:#707b91;
-}
-
-/* MOBILE */
-@media(max-width:1250px){
-    .kpis{
-        grid-template-columns:repeat(3,1fr);
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1220">
+  <title>Bot Analytics — KINGBOT FINETECH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;450;500;550;600;650;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0a1220; --panel:#111c2e; --panel-raised:#152238; --panel-soft:#0d1728;
+      --border:#22324a; --text:#e6edf7; --muted:#8fa3bf; --faint:#8294ad;
+      --blue:#3b82f6; --blue-soft:rgba(59,130,246,.13); --violet:#a99afa;
+      --green:#2fbf8f; --green-soft:rgba(47,191,143,.12); --red:#f0616d;
+      --red-soft:rgba(240,97,109,.12); --amber:#e8a93a; --amber-soft:rgba(232,169,58,.12);
+      --shadow:0 12px 32px rgba(0,0,0,.18); --radius:12px; --sidebar:224px;
+      font-family:"IBM Plex Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+      font-synthesis:none; text-rendering:optimizeLegibility;
     }
-
-    .controls{
-        grid-template-columns:repeat(3,1fr);
+    [data-theme="light"] {
+      color-scheme:light;
+      --bg:#f2f5f9; --panel:#fff; --panel-raised:#f7f9fc; --panel-soft:#f5f8fc;
+      --border:#d7e0eb; --text:#18263a; --muted:#52657f; --faint:#5d7087;
+      --blue:#1d63cb; --blue-soft:rgba(29,99,203,.09); --violet:#6949d8;
+      --green:#087c58; --green-soft:rgba(8,124,88,.10); --red:#c13a49;
+      --red-soft:rgba(193,58,73,.09); --amber:#8a5a00; --amber-soft:rgba(138,90,0,.10);
+      --shadow:0 8px 24px rgba(24,38,58,.07);
     }
-
-    .nav{
-        display:none;
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;background:var(--bg);color:var(--text);font-size:13px;line-height:1.45}
+    button,input,select{font:inherit}
+    button{color:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+      outline:2px solid var(--blue);outline-offset:3px
     }
-}
-
-@media(max-width:950px){
-    .main-grid,
-    .bottom-grid,
-    .section-grid{
-        grid-template-columns:1fr;
+    a{color:inherit;text-decoration:none}
+    .app{min-height:100vh}
+    .sidebar{
+      width:var(--sidebar);position:fixed;inset:0 auto 0 0;z-index:20;
+      display:flex;flex-direction:column;padding:19px 13px 15px;
+      background:var(--panel);border-right:1px solid var(--border)
     }
-
-    .hero-grid{
-        grid-template-columns:1fr;
-    }
-
-    .hero-actions{
-        justify-content:flex-start;
-    }
-
-    .top-status{
-        min-width:auto;
-    }
-}
-
-@media(max-width:650px){
-    .page{
-        width:min(100% - 20px,1680px);
-        padding-top:18px;
-    }
-
+    .brand{height:44px;display:flex;align-items:center;gap:11px;padding:0 9px;margin-bottom:26px}
+    .brand-mark{width:31px;height:31px;border:1px solid rgba(59,130,246,.34);border-radius:9px;display:grid;place-items:center;color:var(--blue);background:var(--blue-soft)}
+    .brand-title{font-size:13px;font-weight:650;letter-spacing:.055em}
+    .brand-sub{font-size:9px;letter-spacing:.13em;color:var(--muted);margin-top:1px}
+    .nav-label{padding:0 11px;margin:0 0 7px;color:var(--faint);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+    .nav-list{display:grid;gap:3px}
+    .nav-link{height:37px;padding:0 11px;display:flex;align-items:center;gap:11px;border-radius:8px;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+    .nav-link:hover{background:var(--panel-raised);color:var(--text)}
+    .nav-link.active{background:var(--blue-soft);color:var(--text);box-shadow:inset 2px 0 var(--blue)}
+    .nav-link.active .icon{color:var(--blue)}
+    .icon{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .sidebar-spacer{flex:1}
+    .side-account{padding:12px 8px 2px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+    .avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:var(--panel-raised);border:1px solid var(--border);font-size:11px;font-weight:600}
+    .account-name{font-size:11px;font-weight:600}
+    .account-role{font-size:10px;color:var(--muted);margin-top:1px}
+    .side-version{color:var(--faint);font-size:9px;padding:10px 9px 0}
+    .main{margin-left:var(--sidebar);min-width:0}
     .topbar{
-        height:65px;
-        padding:0 12px;
+      height:64px;position:sticky;top:0;z-index:15;display:flex;align-items:center;gap:18px;
+      padding:0 25px;background:color-mix(in srgb,var(--bg) 92%,transparent);
+      border-bottom:1px solid var(--border);backdrop-filter:blur(14px)
     }
-
-    .brand{
-        min-width:auto;
+    .mobile-brand{display:none}
+    .selector-wrap{display:flex;align-items:center;gap:9px;min-width:190px}
+    .selector-label{color:var(--muted);font-size:10px}
+    select,.select-like{
+      height:33px;padding:0 28px 0 10px;border:1px solid var(--border);border-radius:7px;
+      color:var(--text);background-color:var(--panel);font-size:11px
     }
-
-    .brand-text span{
-        display:none;
+    .topbar-spacer{flex:1}
+    .top-item{display:flex;align-items:center;gap:7px;white-space:nowrap;color:var(--muted);font-size:10px}
+    button.top-item{padding:0;border:0;background:transparent;cursor:pointer}
+    .market-dot,.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+    .top-button{width:33px;height:33px;display:grid;place-items:center;position:relative;border:1px solid var(--border);border-radius:8px;background:var(--panel);cursor:pointer}
+    .alert-count{position:absolute;right:-4px;top:-4px;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;background:var(--amber);color:#17120a;font-size:9px;font-weight:700}
+    .stop-btn,.danger-btn{height:34px;padding:0 11px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(240,97,109,.4);border-radius:7px;background:var(--red-soft);color:var(--red);font-size:11px;font-weight:600;cursor:pointer}
+    .stop-btn:hover,.danger-btn:hover{background:rgba(240,97,109,.2)}
+    .content{max-width:1760px;margin:0 auto;padding:23px 25px 38px}
+    .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:17px}
+    h1{margin:0;font-size:22px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+    .page-subtitle{margin-top:5px;color:var(--muted);font-size:11px}
+    .heading-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+    .demo-badge,.status-badge,.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:20px;padding:5px 9px;color:var(--muted);background:var(--panel);font-size:10px;white-space:nowrap}
+    .demo-badge{border-color:rgba(232,169,58,.3);color:var(--amber);background:var(--amber-soft);font-weight:600}
+    .status-badge{color:var(--green);border-color:rgba(47,191,143,.25);background:var(--green-soft);font-weight:600}
+    .status-badge.paused{color:var(--amber);border-color:rgba(232,169,58,.28);background:var(--amber-soft)}
+    .btn{min-height:33px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--text);font-size:10px;font-weight:550;cursor:pointer}
+    .btn:hover{border-color:var(--faint);background:var(--panel-raised)}
+    .btn.primary{border-color:var(--blue);background:var(--blue);color:#fff}
+    .btn.primary:hover{filter:brightness(1.08)}
+    .btn.subtle{background:transparent}
+    .metric-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:9px;margin-bottom:13px}
+    .metric,.panel{min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .metric{padding:13px 14px 12px;min-height:99px}
+    .metric-label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:10px;white-space:nowrap}
+    .info{width:14px;height:14px;border:1px solid var(--faint);border-radius:50%;display:inline-grid;place-items:center;color:var(--muted);font-size:9px}
+    .metric-value{font-size:19px;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:8px;white-space:nowrap}
+    .positive{color:var(--green)!important}.negative{color:var(--red)!important}.warning{color:var(--amber)!important}.accent{color:var(--blue)!important}
+    .metric-foot{font-size:9px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .overview-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(292px,.86fr);gap:13px;margin-bottom:13px;align-items:stretch}
+    .panel{padding:15px 16px}
+    .panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+    .panel-title{margin:0;font-weight:600;font-size:12px;letter-spacing:-.01em}
+    .panel-caption{margin-top:3px;color:var(--muted);font-size:10px}
+    .panel-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .chart-legend{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:10px}
+    .legend-item{display:flex;align-items:center;gap:6px}
+    .legend-line{width:15px;height:2px;background:var(--blue);display:inline-block;border-radius:2px}
+    .legend-line.benchmark{background:var(--faint);background-image:linear-gradient(90deg,var(--faint) 50%,transparent 50%);background-size:5px 2px}
+    .equity-stage{height:205px;position:relative;touch-action:pan-y}
+    #equityChart{width:100%;height:100%;display:block;overflow:visible}
+    .chart-tooltip{position:absolute;z-index:3;display:none;pointer-events:none;min-width:125px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--panel-raised);box-shadow:var(--shadow);font-size:10px}
+    .tooltip-date{color:var(--muted);margin-bottom:4px}.tooltip-number{font-variant-numeric:tabular-nums;font-weight:600}
+    .drawdown-row{display:flex;justify-content:space-between;align-items:center;margin:2px 0 5px;color:var(--muted);font-size:9px}
+    .drawdown-wrap{height:38px;border-top:1px solid var(--border);padding-top:6px}
+    #drawdownChart{width:100%;height:32px;display:block}
+    .zoom-hint{color:var(--faint);font-size:9px}
+    .decision-panel{display:flex;flex-direction:column}
+    .feed-heading{display:flex;align-items:center;justify-content:space-between}
+    .feed-list{display:grid;gap:9px}
+    .decision{padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--panel-soft);cursor:pointer;text-align:left;width:100%;transition:border-color .15s}
+    .decision:hover{border-color:var(--blue)}
+    .decision-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .asset-label{font-size:11px;font-weight:600}
+    .signal{font-size:9px;font-weight:600;padding:3px 6px;border-radius:5px}
+    .signal.buy{color:var(--green);background:var(--green-soft)}.signal.sell{color:var(--red);background:var(--red-soft)}.signal.hold{color:var(--muted);background:var(--panel-raised)}
+    .decision-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;color:var(--muted);font-size:9px}
+    .confidence{display:flex;align-items:center;gap:6px}
+    .confidence-bar{width:52px;height:4px;border-radius:3px;background:var(--border);overflow:hidden}
+    .confidence-bar i{display:block;height:100%;background:var(--violet);border-radius:3px}
+    .decision-reason{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.45}
+    .feed-footer{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:9px}
+    .mini-link{color:var(--blue);font-size:10px;font-weight:550}
+    .risk-model-grid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(300px,.9fr) minmax(270px,.82fr);gap:13px;margin-bottom:13px}
+    .risk-item{margin:14px 0}
+    .risk-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+    .risk-name{font-size:10px;color:var(--text);font-weight:500}
+    .risk-number{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .bar-track{height:6px;background:var(--panel-raised);border-radius:4px;overflow:hidden;position:relative}
+    .bar-fill{height:100%;border-radius:4px;background:var(--blue)}
+    .bar-fill.amber{background:var(--amber)}.bar-fill.red{background:var(--red)}.bar-fill.green{background:var(--green)}
+    .limit-line{position:absolute;top:-2px;height:10px;border-left:1px dashed var(--amber);z-index:2}
+    .risk-foot{display:flex;justify-content:space-between;color:var(--faint);font-size:9px;margin-top:4px}
+    .risk-alert{display:flex;gap:8px;margin-top:11px;padding:9px;border:1px solid rgba(232,169,58,.25);border-radius:8px;background:var(--amber-soft);font-size:9px;color:var(--amber)}
+    .health-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .model-version{font-size:10px;color:var(--muted)}
+    .health-status{font-size:9px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:5px}
+    .health-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+    .health-cell{padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--panel-soft)}
+    .health-cell span{display:block;font-size:9px;color:var(--muted)}
+    .health-cell strong{display:block;font-size:12px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+    .health-foot{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:9px;margin-top:7px}
+    .signal-flow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:13px}
+    .flow-node{min-width:0;flex:1;text-align:center;padding:7px 3px;border:1px solid var(--border);border-radius:7px;background:var(--panel-soft);font-size:8px;color:var(--muted)}
+    .flow-node .icon{width:13px;height:13px;display:block;margin:0 auto 4px;color:var(--blue)}
+    .flow-arrow{color:var(--faint);font-size:10px}
+    .lower-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:13px;margin-bottom:13px}
+    .positions-panel{grid-row:span 2}
+    .trade-history-panel{margin-bottom:13px}
+    .table-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .search{width:155px;height:31px;padding:0 9px;border:1px solid var(--border);border-radius:7px;color:var(--text);background:var(--panel-soft);font-size:10px}
+    .filter-select{height:31px;padding:0 23px 0 8px;font-size:10px}
+    .table-wrap{overflow:auto;max-width:100%}
+    table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}
+    th{padding:8px 9px;text-align:right;color:var(--muted);font-size:9px;font-weight:500;border-bottom:1px solid var(--border);background:var(--panel-soft)}
+    th:first-child,td:first-child{text-align:left}
+    td{padding:9px;border-bottom:1px solid color-mix(in srgb,var(--border) 75%,transparent);text-align:right;font-variant-numeric:tabular-nums}
+    tbody tr:hover{background:var(--panel-soft)}
+    tr:last-child td{border-bottom:0}
+    th button{border:0;background:transparent;color:inherit;padding:0;font-size:inherit;cursor:pointer}
+    .symbol{font-weight:600;color:var(--text)}
+    .sub-cell{color:var(--muted);font-size:9px}
+    .side-long,.side-short{font-size:9px;font-weight:600}
+    .side-long{color:var(--green)}.side-short{color:var(--red)}
+    .row-action{border:0;background:transparent;color:var(--blue);font-size:9px;cursor:pointer}
+    .table-summary{display:flex;align-items:center;justify-content:space-between;padding-top:9px;color:var(--muted);font-size:9px}
+    .execution-list{display:grid;gap:11px}
+    .execution-row{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+    .execution-row strong{color:var(--text);font-weight:550;font-variant-numeric:tabular-nums}
+    .exec-good{color:var(--green)!important}
+    .exposure-list{display:grid;gap:10px;margin-top:13px}
+    .exposure-row{display:grid;grid-template-columns:75px 1fr 42px;align-items:center;gap:8px;font-size:9px}
+    .exposure-row span:first-child{color:var(--muted)}
+    .exposure-track{height:6px;border-radius:4px;background:var(--panel-raised);overflow:hidden}
+    .exposure-track i{height:100%;display:block;border-radius:4px;background:var(--blue)}
+    .exposure-row:nth-child(2) i{background:var(--violet)}.exposure-row:nth-child(3) i{background:var(--green)}.exposure-row:nth-child(4) i{background:var(--amber)}
+    .exposure-row strong{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+    .heatmap-panel{margin-bottom:13px}
+    .heatmap{display:grid;grid-template-columns:repeat(12,minmax(40px,1fr));gap:6px;overflow-x:auto;padding-bottom:2px}
+    .heat-cell{min-height:48px;padding:6px 5px;display:flex;flex-direction:column;justify-content:space-between;border:1px solid transparent;border-radius:6px;font-size:9px;font-variant-numeric:tabular-nums}
+    .heat-cell span{color:var(--muted);font-size:8px}.heat-cell strong{font-weight:600}
+    .heat-positive{background:rgba(47,191,143,.14);border-color:rgba(47,191,143,.12);color:var(--green)}
+    .heat-negative{background:rgba(240,97,109,.14);border-color:rgba(240,97,109,.12);color:var(--red)}
+    .heat-neutral{background:var(--panel-raised);color:var(--muted)}
+    .footer-note{display:flex;justify-content:space-between;gap:12px;color:var(--faint);font-size:9px;padding:4px 2px}
+    .state-banner{display:none;margin:0 0 12px;padding:9px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel);font-size:10px;color:var(--muted)}
+    .state-banner.visible{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .state-banner.stale{border-color:rgba(232,169,58,.3);color:var(--amber);background:var(--amber-soft)}
+    .state-banner.error{border-color:rgba(240,97,109,.35);color:var(--red);background:var(--red-soft)}
+    .state-banner.loading{border-color:rgba(59,130,246,.3);color:var(--blue);background:var(--blue-soft)}
+    .state-banner.empty{color:var(--muted)}
+    .hidden-row{display:none}
+    .drawer-backdrop,.modal-backdrop{position:fixed;inset:0;z-index:50;background:rgba(2,7,15,.55);opacity:0;pointer-events:none;transition:opacity .18s}
+    .drawer-backdrop.open,.modal-backdrop.open{opacity:1;pointer-events:auto}
+    .drawer{position:fixed;inset:0 0 0 auto;z-index:51;width:min(410px,100%);padding:20px;background:var(--panel);border-left:1px solid var(--border);box-shadow:var(--shadow);transform:translateX(102%);transition:transform .2s ease;overflow-y:auto}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid var(--border)}
+    .drawer h2{margin:0;font-size:16px;font-weight:600}
+    .drawer-close{width:30px;height:30px;border:1px solid var(--border);border-radius:7px;background:var(--panel-soft);display:grid;place-items:center;cursor:pointer}
+    .drawer-content{padding-top:15px}
+    .drawer-section{padding:12px 0;border-bottom:1px solid var(--border)}
+    .drawer-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+    .drawer-copy{font-size:11px;line-height:1.6}
+    .drawer-list{margin:0;padding-left:17px;color:var(--muted);font-size:10px;line-height:1.8}
+    .alert-item{padding:11px 0;border-bottom:1px solid var(--border)}
+    .alert-item strong{display:block;font-size:11px;margin-bottom:3px}
+    .alert-item p{margin:0;color:var(--muted);font-size:10px}
+    .alert-item time{display:block;color:var(--faint);font-size:9px;margin-top:5px}
+    .modal-backdrop{z-index:60;display:grid;place-items:center;padding:16px}
+    .modal{width:min(420px,100%);padding:19px;border:1px solid var(--border);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);transform:translateY(7px);transition:transform .18s}
+    .modal-backdrop.open .modal{transform:translateY(0)}
+    .modal h2{font-size:15px;margin:0 0 8px}
+    .modal p{color:var(--muted);font-size:11px;line-height:1.55;margin:0}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:1300px){
+      :root{--sidebar:205px}
+      .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .risk-model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .health-panel{grid-column:span 2}
     }
-
-    .top-status .status-pill{
-        padding:8px;
+    @media(max-width:930px){
+      :root{--sidebar:66px}
+      .sidebar{padding:15px 8px}
+      .brand{justify-content:center;padding:0;margin-bottom:23px}
+      .brand-copy,.nav-label,.nav-link .nav-text,.side-account .account-copy,.side-version{display:none}
+      .nav-link{justify-content:center;padding:0}
+      .nav-link .icon{width:19px;height:19px}
+      .side-account{justify-content:center;padding:12px 0 0}
+      .topbar{padding:0 16px;gap:11px}
+      .top-item.hide-tablet{display:none}
+      .content{padding:19px 16px 30px}
+      .overview-grid{grid-template-columns:minmax(0,1fr) minmax(260px,.78fr)}
+      .lower-grid{grid-template-columns:minmax(0,1fr) minmax(240px,.72fr)}
     }
-
-    .top-status .status-pill span:last-child{
-        display:none;
+    @media(max-width:700px){
+      :root{--sidebar:0px}
+      .sidebar{display:none}
+      .main{margin-left:0}
+      .topbar{height:56px;padding:0 12px;gap:9px}
+      .mobile-brand{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;white-space:nowrap}
+      .mobile-brand .brand-mark{width:25px;height:25px}
+      .selector-wrap{min-width:0}
+      .selector-label,.latency,.user-button{display:none}
+      .selector-wrap select{max-width:138px;height:31px;font-size:10px}
+      .topbar-spacer{flex:1}
+      .top-item{font-size:9px}
+      .stop-btn{width:32px;height:32px;padding:0;justify-content:center;font-size:0}
+      .stop-btn .icon{width:15px}
+      .content{padding:16px 12px 25px}
+      .page-heading{display:block;margin-bottom:13px}
+      h1{font-size:20px}
+      .heading-right{justify-content:flex-start;margin-top:11px}
+      .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+      .metric{min-height:88px;padding:11px}
+      .metric-value{font-size:17px}
+      .overview-grid,.risk-model-grid,.lower-grid{grid-template-columns:minmax(0,1fr)}
+      .health-panel{grid-column:auto}
+      .positions-panel{grid-row:auto}
+      .equity-stage{height:180px}
+      .panel{padding:13px}
+      .panel-heading{align-items:flex-start}
+      .chart-legend{gap:8px;font-size:9px}
+      .zoom-hint{display:none}
+      .heatmap{grid-template-columns:repeat(12,48px)}
+      .footer-note{flex-direction:column;gap:4px}
     }
-
-    .hero,
-    .panel{
-        padding:15px;
+    @media(max-width:390px){
+      .mobile-brand .brand-copy{display:none}
+      .selector-wrap select{max-width:126px}
+      .topbar{gap:7px}
+      .market-status{display:none}
+      .panel-heading{flex-direction:column}
+      .table-tools{width:100%}
+      .search{flex:1;min-width:100px}
     }
-
-    .controls{
-        grid-template-columns:repeat(2,1fr);
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
     }
-
-    .kpis{
-        grid-template-columns:repeat(2,1fr);
-    }
-
-    .kpi{
-        padding:14px;
-    }
-
-    .kpi-value{
-        font-size:18px;
-    }
-
-    .chart-wrap{
-        height:300px;
-    }
-
-    .exec-grid{
-        grid-template-columns:repeat(2,1fr);
-    }
-
-    .matrix{
-        min-width:500px;
-    }
-
-    .table-wrap{
-        padding-bottom:4px;
-    }
-
-    .hero h1{
-        font-size:26px;
-    }
-}
-
-@media(max-width:400px){
-    .controls,
-    .kpis{
-        grid-template-columns:1fr;
-    }
-
-    .exec-grid{
-        grid-template-columns:1fr;
-    }
-}
-</style>
-  <link rel="stylesheet" href="system/workspace-refresh.css?v=1">
-  <link rel="stylesheet" href="system/analytics-professional.css?v=1">
+  </style>
 </head>
+<body>
+  <!-- Demo data is isolated below in DEMO_DATA; replace that object with an API adapter for live data. -->
+  <div class="app">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#" aria-label="KINGBOT Fintech home">
+        <span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V6m0 6 8-6m-8 6 8 6m2-12 4 2.5v5L15 16"/></svg></span>
+        <span class="brand-copy"><span class="brand-title">KINGBOT</span><span class="brand-sub">FINETECH · INSTITUTIONAL</span></span>
+      </a>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list">
+        <a href="#" class="nav-link" aria-label="Overview"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/></svg><span class="nav-text">Overview</span></a>
+        <a href="#" class="nav-link active" aria-current="page" aria-label="Bots"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M12 3v4m-4 5h.01M16 12h.01M8 16h8M2 12h2m16 0h2"/></svg><span class="nav-text">Bots</span></a>
+        <a href="#" class="nav-link" aria-label="Strategies"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg><span class="nav-text">Strategies</span></a>
+        <a href="#" class="nav-link" aria-label="Positions"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2"/></svg><span class="nav-text">Positions</span></a>
+        <a href="#" class="nav-link" aria-label="Orders"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="nav-text">Orders</span></a>
+        <a href="#" class="nav-link" aria-label="Risk"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><span class="nav-text">Risk</span></a>
+        <a href="#" class="nav-link" aria-label="Backtests"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg><span class="nav-text">Backtests</span></a>
+        <a href="#" class="nav-link" aria-label="Audit Log"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="nav-text">Audit Log</span></a>
+        <a href="#" class="nav-link" aria-label="Settings"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4L5.3 15a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L9 7.4h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1-.1 2Z" transform="translate(2 -1) scale(.84)"/></svg><span class="nav-text">Settings</span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="side-account"><span class="avatar" aria-hidden="true">AM</span><span class="account-copy"><span class="account-name">Alex Morgan</span><span class="account-role">Portfolio manager</span></span></div>
+      <div class="side-version">KINGBOT TERMINAL · 2.8.4</div>
+    </aside>
 
-<body class="kb-app-refresh kb-analytics-page">
-    
-<div data-kingbot-navigation></div>
-    
+    <main class="main">
+      <header class="topbar">
+        <a class="mobile-brand" href="#" aria-label="KINGBOT home"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18V6m0 6 8-6m-8 6 8 6m2-12 4 2.5v5L15 16"/></svg></span><span class="brand-copy">KINGBOT</span></a>
+        <div class="selector-wrap"><span class="selector-label">BOT</span>
+          <label class="sr-only" for="botSelector">Select bot</label>
+          <select id="botSelector" aria-label="Select bot"><option>Macro Momentum · B-014</option><option>Global Equity Alpha · B-008</option><option>FX Carry Strategy · B-021</option></select>
+        </div>
+        <div class="selector-wrap">
+          <label class="sr-only" for="dateRange">Date range</label>
+          <select id="dateRange" aria-label="Date range"><option value="1M">Last 30 days</option><option value="3M" selected>Last 90 days</option></select>
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="top-item market-status"><span class="market-dot"></span><span>Markets open</span></div>
+        <button class="top-item latency hide-tablet" id="dataStateButton" type="button" title="Cycle through demo data states"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/></svg><span>Latency&nbsp; 42 ms</span></button>
+        <button class="top-button" id="alertsButton" type="button" aria-label="Open alerts, 2 unread"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 13h4"/></svg><span class="alert-count">2</span></button>
+        <button class="top-button user-button" id="userButton" type="button" aria-label="Open user menu"><span class="avatar" style="width:24px;height:24px;font-size:9px;border:0">AM</span></button>
+        <button class="stop-btn" id="stopBotButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Stop bot</span></button>
+      </header>
 
-
-<main class="page">
-
-    <!-- HERO -->
-    <section class="hero">
-
-        <div class="hero-grid">
-
-            <div>
-
-                <div class="eyebrow">
-                    <span class="dot"></span>
-                    <span id="analyticsStatusText">KINGBOT INTELLIGENCE / ANALYTICS</span>
-                </div>
-
-                <h1>
-                    See the entire
-                    <span class="gradient-text">trading system.</span>
-                </h1>
-
-                <p>
-                    Institutional-grade performance, risk, exposure and
-                    strategy intelligence in one command environment.
-                    Verified account metrics appear here only when available.
-                </p>
-
-            </div>
-
-            <div class="hero-actions">
-
-                <button class="btn" onclick="refreshAnalytics()">
-                    ↻ Refresh
-                </button>
-
-                <button class="btn" onclick="window.print()">
-                    ⤓ Export Report
-                </button>
-
-                <button class="btn primary" onclick="window.location.href='terminal.html'">
-                    Open Terminal →
-                </button>
-
-            </div>
-
+      <div class="content">
+        <div class="page-heading">
+          <div><h1>Bot analytics</h1><p class="page-subtitle">Macro Momentum · Multi-asset systematic strategy · USD base</p></div>
+          <div class="heading-right">
+            <span class="demo-badge">DEMO DATA</span>
+            <span class="status-badge" id="botStatus"><span class="live-dot"></span><span>Running</span></span>
+            <button class="btn" id="pauseButton" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/></svg><span>Pause bot</span></button>
+            <button class="btn" id="themeToggle" type="button" aria-label="Switch to light theme"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><span>Light mode</span></button>
+          </div>
         </div>
 
-    </section>
+        <div id="stateBanner" class="state-banner" role="status" aria-live="polite"></div>
 
+        <section class="metric-grid" aria-label="Performance summary">
+          <article class="metric"><div class="metric-label">Net P&amp;L <span class="info" title="Net realized and unrealized return">i</span></div><div class="metric-value positive">+$284,650</div><div class="metric-foot">+2.85% this period</div></article>
+          <article class="metric"><div class="metric-label">Return</div><div class="metric-value positive">+12.4%</div><div class="metric-foot">Annualized · +1.8% vs. benchmark</div></article>
+          <article class="metric"><div class="metric-label">Sharpe ratio</div><div class="metric-value">1.84</div><div class="metric-foot">Target &gt; 1.50</div></article>
+          <article class="metric"><div class="metric-label">Sortino ratio</div><div class="metric-value">2.31</div><div class="metric-foot">Downside risk adjusted</div></article>
+          <article class="metric"><div class="metric-label">Max drawdown</div><div class="metric-value negative">−4.2%</div><div class="metric-foot">Limit −8.0% · within policy</div></article>
+          <article class="metric"><div class="metric-label">Win rate</div><div class="metric-value">58.6%</div><div class="metric-foot">128 wins / 219 closed</div></article>
+          <article class="metric"><div class="metric-label">Profit factor</div><div class="metric-value">1.72</div><div class="metric-foot">Gross profit / gross loss</div></article>
+          <article class="metric"><div class="metric-label">Open exposure</div><div class="metric-value">$4.28M</div><div class="metric-foot">68.5% of $6.25M limit</div></article>
+        </section>
 
-    <!-- FILTERS -->
-    <section class="controls">
-
-        <div class="control">
-            <label>Account</label>
-            <select id="accountFilter">
-                <option>Current Account</option>
-            </select>
-        </div>
-
-        <div class="control">
-            <label>Strategy</label>
-            <select id="strategyFilter">
-                <option>All Systems</option>
-                <option>Strategic</option>
-                <option>Flipper</option>
-                <option>Breakout</option>
-                <option>SMC Pro</option>
-                <option>Ladder Flip V8</option>
-            </select>
-        </div>
-
-        <div class="control">
-            <label>Instrument</label>
-            <select id="symbolFilter">
-                <option>All Instruments</option>
-                <option>XAUUSD</option>
-                <option>EURUSD</option>
-                <option>GBPUSD</option>
-                <option>USDJPY</option>
-                <option>BTCUSD</option>
-            </select>
-        </div>
-
-        <div class="control">
-            <label>Timeframe</label>
-            <select id="timeframeFilter">
-                <option>All</option>
-                <option>Today</option>
-                <option>7 Days</option>
-                <option>30 Days</option>
-                <option>90 Days</option>
-                <option>1 Year</option>
-            </select>
-        </div>
-
-        <div class="control">
-            <label>Start Date</label>
-            <input type="date" id="startDate">
-        </div>
-
-        <div class="control">
-            <label>End Date</label>
-            <input type="date" id="endDate">
-        </div>
-
-    </section>
-
-
-    <!-- KPI COMMAND CARDS -->
-    <section class="kpis">
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Net P&L</span>
-                <div class="kpi-icon">↗</div>
+        <section class="overview-grid" aria-label="Performance and decisions">
+          <article class="panel">
+            <div class="panel-heading">
+              <div><h2 class="panel-title">Portfolio equity</h2><p class="panel-caption" id="equityPeriod">Cumulative return · trailing 90 days</p></div>
+              <div class="panel-actions">
+                <div class="chart-legend"><span class="legend-item"><i class="legend-line"></i>Bot</span><span class="legend-item"><i class="legend-line benchmark"></i>Benchmark</span></div>
+                <button class="btn subtle" id="resetZoom" type="button" title="Reset chart zoom">Reset zoom</button>
+              </div>
             </div>
-
-            <div class="kpi-value unavailable" id="netPnl">—</div>
-            <div class="kpi-sub">Verified account performance</div>
-            <div class="mini-line"></div>
-        </div>
-
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Return</span>
-                <div class="kpi-icon">%</div>
+            <div class="equity-stage" id="equityStage">
+              <svg id="equityChart" role="img" aria-label="Equity curve showing the portfolio outperforming its benchmark"></svg>
+              <div class="chart-tooltip" id="chartTooltip"></div>
             </div>
+            <div class="drawdown-row"><span>Drawdown</span><span>Current <strong class="negative">−0.8%</strong> · Period low <strong class="negative">−4.2%</strong></span></div>
+            <div class="drawdown-wrap"><svg id="drawdownChart" role="img" aria-label="Portfolio drawdown over the selected period"></svg></div>
+            <div class="drawdown-row"><span class="zoom-hint">Drag across chart to zoom · Focus chart and use arrow keys to inspect data</span><span>Benchmark: MSCI World</span></div>
+          </article>
+          <aside class="panel decision-panel">
+            <div class="panel-heading feed-heading"><div><h2 class="panel-title">AI decision feed</h2><p class="panel-caption">Recent signals · last 24 hours</p></div><span class="chip"><span class="live-dot"></span>Live</span></div>
+            <div class="feed-list" id="decisionFeed"></div>
+            <div class="feed-footer"><span>Model confidence threshold: 72%</span><a class="mini-link" href="#" id="viewAllDecisions">View all decisions →</a></div>
+          </aside>
+        </section>
 
-            <div class="kpi-value unavailable" id="returnValue">—</div>
-            <div class="kpi-sub">Cumulative account return</div>
-            <div class="mini-line"></div>
-        </div>
+        <section class="risk-model-grid" aria-label="Risk and model health">
+          <article class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Risk limits</h2><p class="panel-caption">Live utilization against approved mandate</p></div><span class="chip">4 controls</span></div>
+            <div class="risk-item"><div class="risk-head"><span class="risk-name">Value at Risk (95%, 1d)</span><span class="risk-number">$86.4k / $120k</span></div><div class="bar-track"><i class="bar-fill amber" style="width:72%"></i><i class="limit-line" style="left:85%"></i></div><div class="risk-foot"><span>72% utilized</span><span>Alert at 85%</span></div></div>
+            <div class="risk-item"><div class="risk-head"><span class="risk-name">Gross leverage</span><span class="risk-number">2.4× / 4.0×</span></div><div class="bar-track"><i class="bar-fill" style="width:60%"></i><i class="limit-line" style="left:85%"></i></div><div class="risk-foot"><span>60% utilized</span><span>Limit 4.0×</span></div></div>
+            <div class="risk-item"><div class="risk-head"><span class="risk-name">Largest concentration · Equities</span><span class="risk-number">31% / 40%</span></div><div class="bar-track"><i class="bar-fill" style="width:77.5%"></i><i class="limit-line" style="left:90%"></i></div><div class="risk-foot"><span>77.5% utilized</span><span>Limit 40%</span></div></div>
+            <div class="risk-item"><div class="risk-head"><span class="risk-name">Daily loss</span><span class="risk-number">0.3% / 1.5%</span></div><div class="bar-track"><i class="bar-fill green" style="width:20%"></i><i class="limit-line" style="left:80%"></i></div><div class="risk-foot"><span>20% utilized</span><span>Limit 1.5%</span></div></div>
+            <div class="risk-alert"><span aria-hidden="true">!</span><span>Equity concentration is approaching the 35% review threshold. No limit breach.</span></div>
+          </article>
 
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Win Rate</span>
-                <div class="kpi-icon">W</div>
+          <article class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Model health</h2><p class="panel-caption">Production model monitoring</p></div><span class="health-status"><span class="live-dot"></span>Healthy</span></div>
+            <div class="health-top"><span class="model-version">Macro-Momentum · v3.8.2</span><span class="chip">Validated</span></div>
+            <div class="health-kpis">
+              <div class="health-cell"><span>Last retrained</span><strong>12 Dec 2026</strong></div>
+              <div class="health-cell"><span>Feature drift</span><strong class="positive">Low · 0.08 PSI</strong></div>
+              <div class="health-cell"><span>Live Sharpe</span><strong>1.84</strong></div>
+              <div class="health-cell"><span>Backtest Sharpe</span><strong>1.91</strong></div>
             </div>
+            <div class="health-foot"><span>Live vs. backtest deviation</span><strong>−3.7%</strong></div>
+            <div class="bar-track" style="margin-top:6px"><i class="bar-fill green" style="width:84%"></i></div>
+          </article>
 
-            <div class="kpi-value unavailable" id="winRate">—</div>
-            <div class="kpi-sub">Closed trade outcome ratio</div>
-            <div class="mini-line"></div>
-        </div>
-
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Profit Factor</span>
-                <div class="kpi-icon">PF</div>
+          <article class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Signal to execution</h2><p class="panel-caption">Decision pipeline · all systems operational</p></div></div>
+            <div class="signal-flow" aria-label="Market data flows through model, risk check, and order">
+              <div class="flow-node"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l3-8 5 16 3-8h4"/></svg>Market data</div><span class="flow-arrow" aria-hidden="true">›</span>
+              <div class="flow-node"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>Model</div><span class="flow-arrow" aria-hidden="true">›</span>
+              <div class="flow-node"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.3 8 10 4.6-1.7 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Risk check</div><span class="flow-arrow" aria-hidden="true">›</span>
+              <div class="flow-node"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Order</div>
             </div>
-
-            <div class="kpi-value unavailable" id="profitFactor">—</div>
-            <div class="kpi-sub">Gross profit / gross loss</div>
-            <div class="mini-line"></div>
-        </div>
-
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Max Drawdown</span>
-                <div class="kpi-icon">↓</div>
+            <div class="execution-list" style="margin-top:15px">
+              <div class="execution-row"><span>Market data freshness</span><strong class="exec-good">42 ms</strong></div>
+              <div class="execution-row"><span>Model inference</span><strong>18 ms</strong></div>
+              <div class="execution-row"><span>Risk validation</span><strong class="exec-good">Passed</strong></div>
             </div>
+          </article>
+        </section>
 
-            <div class="kpi-value unavailable" id="maxDrawdown">—</div>
-            <div class="kpi-sub">Peak-to-trough decline</div>
-            <div class="mini-line"></div>
-        </div>
-
-
-        <div class="card kpi">
-            <div class="edge"></div>
-
-            <div class="kpi-top">
-                <span>Risk Utilization</span>
-                <div class="kpi-icon">R</div>
+        <section class="lower-grid" aria-label="Positions and execution">
+          <article class="panel positions-panel">
+            <div class="panel-heading">
+              <div><h2 class="panel-title">Open positions</h2><p class="panel-caption">5 active positions · marked to market</p></div>
+              <div class="table-tools">
+                <label class="sr-only" for="positionSearch">Search positions</label><input id="positionSearch" class="search" type="search" placeholder="Search positions…" autocomplete="off">
+                <label class="sr-only" for="assetFilter">Filter by asset class</label><select id="assetFilter" class="filter-select"><option value="all">All assets</option><option value="Equities">Equities</option><option value="FX">FX</option><option value="Rates">Rates</option><option value="Commodities">Commodities</option></select>
+                <button class="btn" id="exportCsv" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Export CSV</button>
+              </div>
             </div>
-
-            <div class="kpi-value unavailable" id="riskUtilization">—</div>
-            <div class="kpi-sub">Current policy utilization</div>
-            <div class="mini-line"></div>
-        </div>
-
-    </section>
-
-
-    <!-- EQUITY + RISK -->
-    <section class="main-grid">
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Equity & Drawdown Intelligence</div>
-                    <div class="panel-sub">
-                        Portfolio trajectory and risk deterioration
-                    </div>
-                </div>
-
-                <div class="panel-tools">
-                    <span class="tag live" id="equityLiveTag">
-                        ● LIVE TERMINAL
-                    </span>
-
-                    <span class="tag" id="equityRangeTag">LIVE STREAM</span>
-                </div>
-
-            </div>
-
-            <div class="chart-wrap">
-
-                <div class="chart-overlay">
-                    <span class="tag">EQUITY</span>
-                    <span class="tag">DRAWDOWN</span>
-                </div>
-
-                <canvas id="equityChart"></canvas>
-
-                <div class="chart-legend">
-                    <span>— EQUITY</span>
-                    <span>— DRAWDOWN</span>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Risk Intelligence</div>
-                    <div class="panel-sub">
-                        Capital protection framework
-                    </div>
-                </div>
-
-                <span class="tag">POLICY</span>
-
-            </div>
-
-
-            <div class="risk-stack">
-
-                <div class="risk-item">
-
-                    <div class="risk-line">
-                        <span class="risk-name">Daily Drawdown</span>
-                        <span class="risk-value">5% LIMIT</span>
-                    </div>
-
-                    <div class="progress">
-                        <span id="dailyRiskBar"></span>
-                    </div>
-
-                </div>
-
-
-                <div class="risk-item">
-
-                    <div class="risk-line">
-                        <span class="risk-name">Total Drawdown</span>
-                        <span class="risk-value">10% LIMIT</span>
-                    </div>
-
-                    <div class="progress">
-                        <span id="totalRiskBar"></span>
-                    </div>
-
-                </div>
-
-
-                <div class="risk-item">
-
-                    <div class="risk-line">
-                        <span class="risk-name">Margin Utilization</span>
-                        <span class="risk-value">—</span>
-                    </div>
-
-                    <div class="progress">
-                        <span></span>
-                    </div>
-
-                </div>
-
-
-                <div class="risk-item">
-
-                    <div class="risk-line">
-                        <span class="risk-name">Concentration</span>
-                        <span class="risk-value">—</span>
-                    </div>
-
-                    <div class="progress">
-                        <span></span>
-                    </div>
-
-                </div>
-
-
-                <div class="risk-item">
-
-                    <div class="risk-line">
-                        <span class="risk-name">Correlation Exposure</span>
-                        <span class="risk-value">—</span>
-                    </div>
-
-                    <div class="progress">
-                        <span></span>
-                    </div>
-
-                </div>
-
-
-                <div class="risk-note">
-                    Risk limits are policy controls. Actual utilization
-                    requires verified account, position and trade data.
-                    Browser-side analytics never override the protection
-                    layer.
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- STRATEGY ATTRIBUTION -->
-    <section class="card panel" style="margin-bottom:18px;">
-
-        <div class="panel-head">
-
-            <div>
-                <div class="panel-title">KINGBOT Strategy Attribution</div>
-                <div class="panel-sub">
-                    Contribution, consistency and risk profile across the five trading systems
-                </div>
-            </div>
-
-            <span class="tag">5 SYSTEMS</span>
-
-        </div>
-
-
-        <div class="table-wrap">
-
-            <table>
-
-                <thead>
-                    <tr>
-                        <th>System</th>
-                        <th>Return</th>
-                        <th>Win Rate</th>
-                        <th>Drawdown</th>
-                        <th>Trades</th>
-                        <th>Expectancy</th>
-                        <th>Contribution</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    <tr>
-                        <td>
-                            <div class="strategy">
-                                <span class="strategy-dot"></span>
-                                KINGBOT STRATEGIC
-                            </div>
-                        </td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td><span class="status wait">Awaiting data</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="strategy">
-                                <span class="strategy-dot"></span>
-                                KINGBOT FLIPPER
-                            </div>
-                        </td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td><span class="status wait">Awaiting data</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="strategy">
-                                <span class="strategy-dot"></span>
-                                KINGBOT BREAKOUT
-                            </div>
-                        </td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td><span class="status wait">Awaiting data</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="strategy">
-                                <span class="strategy-dot"></span>
-                                KINGBOT SMC PRO
-                            </div>
-                        </td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td><span class="status wait">Awaiting data</span></td>
-                    </tr>
-
-                    <tr>
-                        <td>
-                            <div class="strategy">
-                                <span class="strategy-dot"></span>
-                                KINGBOT LADDER FLIP V8
-                            </div>
-                        </td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td class="waiting">—</td>
-                        <td><span class="status wait">Awaiting data</span></td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-    </section>
-
-
-    <!-- EXPOSURE + CORRELATION -->
-    <section class="section-grid">
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Portfolio Exposure</div>
-                    <div class="panel-sub">
-                        Capital allocation by instrument
-                    </div>
-                </div>
-
-                <span class="tag">LIVE</span>
-
-            </div>
-
-
-            <div class="exposure-list">
-
-                <div class="exposure-row">
-                    <div class="exposure-name">XAUUSD</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-                <div class="exposure-row">
-                    <div class="exposure-name">EURUSD</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-                <div class="exposure-row">
-                    <div class="exposure-name">GBPUSD</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-                <div class="exposure-row">
-                    <div class="exposure-name">USDJPY</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-                <div class="exposure-row">
-                    <div class="exposure-name">BTCUSD</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-                <div class="exposure-row">
-                    <div class="exposure-name">OTHER</div>
-                    <div class="exposure-bar"><span></span></div>
-                    <div class="exposure-value">—</div>
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Correlation Matrix</div>
-                    <div class="panel-sub">
-                        Portfolio relationship intelligence
-                    </div>
-                </div>
-
-                <span class="tag">ANALYTICS</span>
-
-            </div>
-
-
-            <div style="overflow-x:auto;">
-
-                <div class="matrix">
-
-                    <div class="matrix-cell matrix-label"></div>
-                    <div class="matrix-cell matrix-label">XAU</div>
-                    <div class="matrix-cell matrix-label">EUR</div>
-                    <div class="matrix-cell matrix-label">GBP</div>
-                    <div class="matrix-cell matrix-label">JPY</div>
-                    <div class="matrix-cell matrix-label">BTC</div>
-
-                    <div class="matrix-cell matrix-label">XAU</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-
-                    <div class="matrix-cell matrix-label">EUR</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-
-                    <div class="matrix-cell matrix-label">GBP</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-
-                    <div class="matrix-cell matrix-label">JPY</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-
-                    <div class="matrix-cell matrix-label">BTC</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-                    <div class="matrix-cell neutral">—</div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- DISTRIBUTION + INSTRUMENT -->
-    <section class="section-grid">
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Trade Distribution</div>
-                    <div class="panel-sub">
-                        Winning and losing outcome distribution
-                    </div>
-                </div>
-
-                <span class="tag">TRADE DATA</span>
-
-            </div>
-
-            <div class="distribution">
-                <canvas id="distributionChart"></canvas>
-            </div>
-
-        </div>
-
-
-        <div class="card panel">
-
-            <div class="panel-head">
-
-                <div>
-                    <div class="panel-title">Instrument Performance</div>
-                    <div class="panel-sub">
-                        Contribution by traded market
-                    </div>
-                </div>
-
-                <span class="tag">MULTI-ASSET</span>
-
-            </div>
-
             <div class="table-wrap">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Instrument</th>
-                            <th>Trades</th>
-                            <th>Win Rate</th>
-                            <th>P&L</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <tr>
-                            <td>XAUUSD</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                        </tr>
-
-                        <tr>
-                            <td>EURUSD</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                        </tr>
-
-                        <tr>
-                            <td>GBPUSD</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                        </tr>
-
-                        <tr>
-                            <td>USDJPY</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                        </tr>
-
-                        <tr>
-                            <td>BTCUSD</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                            <td class="waiting">—</td>
-                        </tr>
-
-                    </tbody>
-
-                </table>
-
+              <table id="positionsTable">
+                <thead><tr><th><button data-sort="symbol">Instrument ↕</button></th><th><button data-sort="asset">Asset class ↕</button></th><th>Side</th><th><button data-sort="quantity">Quantity ↕</button></th><th>Avg. entry</th><th>Mark</th><th><button data-sort="pnl">Unrealized P&amp;L ↕</button></th><th>Action</th></tr></thead>
+                <tbody id="positionsBody"></tbody>
+              </table>
             </div>
+            <div class="table-summary"><span id="positionCount">Showing 5 of 5 positions</span><span>Unrealized P&amp;L <strong class="positive">+$38,420</strong></span></div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Execution quality</h2><p class="panel-caption">Trailing 30-day order performance</p></div><span class="chip">Last 30 days</span></div>
+            <div class="execution-list">
+              <div class="execution-row"><span>Avg. slippage</span><strong class="exec-good">0.6 bps</strong></div>
+              <div class="execution-row"><span>Fill rate</span><strong>98.4%</strong></div>
+              <div class="execution-row"><span>Median latency</span><strong>42 ms</strong></div>
+              <div class="execution-row"><span>Orders executed</span><strong>1,284</strong></div>
+              <div class="execution-row"><span>Rejected orders</span><strong>3 <span class="sub-cell">(0.2%)</span></strong></div>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Exposure by asset class</h2><p class="panel-caption">Net market value · $4.28M total</p></div></div>
+            <div class="exposure-list">
+              <div class="exposure-row"><span>Equities</span><div class="exposure-track"><i style="width:42%"></i></div><strong>42%</strong></div>
+              <div class="exposure-row"><span>FX</span><div class="exposure-track"><i style="width:27%"></i></div><strong>27%</strong></div>
+              <div class="exposure-row"><span>Rates</span><div class="exposure-track"><i style="width:19%"></i></div><strong>19%</strong></div>
+              <div class="exposure-row"><span>Commodities</span><div class="exposure-track"><i style="width:12%"></i></div><strong>12%</strong></div>
+            </div>
+          </article>
+        </section>
 
-        </div>
+        <section class="panel trade-history-panel" aria-label="Trade history">
+          <div class="panel-heading">
+            <div><h2 class="panel-title">Trade history</h2><p class="panel-caption">Recent closed orders · realized performance</p></div>
+            <div class="table-tools">
+              <label class="sr-only" for="tradeSearch">Search trade history</label><input id="tradeSearch" class="search" type="search" placeholder="Search trades…" autocomplete="off">
+              <label class="sr-only" for="tradeAssetFilter">Filter trade history by asset class</label><select id="tradeAssetFilter" class="filter-select"><option value="all">All assets</option><option value="Equities">Equities</option><option value="FX">FX</option><option value="Rates">Rates</option><option value="Commodities">Commodities</option></select>
+              <button class="btn" id="exportTradesCsv" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="tradesTable">
+              <thead><tr><th><button data-trade-sort="closed">Closed ↕</button></th><th><button data-trade-sort="symbol">Instrument ↕</button></th><th>Asset class</th><th>Side</th><th>Quantity</th><th>Entry → exit</th><th><button data-trade-sort="pnl">Realized P&amp;L ↕</button></th><th>Action</th></tr></thead>
+              <tbody id="tradesBody"></tbody>
+            </table>
+          </div>
+          <div class="table-summary"><span id="tradeCount">Showing 5 of 5 recent trades</span><span>Realized P&amp;L <strong class="positive">+$16,511</strong></span></div>
+        </section>
 
+        <section class="panel heatmap-panel" aria-label="Monthly returns">
+          <div class="panel-heading"><div><h2 class="panel-title">Monthly returns</h2><p class="panel-caption">Strategy net returns · after fees · calendar year 2026</p></div><div class="chart-legend"><span class="legend-item"><i class="legend-line" style="background:var(--green)"></i>Positive</span><span class="legend-item"><i class="legend-line" style="background:var(--red)"></i>Negative</span></div></div>
+          <div class="heatmap" id="monthlyHeatmap"></div>
+        </section>
+        <div class="footer-note"><span>Demo data · Illustrative performance is not a guarantee of future results.</span><span>Last updated 14:32:08 UTC · Data source: simulated portfolio feed</span></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+    <div class="drawer-head"><div><h2 id="drawerTitle">Details</h2><div class="panel-caption" id="drawerSubtitle"></div></div><button class="drawer-close" id="closeDrawer" type="button" aria-label="Close drawer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+    <div class="drawer-content" id="drawerContent"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="confirmBackdrop" role="presentation">
+    <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <h2 id="confirmTitle">Confirm bot action</h2><p id="confirmMessage"></p>
+      <div class="modal-actions"><button class="btn" id="cancelConfirm" type="button">Cancel</button><button class="danger-btn" id="acceptConfirm" type="button">Confirm</button></div>
     </section>
-
-
-    <!-- AI INTELLIGENCE -->
-    <section class="card panel ai-panel" style="margin-bottom:18px;">
-
-        <div class="panel-head">
-
-            <div class="ai-head">
-
-                <div class="ai-core">AI</div>
-
-                <div>
-                    <div class="panel-title">KINGBOT Intelligence Layer</div>
-                    <div class="ai-status">
-                        Portfolio reasoning and diagnostics
-                    </div>
-                </div>
-
-            </div>
-
-            <span class="tag">AI READY</span>
-
-        </div>
-
-
-        <div class="ai-insight">
-
-            <strong>Current Intelligence State</strong>
-
-            <p id="aiInsight">
-                Awaiting verified account analytics. Once synchronized,
-                this intelligence layer can evaluate performance,
-                risk utilization, strategy attribution, exposure,
-                drawdown behavior and execution quality.
-            </p>
-
-        </div>
-
-
-        <div class="ai-signals">
-
-            <div class="ai-signal">
-                <span>Performance</span>
-                <b id="aiPerformance">AWAITING DATA</b>
-            </div>
-
-            <div class="ai-signal">
-                <span>Risk</span>
-                <b id="aiRisk">AWAITING DATA</b>
-            </div>
-
-            <div class="ai-signal">
-                <span>Portfolio</span>
-                <b id="aiPortfolio">AWAITING DATA</b>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- EXECUTION QUALITY -->
-    <section class="card panel">
-
-        <div class="panel-head">
-
-            <div>
-                <div class="panel-title">Execution Quality</div>
-                <div class="panel-sub">
-                    Institutional execution diagnostics
-                </div>
-            </div>
-
-            <span class="tag">VERIFIED ONLY</span>
-
-        </div>
-
-
-        <div class="exec-grid">
-
-            <div class="exec-card">
-                <label>Average Slippage</label>
-                <strong>—</strong>
-            </div>
-
-            <div class="exec-card">
-                <label>Average Spread</label>
-                <strong>—</strong>
-            </div>
-
-            <div class="exec-card">
-                <label>Execution Latency</label>
-                <strong>—</strong>
-            </div>
-
-            <div class="exec-card">
-                <label>Fill Rate</label>
-                <strong>—</strong>
-            </div>
-
-        </div>
-
-
-        <div class="data-state">
-
-            <div class="data-state-icon">✓</div>
-
-            <div>
-                <strong>Analytics integrity protected</strong>
-                <span>
-                    Only confirmed account and execution records should populate performance analytics.
-                </span>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <footer>
-        <strong>KINGBOT FINTECH</strong> · Institutional Trading Intelligence ·
-        Analytics are informational until verified account synchronization is active.
-        Trading involves substantial risk and historical performance does not guarantee future results.
-    </footer>
-
-</main>
-
-
-<script>
-/* =========================================================
-   KINGBOT ANALYTICS OS
-   LIVE TERMINAL INTEGRATION
-   ========================================================= */
-
-const TERMINAL_API="/api/terminal/snapshot";
-const TERMINAL_STREAM="/terminal/live";
-const ANALYTICS_API="/analytics";
-const ACCOUNT_API="/account";
-
-const state={
-    live:{abort:null,connected:false,reconnectTimer:null,reconnectDelay:1000,equity:[],peakEquity:null,lastSnapshotAt:null,lastEventAt:null},
-    account:null,
-    positions:[],
-    runtime:[],
-    risk:[],
-    history:{deals:[],realizedPnl:null,wins:0,losses:0,trades:0,grossProfit:0,grossLoss:0,maxDrawdownMoney:0},
-    cycle:0,
-    booted:false
-};
-
-const $=id=>document.getElementById(id);
-
-function safeNumber(value){
-    if(value===null||value===undefined||value==="")return null;
-    const n=Number(value);
-    return Number.isFinite(n)?n:null;
-}
-
-function formatMoney(value,currency="USD"){
-    const n=safeNumber(value);
-    if(n===null)return "—";
-    try{
-        return new Intl.NumberFormat(undefined,{style:"currency",currency:currency||"USD",maximumFractionDigits:2}).format(n);
-    }catch{
-        return n.toFixed(2);
-    }
-}
-
-function setGlobalStatus(status,detail=""){
-    const el=$("analyticsStatusText");
-    if(!el)return;
-    const labels={live:"LIVE TERMINAL",syncing:"SYNCING TERMINAL + ANALYTICS",error:"TERMINAL DATA ERROR",standby:"TERMINAL DATA STANDBY"};
-    el.textContent=detail||labels[status]||"TERMINAL DATA STANDBY";
-}
-
-function markAvailable(...ids){
-    ids.forEach(id=>{
-        const el=$(id);
-        if(el)el.classList.remove("unavailable");
-    });
-}
-
-function clearMetric(id){
-    const el=$(id);
-    if(el){
-        el.textContent="—";
-        el.classList.add("unavailable");
-    }
-}
-
-/* ---------------------------------------------------------
-   CHARTS
---------------------------------------------------------- */
-
-const equityCtx=$("equityChart").getContext("2d");
-const distributionCtx=$("distributionChart").getContext("2d");
-
-const equityGradient=equityCtx.createLinearGradient(0,0,0,390);
-equityGradient.addColorStop(0,"rgba(25,230,255,.20)");
-equityGradient.addColorStop(1,"rgba(25,230,255,0)");
-
-const equityChart=new Chart(equityCtx,{
-    type:"line",
-    data:{
-        labels:[],
-        datasets:[
-            {label:"Equity",data:[],borderColor:"#19e6ff",backgroundColor:equityGradient,fill:true,tension:.35,pointRadius:0,borderWidth:2},
-            {label:"Drawdown",data:[],borderColor:"#ff4d6d",backgroundColor:"transparent",fill:false,tension:.35,pointRadius:0,borderWidth:1.5}
-        ]
-    },
-    options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        animation:false,
-        interaction:{intersect:false,mode:"index"},
-        plugins:{
-            legend:{display:false},
-            tooltip:{
-                backgroundColor:"#080d1a",
-                borderColor:"rgba(255,255,255,.08)",
-                borderWidth:1,
-                titleFont:{family:"JetBrains Mono"},
-                bodyFont:{family:"JetBrains Mono"}
-            }
-        },
-        scales:{
-            x:{display:false,grid:{display:false}},
-            y:{ticks:{color:"#56627c",font:{family:"JetBrains Mono",size:9}},grid:{color:"rgba(255,255,255,.035)"}}
-        }
-    }
-});
-
-const distributionChart=new Chart(distributionCtx,{
-    type:"bar",
-    data:{
-        labels:["WINS","LOSSES"],
-        datasets:[{
-            label:"Trade Outcomes",
-            data:[0,0],
-            backgroundColor:["rgba(35,247,163,.42)","rgba(255,77,109,.42)"],
-            borderWidth:0,
-            borderRadius:5
-        }]
-    },
-    options:{
-        responsive:true,
-        maintainAspectRatio:false,
-        animation:false,
-        plugins:{legend:{display:false}},
-        scales:{
-            x:{ticks:{color:"#56627c",font:{family:"JetBrains Mono",size:8}},grid:{display:false}},
-            y:{beginAtZero:true,ticks:{color:"#56627c",font:{family:"JetBrains Mono",size:8}},grid:{color:"rgba(255,255,255,.035)"}}
-        }
-    }
-});
-
-/* ---------------------------------------------------------
-   AUTHENTICATED API
---------------------------------------------------------- */
-
-async function apiJson(path,options={}){
-    if(!window.KINGBOT_API?.json)throw new Error("API_NOT_READY");
-    return window.KINGBOT_API.json(path,{cache:"no-store",...options});
-}
-
-async function getAuthToken(){
-    const firebase=window.KINGBOT_FIREBASE;
-    const user=firebase?.auth?.currentUser;
-    if(!user)throw new Error("AUTHENTICATION_REQUIRED");
-    return user.getIdToken(false);
-}
-
-/* ---------------------------------------------------------
-   LIVE TERMINAL STATE
---------------------------------------------------------- */
-
-function renderLiveAccount(account){
-    if(!account)return;
-    window.dispatchEvent(new CustomEvent("kingbot:terminal-snapshot", { detail: { account: account, positions: state.positions || [] } }));
-
-    state.account={...(state.account||{}),...account};
-
-    const currency=state.account.currency||"USD";
-    const equity=safeNumber(state.account.equity);
-    const floating=safeNumber(state.account.floatingPnl);
-    const realized=state.history.realizedPnl;
-    const totalPnl=realized!==null&&floating!==null?realized+floating:(floating!==null?floating:realized);
-
-    if(totalPnl!==null){
-        $("netPnl").textContent=formatMoney(totalPnl,currency);
-        markAvailable("netPnl");
-    }
-
-    const ddDaily=safeNumber(state.account.dailyDrawdownPct);
-    const ddTotal=safeNumber(state.account.totalDrawdownPct);
-
-    if(ddDaily!==null)$("dailyRiskBar").style.width=Math.min(100,(Math.abs(ddDaily)/5)*100)+"%";
-    if(ddTotal!==null)$("totalRiskBar").style.width=Math.min(100,(Math.abs(ddTotal)/10)*100)+"%";
-
-    const riskValues=[];
-    if(ddDaily!==null)riskValues.push(Math.abs(ddDaily)/5*100);
-    if(ddTotal!==null)riskValues.push(Math.abs(ddTotal)/10*100);
-
-    if(riskValues.length){
-        $("riskUtilization").textContent=Math.max(...riskValues).toFixed(1)+"%";
-        markAvailable("riskUtilization");
-    }
-
-    if(equity!==null){
-        state.live.equity.push({time:new Date().toLocaleTimeString([],{hour12:false}),value:equity});
-        if(state.live.equity.length>90)state.live.equity.shift();
-
-        state.live.peakEquity=state.live.peakEquity===null?equity:Math.max(state.live.peakEquity,equity);
-
-        const drawdownSeries=state.live.equity.map(point=>{
-            const dd=state.live.peakEquity===null?0:point.value-state.live.peakEquity;
-            return safeNumber(dd);
-        });
-
-        equityChart.data.labels=state.live.equity.map(point=>point.time);
-        equityChart.data.datasets[0].data=state.live.equity.map(point=>point.value);
-        equityChart.data.datasets[1].data=drawdownSeries;
-        equityChart.update("none");
-    }
-
-    const openCount=Array.isArray(state.positions)?state.positions.length:safeNumber(state.account.positionCount);
-    const connectedLabel=String(state.account.broker||"BROKER").toUpperCase()+" · "+String(state.account.executionMode||"DEMO").toUpperCase();
-
-    setGlobalStatus("live",connectedLabel);
-
-    if($("aiPortfolio")){
-        $("aiPortfolio").textContent=openCount===null
-            ?"LIVE TELEMETRY"
-            :(String(openCount)+" OPEN POSITION"+(openCount===1?"":"S"));
-    }
-
-    if($("aiRisk")){
-        if(state.account.tradingEnabled===false){
-            $("aiRisk").textContent="TRADING DISABLED";
-        }else if(ddDaily!==null||ddTotal!==null){
-            const risk=Math.max(
-                ddDaily===null?0:Math.abs(ddDaily)/5*100,
-                ddTotal===null?0:Math.abs(ddTotal)/10*100
-            );
-            $("aiRisk").textContent="POLICY "+risk.toFixed(1)+"% USED";
-        }else{
-            const activeKills=state.risk.filter(x=>x.kill_switch).length;
-            $("aiRisk").textContent=activeKills?"KILL SWITCH ACTIVE":"POLICY TELEMETRY LIVE";
-        }
-    }
-
-    if($("aiInsight")){
-        const positionText=openCount===null
-            ?"Awaiting open-position telemetry."
-            :(String(openCount)+" open position"+(openCount===1?"":"s")+" synchronized from the Terminal.");
-        const pnlText=floating===null
-            ?"Floating P/L unavailable."
-            :("Floating P/L "+formatMoney(floating,currency)+".");
-        const equityText=equity===null
-            ?"Equity unavailable."
-            :("Account equity "+formatMoney(equity,currency)+".");
-        $("aiInsight").textContent="LIVE TERMINAL LINK · "+positionText+" "+pnlText+" "+equityText;
-    }
-}
-
-function renderPositions(rows){
-    state.positions=Array.isArray(rows)?rows:[];
-    if($("aiPortfolio")){
-        $("aiPortfolio").textContent=String(state.positions.length)+" OPEN POSITION"+(state.positions.length===1?"":"S");
-    }
-}
-
-function renderRuntime(rows){
-    state.runtime=Array.isArray(rows)?rows:[];
-    const running=state.runtime.filter(x=>String(x.state||"").toUpperCase()==="RUNNING").length;
-    if($("aiPerformance")){
-        $("aiPerformance").textContent=running
-            ?(String(running)+" ENGINE"+(running===1?"":"S")+" RUNNING")
-            :"NO ENGINE RUNNING";
-    }
-}
-
-function renderRisk(rows){
-    state.risk=Array.isArray(rows)?rows:[];
-}
-
-function renderStreamStatus(payload){
-    const streamState=String(payload?.state||"").toUpperCase();
-    if(streamState==="CONNECTED"){
-        state.live.connected=true;
-        state.live.reconnectDelay=1000;
-        setGlobalStatus("live","LIVE TERMINAL · 1S STREAM");
-    }else if(streamState==="ERROR"){
-        state.live.connected=false;
-        setGlobalStatus("error","TERMINAL STREAM ERROR");
-    }
-}
-
-function handleLiveEvent(eventName,payload){
-    state.live.lastEventAt=Date.now();
-    if(eventName==="status"){
-        renderStreamStatus(payload);
-        return;
-    }
-    if(eventName==="snapshot"){
-        renderLiveAccount(payload?.account||null);
-        renderPositions(payload?.positions||[]);
-    }
-}
-
-/* ---------------------------------------------------------
-   LIVE SSE CONNECTION
---------------------------------------------------------- */
-
-function stopLiveStream(reconnect=false){
-    const live=state.live;
-    if(live.reconnectTimer){
-        clearTimeout(live.reconnectTimer);
-        live.reconnectTimer=null;
-    }
-    if(live.abort){
-        try{live.abort.abort();}catch{}
-        live.abort=null;
-    }
-    live.connected=false;
-    if(!reconnect)live.reconnectDelay=1000;
-}
-
-function scheduleLiveReconnect(){
-    const live=state.live;
-    if(live.reconnectTimer||document.hidden)return;
-
-    const delay=Math.min(8000,Math.max(750,Number(live.reconnectDelay)||1000));
-    live.reconnectDelay=Math.min(8000,delay*1.7);
-
-    live.reconnectTimer=setTimeout(()=>{
-        live.reconnectTimer=null;
-        startLiveStream();
-    },delay);
-}
-
-async function startLiveStream(){
-    stopLiveStream(true);
-    if(document.hidden||!window.KINGBOT_API?.baseUrl)return;
-
-    let controller=null;
-
-    try{
-        const token=await getAuthToken();
-        controller=new AbortController();
-        state.live.abort=controller;
-
-        const response=await fetch(window.KINGBOT_API.baseUrl+TERMINAL_STREAM,{
-            method:"GET",
-            headers:{Accept:"text/event-stream",Authorization:"Bearer "+token},
-            credentials:"omit",
-            cache:"no-store",
-            signal:controller.signal
-        });
-
-        if(!response.ok)throw new Error("LIVE_STREAM_HTTP_"+response.status);
-        if(!response.body)throw new Error("LIVE_STREAM_BODY_UNAVAILABLE");
-
-        state.live.connected=true;
-        setGlobalStatus("live","LIVE TERMINAL · 1S STREAM");
-
-        const reader=response.body.getReader();
-        const decoder=new TextDecoder();
-        let buffer="";
-
-        while(!controller.signal.aborted){
-            const {value,done}=await reader.read();
-            if(done)break;
-
-            buffer+=decoder.decode(value,{stream:true});
-
-            let boundary;
-            while((boundary=buffer.indexOf("\n\n"))>=0){
-                const frame=buffer.slice(0,boundary);
-                buffer=buffer.slice(boundary+2);
-
-                let eventName="message";
-                let dataText="";
-
-                for(const line of frame.split(/\r?\n/)){
-                    if(line.startsWith("event:")){
-                        eventName=line.slice(6).trim();
-                    }else if(line.startsWith("data:")){
-                        dataText+=line.slice(5).trim();
-                    }
-                }
-
-                if(!dataText)continue;
-
-                try{handleLiveEvent(eventName,JSON.parse(dataText));}catch{}
-            }
-        }
-
-        if(!controller.signal.aborted)throw new Error("LIVE_STREAM_DISCONNECTED");
-    }catch(error){
-        if(error?.name!=="AbortError"&&!document.hidden){
-            state.live.connected=false;
-            setGlobalStatus("syncing","LIVE TERMINAL · RECONNECTING");
-            scheduleLiveReconnect();
-        }
-    }finally{
-        if(state.live.abort===controller)state.live.abort=null;
-    }
-}
-
-/* ---------------------------------------------------------
-   VERIFIED HISTORY / RUNTIME
---------------------------------------------------------- */
-
-function extractDealPnl(deal){
-    return safeNumber(
-        deal?.profit??
-        deal?.pnl??
-        deal?.realizedProfit??
-        deal?.realized_pnl??
-        deal?.closeProfit
-    );
-}
-
-function extractDealTime(deal){
-    return deal?.time||
-        deal?.closeTime||
-        deal?.close_time||
-        deal?.updateTime||
-        deal?.date||
-        deal?.timestamp||
-        null;
-}
-
-function calculateHistory(deals){
-    const rows=(Array.isArray(deals)?deals:[])
-        .map(deal=>({
-            pnl:extractDealPnl(deal),
-            time:extractDealTime(deal),
-            symbol:String(deal?.symbol||deal?.underlying_symbol||"").trim().toUpperCase()
-        }))
-        .filter(row=>row.pnl!==null);
-
-    let grossProfit=0;
-    let grossLoss=0;
-    let wins=0;
-    let losses=0;
-    let cumulative=0;
-    let peak=0;
-    let maxDrawdownMoney=0;
-
-    for(const row of rows.sort((a,b)=>new Date(a.time||0)-new Date(b.time||0))){
-        cumulative+=row.pnl;
-        peak=Math.max(peak,cumulative);
-        maxDrawdownMoney=Math.max(maxDrawdownMoney,peak-cumulative);
-        if(row.pnl>0){
-            wins++;
-            grossProfit+=row.pnl;
-        }else if(row.pnl<0){
-            losses++;
-            grossLoss+=Math.abs(row.pnl);
-        }
-    }
-
-    state.history={
-        deals,
-        realizedPnl:rows.length?rows.reduce((sum,row)=>sum+row.pnl,0):null,
-        wins,
-        losses,
-        trades:rows.length,
-        grossProfit,
-        grossLoss,
-        maxDrawdownMoney
+  </div>
+
+  <script>
+    const DEMO_DATA = {
+      equity: [100,100.8,100.3,101.4,102.2,101.8,103.1,102.7,104.1,103.5,104.6,105.2,104.4,105.8,106.4,105.9,107.1,108,107.5,109.2,108.8,110.1,109.7,111.2,110.5,112.3,113,112.6,114.1,113.5,115.2,116,115.4,117.1,116.5,118.3,119.1,118.4,120.2,119.8,121.5,120.9,122.4,123.2,122.6,124.4,123.8,125.7,126.3,125.8,127.5,126.7,128.6,129.2,128.5,130.3,131.1,130.6,132.2,131.5,133.4,134.1,133.7,135.2,134.8,136.3,137.1,136.4,138.2,139,138.4,140.1,139.5,141.2,142,141.4,143.3,144,143.5,145.2,146.1,145.4,147.2,148,147.6,149.4,150.1,149.6,151.2,152.1,151.7,153.4],
+      benchmark: [100,100.4,100.1,100.7,101.2,101,101.8,101.5,102.1,101.9,102.4,102.8,102.6,103.1,103.6,103.2,103.9,104.4,104.1,104.8,104.6,105.2,105,105.6,105.4,106,106.4,106.2,106.8,106.6,107.3,107.6,107.4,108,107.9,108.5,108.8,108.5,109.2,109,109.6,109.4,110,110.4,110.2,110.8,110.6,111.2,111.6,111.3,112,111.8,112.4,112.7,112.4,113.1,113.5,113.2,113.8,113.6,114.3,114.6,114.3,115,114.8,115.4,115.7,115.5,116.1,116.4,116.1,116.8,116.6,117.2,117.6,117.3,118,118.3,118,118.7,119,118.8,119.4,119.8,119.5,120.2,120.6,120.3,121,121.4,121.1,121.8],
+      positions: [
+        {symbol:"NVDA",name:"NVIDIA Corp.",asset:"Equities",side:"Long",quantity:420,entry:128.44,mark:136.22,pnl:3267},
+        {symbol:"EUR/USD",name:"Euro / US Dollar",asset:"FX",side:"Short",quantity:1800000,entry:1.0912,mark:1.0874,pnl:6840},
+        {symbol:"UST 10Y",name:"US Treasury 10Y",asset:"Rates",side:"Long",quantity:950000,entry:98.74,mark:99.18,pnl:4180},
+        {symbol:"MSFT",name:"Microsoft Corp.",asset:"Equities",side:"Long",quantity:860,entry:421.65,mark:438.70,pnl:14663},
+        {symbol:"XAU/USD",name:"Gold / US Dollar",asset:"Commodities",side:"Long",quantity:22,entry:2638.2,mark:2721.6,pnl:9470}
+      ],
+      trades: [
+        {closed:"29 Dec 2026 · 09:42",symbol:"EUR/USD",name:"Euro / US Dollar",asset:"FX",side:"Short",quantity:850000,entry:1.0928,exit:1.0879,pnl:4165},
+        {closed:"29 Dec 2026 · 09:18",symbol:"AAPL",name:"Apple Inc.",asset:"Equities",side:"Long",quantity:640,entry:267.20,exit:270.85,pnl:2336},
+        {closed:"28 Dec 2026 · 16:15",symbol:"UST 5Y",name:"US Treasury 5Y",asset:"Rates",side:"Long",quantity:520000,entry:99.14,exit:99.48,pnl:1770},
+        {closed:"28 Dec 2026 · 13:47",symbol:"WTI",name:"WTI Crude Oil",asset:"Commodities",side:"Short",quantity:120,entry:58.42,exit:57.86,pnl:6720},
+        {closed:"27 Dec 2026 · 15:26",symbol:"MSFT",name:"Microsoft Corp.",asset:"Equities",side:"Long",quantity:380,entry:425.10,exit:429.10,pnl:1520}
+      ],
+      decisions: [
+        {time:"09:58:42 UTC",asset:"EUR/USD",signal:"SELL",confidence:87,action:"Filled · 1.8M units",drivers:["Rate differential widened to 1.2σ","Momentum crossover confirmed","Risk budget available: 18%"],reason:"Short signal executed after ECB rate repricing; position sized to 0.42% portfolio risk."},
+        {time:"09:28:09 UTC",asset:"NVDA",signal:"BUY",confidence:81,action:"Filled · 420 shares",drivers:["Earnings revision breadth +0.8σ","Relative strength above 20-day mean","Volatility-adjusted sizing applied"],reason:"Long exposure added as earnings breadth improved; order split across 3 venues."},
+        {time:"08:42:16 UTC",asset:"US 10Y",signal:"HOLD",confidence:76,action:"No order · maintain",drivers:["Term premium signal neutral","Duration remains within mandate","No material change in macro regime"],reason:"Existing duration retained. No new order because expected edge did not clear the execution threshold."}
+      ],
+      monthly: [
+        {month:"Jan",value:1.8},{month:"Feb",value:0.9},{month:"Mar",value:-0.6},{month:"Apr",value:2.4},
+        {month:"May",value:1.3},{month:"Jun",value:0.4},{month:"Jul",value:2.1},{month:"Aug",value:-0.3},
+        {month:"Sep",value:1.6},{month:"Oct",value:1.2},{month:"Nov",value:0.8},{month:"Dec",value:0.7}
+      ]
     };
 
-    const total=rows.length;
-    const winRate=total?(wins/total)*100:null;
-    const profitFactor=grossLoss>0?grossProfit/grossLoss:(grossProfit>0?null:0);
+    const $ = (selector, root=document) => root.querySelector(selector);
+    const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+    const formatUsd = value => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value);
+    let activeRange = [0, DEMO_DATA.equity.length - 1];
+    let currentSort = {key:"symbol",direction:1};
+    let tradeSort = {key:"closed",direction:-1};
+    let pendingAction = null;
+    let previousFocus = null;
+    let isPaused = false;
 
-    if(winRate!==null){
-        $("winRate").textContent=winRate.toFixed(2)+"%";
-        markAvailable("winRate");
-    }else{
-        clearMetric("winRate");
+    function renderChart() {
+      const svg = $("#equityChart"), drawdownSvg = $("#drawdownChart");
+      const width = Math.max(300, svg.clientWidth || 700), height = 205;
+      const equityScale=12.4/(DEMO_DATA.equity.at(-1)-100);
+      const benchmarkScale=10.6/(DEMO_DATA.benchmark.at(-1)-100);
+      const fullEquity=DEMO_DATA.equity.map(value=>100+(value-100)*equityScale);
+      const fullBenchmark=DEMO_DATA.benchmark.map(value=>100+(value-100)*benchmarkScale);
+      const data = fullEquity.slice(activeRange[0], activeRange[1] + 1);
+      const benchmark = fullBenchmark.slice(activeRange[0], activeRange[1] + 1);
+      const n = data.length, min = 99, max = 114, left = 42, right = 12, top = 10, bottom = 25;
+      const x = i => left + i * (width - left - right) / Math.max(1,n-1);
+      const y = v => top + (max-v) * (height-top-bottom) / (max-min);
+      const points = values => values.map((v,i)=>`${i===0?"M":"L"}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(" ");
+      let markup = `<defs><linearGradient id="equityFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--blue)" stop-opacity=".18"/><stop offset="100%" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs>`;
+      [100,104,108,112].forEach(value => { const yy=y(value); markup += `<line x1="${left}" x2="${width-right}" y1="${yy}" y2="${yy}" stroke="var(--border)" stroke-width="1"/><text x="0" y="${yy+3}" fill="var(--muted)" font-size="9" font-family="IBM Plex Sans, sans-serif">${value}%</text>`; });
+      [0,.33,.66,1].forEach(frac=>{const idx=Math.round(frac*(n-1)), xx=x(idx), date=new Date(Date.UTC(2026,8,29+activeRange[0]+idx));const label=date.toLocaleDateString("en-US",{month:"short",day:"2-digit",timeZone:"UTC"});markup+=`<text x="${xx}" y="${height-5}" text-anchor="${frac===0?"start":frac===1?"end":"middle"}" fill="var(--muted)" font-size="9" font-family="IBM Plex Sans, sans-serif">${label}</text>`;});
+      markup += `<path d="${points(data)} L${x(n-1)},${height-bottom} L${x(0)},${height-bottom} Z" fill="url(#equityFill)"/>`;
+      markup += `<path d="${points(benchmark)}" fill="none" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      markup += `<path d="${points(data)}" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      markup += `<rect id="chartHitArea" x="${left}" y="${top}" width="${width-left-right}" height="${height-top-bottom}" fill="transparent" tabindex="0" role="slider" aria-label="Equity chart point. Use left and right arrow keys to inspect." aria-valuemin="${activeRange[0]+1}" aria-valuemax="${activeRange[1]+1}" aria-valuenow="${activeRange[1]+1}"/>`;
+      svg.setAttribute("viewBox",`0 0 ${width} ${height}`); svg.innerHTML=markup;
+
+      const dd=data.map((v,i,arr)=>((v/Math.max(...arr.slice(0,i+1))-1)*100));
+      const dw=Math.max(300,drawdownSvg.clientWidth||width), dh=32, dx=i=>i*(dw-2)/Math.max(1,dd.length-1), dy=v=>2+(Math.abs(Math.min(0,v))/4.5)*(dh-5);
+      const dpath=dd.map((v,i)=>`${i?"L":"M"}${dx(i).toFixed(1)},${dy(v).toFixed(1)}`).join(" ")+` L${dw-2},2 L0,2 Z`;
+      drawdownSvg.setAttribute("viewBox",`0 0 ${dw} ${dh}`);drawdownSvg.innerHTML=`<path d="${dpath}" fill="var(--red)" fill-opacity=".15"/><path d="${dd.map((v,i)=>`${i?"L":"M"}${dx(i).toFixed(1)},${dy(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--red)" stroke-width="1.5"/>`;
+      wireChartInteraction(n,x,y,data,benchmark,width);
     }
 
-    if(profitFactor!==null){
-        $("profitFactor").textContent=profitFactor.toFixed(2);
-        markAvailable("profitFactor");
-    }else{
-        clearMetric("profitFactor");
+    function wireChartInteraction(n,x,y,data,benchmark,width) {
+      const svg=$("#equityChart"), stage=$("#equityStage"), tooltip=$("#chartTooltip");
+      const hit=$("#chartHitArea"); if(!hit)return;
+      let startX=null, selection=null;
+      const pointAt = event => {
+        const rect=svg.getBoundingClientRect(), px=event.clientX-rect.left, local=(px-42)/Math.max(1,rect.width-54);
+        return Math.max(0,Math.min(n-1,Math.round(local*(n-1))));
+      };
+      hit.addEventListener("pointermove",event=>{
+        const i=pointAt(event), dateOffset=activeRange[0]+i;
+        const bx=Math.min(stage.clientWidth-135,Math.max(6,event.clientX-stage.getBoundingClientRect().left+12));
+        tooltip.style.left=`${bx}px`;tooltip.style.top="10px";tooltip.style.display="block";
+        tooltip.innerHTML=`<div class="tooltip-date">${new Date(Date.UTC(2026,8,29+dateOffset)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"})} · demo</div><div class="tooltip-number">Bot ${data[i].toFixed(1)}%</div><div class="tooltip-number" style="color:var(--muted)">Benchmark ${benchmark[i].toFixed(1)}%</div>`;
+      });
+      hit.addEventListener("pointerleave",()=>{tooltip.style.display="none";});
+      hit.addEventListener("pointerdown",event=>{startX=pointAt(event);selection=startX;hit.setPointerCapture?.(event.pointerId);});
+      hit.addEventListener("pointerup",event=>{
+        if(startX===null)return;const end=pointAt(event),lo=Math.min(startX,end),hi=Math.max(startX,end);
+        if(hi-lo>4){const oldStart=activeRange[0],span=activeRange[1]-oldStart;activeRange=[oldStart+Math.round(lo/n*span),oldStart+Math.round(hi/n*span)];renderChart();}
+        startX=null;selection=null;
+      });
+      hit.addEventListener("keydown",event=>{
+        if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+        event.preventDefault();const previous=Number(hit.dataset.keyboardIndex??n-1);
+        const next=Math.max(0,Math.min(n-1,previous+(event.key==="ArrowRight"?1:-1)));
+        hit.dataset.keyboardIndex=String(next);
+        const tipDate=new Date(Date.UTC(2026,8,29+activeRange[0]+next)).toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+        hit.setAttribute("aria-valuenow",String(activeRange[0]+next+1));hit.setAttribute("aria-valuetext",`${tipDate}, portfolio ${data[next].toFixed(1)} percent`);
+      });
     }
 
-    distributionChart.data.labels=["WINS","LOSSES"];
-    distributionChart.data.datasets[0].data=[wins,losses];
-    distributionChart.update("none");
-
-    if(total && state.account){
-        renderLiveAccount(state.account);
+    function renderPositions() {
+      const query=$("#positionSearch").value.trim().toLowerCase(), asset=$("#assetFilter").value;
+      let rows=DEMO_DATA.positions.filter(item=>(asset==="all"||item.asset===asset)&&`${item.symbol} ${item.name} ${item.asset}`.toLowerCase().includes(query));
+      rows.sort((a,b)=>{const av=a[currentSort.key],bv=b[currentSort.key];return (typeof av==="string"?av.localeCompare(bv):av-bv)*currentSort.direction;});
+      $("#positionsBody").innerHTML=rows.map(item=>`<tr data-asset="${item.asset}"><td><span class="symbol">${item.symbol}</span><br><span class="sub-cell">${item.name}</span></td><td>${item.asset}</td><td><span class="${item.side==="Long"?"side-long":"side-short"}">${item.side}</span></td><td>${item.quantity.toLocaleString("en-US")}</td><td>${item.entry.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})}</td><td>${item.mark.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})}</td><td class="${item.pnl>=0?"positive":"negative"}">${item.pnl>=0?"+":"−"}${formatUsd(Math.abs(item.pnl))}</td><td><button class="row-action" data-position="${item.symbol}">Details</button></td></tr>`).join("");
+      $("#positionCount").textContent=rows.length?`Showing ${rows.length} of ${DEMO_DATA.positions.length} positions`:"No positions match your filters";
+      $$("#positionsBody [data-position]").forEach(button=>button.addEventListener("click",()=>showPosition(button.dataset.position)));
     }
-}
-
-async function loadHistoryAndRuntime(){
-    const end=Date.now();
-    const selectedStart=$("startDate")?.value
-        ?new Date($("startDate").value+"T00:00:00")
-        :new Date(end-90*86400000);
-
-    try{
-        const query=ANALYTICS_API+
-            "?startTime="+encodeURIComponent(new Date(selectedStart.getTime()).toISOString())+
-            "&endTime="+encodeURIComponent(new Date(end).toISOString());
-
-        const data=await apiJson(query);
-
-        renderRuntime(data.runtime||[]);
-        renderRisk(data.risk||[]);
-
-        const deals=data?.broker?.data?.deals||
-            data?.broker?.deals||
-            data?.data?.deals||
-            data?.deals||
-            [];
-
-        calculateHistory(deals);
-
-        if(data?.available===false&&!state.live.connected){
-            setGlobalStatus("standby","BROKER DATA STANDBY");
-        }
-    }catch{
-        if(!state.live.connected)setGlobalStatus("error","ANALYTICS DATA UNAVAILABLE");
+    function renderTrades(){
+      const query=$("#tradeSearch").value.trim().toLowerCase(),asset=$("#tradeAssetFilter").value;
+      let rows=DEMO_DATA.trades.filter(item=>(asset==="all"||item.asset===asset)&&`${item.symbol} ${item.name} ${item.asset} ${item.side}`.toLowerCase().includes(query));
+      rows.sort((a,b)=>{const av=a[tradeSort.key],bv=b[tradeSort.key];return (typeof av==="string"?av.localeCompare(bv):av-bv)*tradeSort.direction;});
+      $("#tradesBody").innerHTML=rows.map(item=>`<tr><td>${item.closed}</td><td><span class="symbol">${item.symbol}</span><br><span class="sub-cell">${item.name}</span></td><td>${item.asset}</td><td><span class="${item.side==="Long"?"side-long":"side-short"}">${item.side}</span></td><td>${item.quantity.toLocaleString("en-US")}</td><td>${item.entry.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})} → ${item.exit.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:4})}</td><td class="${item.pnl>=0?"positive":"negative"}">${item.pnl>=0?"+":"−"}${formatUsd(Math.abs(item.pnl))}</td><td><button class="row-action" data-trade="${item.symbol}">Details</button></td></tr>`).join("");
+      $("#tradeCount").textContent=rows.length?`Showing ${rows.length} of ${DEMO_DATA.trades.length} recent trades`:"No trades match your filters";
+      $$("#tradesBody [data-trade]").forEach(button=>button.addEventListener("click",()=>showTrade(button.dataset.trade)));
     }
-}
 
-async function loadAccountRisk(){
-    try{
-        const data=await apiJson(ACCOUNT_API);
-        const account=data?.account||data?.data||data;
-        if(account)renderLiveAccount(account);
-    }catch{}
-}
-
-async function loadTerminalSnapshot(){
-    try{
-        const data=await apiJson(TERMINAL_API);
-        renderLiveAccount(data?.account||null);
-        renderPositions(data?.positions||[]);
-        if(data?.account){
-            setGlobalStatus("live","LIVE TERMINAL · SNAPSHOT");
-        }
-    }catch{
-        if(!state.live.connected)setGlobalStatus("standby","TERMINAL AWAITING BROKER");
+    function renderDecisions() {
+      $("#decisionFeed").innerHTML=DEMO_DATA.decisions.map((item,index)=>`<button class="decision" type="button" data-decision="${index}" aria-label="${item.signal} ${item.asset}, confidence ${item.confidence} percent. Open details"><span class="decision-top"><span class="asset-label">${item.asset}</span><span class="signal ${item.signal.toLowerCase()}">${item.signal}</span></span><span class="decision-meta"><span>${item.time} · ${item.action}</span><span class="confidence"><span>${item.confidence}%</span><i class="confidence-bar"><i style="width:${item.confidence}%"></i></i></span></span><span class="decision-reason">${item.reason}</span></button>`).join("");
+      $$("#decisionFeed [data-decision]").forEach(button=>button.addEventListener("click",()=>showDecision(Number(button.dataset.decision))));
     }
-}
+    function renderHeatmap(){ $("#monthlyHeatmap").innerHTML=DEMO_DATA.monthly.map(item=>`<div class="heat-cell ${item.value>0?"heat-positive":item.value<0?"heat-negative":"heat-neutral"}" aria-label="${item.month} 2026 return ${item.value>0?"+":""}${item.value}%"><span>${item.month}</span><strong>${item.value>0?"+":""}${item.value.toFixed(1)}%</strong></div>`).join(""); }
 
-/* ---------------------------------------------------------
-   RESET / FILTERS
---------------------------------------------------------- */
+    function openDrawer(title,subtitle,html){
+      previousFocus=document.activeElement;$("#drawerTitle").textContent=title;$("#drawerSubtitle").textContent=subtitle;$("#drawerContent").innerHTML=html;
+      $("#detailDrawer").classList.add("open");$("#detailDrawer").setAttribute("aria-hidden","false");$("#drawerBackdrop").classList.add("open");$("#closeDrawer").focus();
+    }
+    function closeDrawer(){$("#detailDrawer").classList.remove("open");$("#detailDrawer").setAttribute("aria-hidden","true");$("#drawerBackdrop").classList.remove("open");previousFocus?.focus?.();}
+    function showDecision(index){
+      const item=DEMO_DATA.decisions[index];
+      openDrawer(`${item.signal} · ${item.asset}`,`${item.time} · Confidence ${item.confidence}%`,
+        `<div class="drawer-section"><div class="drawer-label">Action taken</div><div class="drawer-copy">${item.action}</div></div><div class="drawer-section"><div class="drawer-label">Why the model traded</div><div class="drawer-copy">${item.reason}</div></div><div class="drawer-section"><div class="drawer-label">Primary drivers</div><ul class="drawer-list">${item.drivers.map(d=>`<li>${d}</li>`).join("")}</ul></div><div class="drawer-section"><div class="drawer-label">Risk controls</div><div class="drawer-copy">Order passed pre-trade exposure, leverage, and daily loss checks. Position sizing followed the approved volatility target.</div></div><div class="drawer-section"><div class="drawer-label">Model</div><div class="drawer-copy">Macro-Momentum v3.8.2 · Demo decision record</div></div>`);
+    }
+    function showPosition(symbol){
+      const item=DEMO_DATA.positions.find(row=>row.symbol===symbol);if(!item)return;
+      openDrawer(`${item.symbol} position`,`${item.name} · ${item.asset}`,
+        `<div class="drawer-section"><div class="drawer-label">Position</div><div class="drawer-copy">${item.side} · ${item.quantity.toLocaleString("en-US")} units<br>Average entry ${item.entry.toLocaleString("en-US",{maximumFractionDigits:4})} · Mark ${item.mark.toLocaleString("en-US",{maximumFractionDigits:4})}<br>Unrealized P&amp;L <strong class="${item.pnl>=0?"positive":"negative"}">${item.pnl>=0?"+":"−"}${formatUsd(Math.abs(item.pnl))}</strong></div></div><div class="drawer-section"><div class="drawer-label">AI trade rationale</div><div class="drawer-copy">Position opened after the model's directional signal exceeded its confidence threshold. Size is volatility-adjusted and remains within the portfolio's single-name and asset-class limits.</div></div><div class="drawer-section"><div class="drawer-label">Status</div><div class="drawer-copy">Open · Demo position · Last mark updated 14:32 UTC</div></div>`);
+    }
+    function showTrade(symbol){
+      const item=DEMO_DATA.trades.find(row=>row.symbol===symbol);if(!item)return;
+      openDrawer(`${item.symbol} · Closed trade`,`${item.closed} · ${item.asset}`,
+        `<div class="drawer-section"><div class="drawer-label">Trade result</div><div class="drawer-copy">${item.side} · ${item.quantity.toLocaleString("en-US")} units<br>Entry ${item.entry.toLocaleString("en-US",{maximumFractionDigits:4})} · Exit ${item.exit.toLocaleString("en-US",{maximumFractionDigits:4})}<br>Realized P&amp;L <strong class="${item.pnl>=0?"positive":"negative"}">${item.pnl>=0?"+":"−"}${formatUsd(Math.abs(item.pnl))}</strong></div></div><div class="drawer-section"><div class="drawer-label">AI trade rationale</div><div class="drawer-copy">The model entered after the directional signal exceeded its confidence threshold and closed the position after its exit condition triggered. Execution and risk checks passed. This is a simulated demo record.</div></div>`);
+    }
+    function showAlerts(){
+      openDrawer("Alerts","2 unread · Demo monitoring feed",`<div class="alert-item"><strong class="warning">Concentration review approaching</strong><p>Equity concentration at 31% of NAV; internal review threshold is 35%.</p><time>14:22 UTC · Risk monitor</time></div><div class="alert-item"><strong>Model validation completed</strong><p>Macro-Momentum v3.8.2 validation passed. No blocking drift detected.</p><time>13:45 UTC · Model health</time></div><div class="alert-item"><strong>Order filled · EUR/USD</strong><p>1.8M units filled across 2 venues. Average slippage 0.4 bps.</p><time>13:58 UTC · Execution</time></div>`);
+    }
+    function setPaused(paused){
+      isPaused=paused;const status=$("#botStatus"),btn=$("#pauseButton");
+      status.classList.toggle("paused",paused);status.innerHTML=`<span class="${paused?"":"live-dot"}"></span><span>${paused?"Paused":"Running"}</span>`;
+      btn.innerHTML=paused?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 12 7-12 7V5Z"/></svg><span>Resume bot</span>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14"/></svg><span>Pause bot</span>';
+    }
+    let confirmPreviousFocus=null;
+    function confirmAction(title,message,label,action){
+      confirmPreviousFocus=document.activeElement;
+      pendingAction=action;$("#confirmTitle").textContent=title;$("#confirmMessage").textContent=message;$("#acceptConfirm").textContent=label;
+      $("#confirmBackdrop").classList.add("open");$("#acceptConfirm").focus();
+    }
+    function closeConfirm(){$("#confirmBackdrop").classList.remove("open");pendingAction=null;confirmPreviousFocus?.focus?.();}
+    function setState(state){
+      const banner=$("#stateBanner");banner.className="state-banner";
+      const messages={
+        live:"Demo feed active. Data is simulated and does not represent a live brokerage connection.",
+        stale:"Stale data: latest simulated update is 4 minutes old. Confirm with your connected data source before making decisions.",
+        loading:"Loading portfolio data…",
+        error:"Unable to refresh the demo portfolio feed. Previously displayed values may be incomplete.",
+        empty:"Empty-state preview: the API returned no records. The demo snapshot remains visible behind this banner."
+      };
+      if(state==="live"){banner.classList.remove("visible");return;}
+      banner.classList.add("visible",state);banner.innerHTML=`<span>${messages[state]}</span><button class="btn" type="button" id="dismissBanner">Dismiss</button>`;
+      $("#dismissBanner").addEventListener("click",()=>banner.classList.remove("visible"));
+    }
+    function exportCsv(){
+      const headers=["Instrument","Name","Asset class","Side","Quantity","Average entry","Mark","Unrealized P&L"];
+      const lines=[headers,...DEMO_DATA.positions.map(p=>[p.symbol,p.name,p.asset,p.side,p.quantity,p.entry,p.mark,p.pnl])].map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(","));
+      const blob=new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="kingbot-demo-open-positions.csv";link.click();URL.revokeObjectURL(url);
+    }
+    function exportTrades(){
+      const headers=["Closed","Instrument","Name","Asset class","Side","Quantity","Entry","Exit","Realized P&L"];
+      const lines=[headers,...DEMO_DATA.trades.map(t=>[t.closed,t.symbol,t.name,t.asset,t.side,t.quantity,t.entry,t.exit,t.pnl])].map(row=>row.map(value=>`"${String(value).replaceAll('"','""')}"`).join(","));
+      const blob=new Blob([lines.join("\r\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+      link.href=url;link.download="kingbot-demo-trade-history.csv";link.click();URL.revokeObjectURL(url);
+    }
 
-function clearAnalyticsState(){
-    state.live.equity=[];
-    state.live.peakEquity=null;
-
-    equityChart.data.labels=[];
-    equityChart.data.datasets[0].data=[];
-    equityChart.data.datasets[1].data=[];
-    equityChart.update("none");
-
-    distributionChart.data.labels=["WINS","LOSSES"];
-    distributionChart.data.datasets[0].data=[0,0];
-    distributionChart.update("none");
-
-    ["netPnl","returnValue","winRate","profitFactor","maxDrawdown","riskUtilization"].forEach(clearMetric);
-
-    if($("dailyRiskBar"))$("dailyRiskBar").style.width="0%";
-    if($("totalRiskBar"))$("totalRiskBar").style.width="0%";
-}
-
-async function refreshAll(){
-    const cycle=++state.cycle;
-    setGlobalStatus("syncing","SYNCING TERMINAL + ANALYTICS");
-
-    await loadTerminalSnapshot();
-
-    await Promise.allSettled([
-        loadHistoryAndRuntime(),
-        loadAccountRisk()
-    ]);
-
-    if(cycle!==state.cycle)return;
-
-    if(state.live.connected)setGlobalStatus("live","LIVE TERMINAL · 1S STREAM");
-}
-
-async function bootAnalytics(){
-    if(state.booted)return;
-    window.refreshAnalytics=refreshAll;
-    state.booted=true;
-
-    clearAnalyticsState();
-
-    ["accountFilter","strategyFilter","symbolFilter","timeframeFilter","startDate","endDate"].forEach(id=>{
-        const el=$(id);
-        if(!el)return;
-        el.addEventListener("change",()=>{
-            state.live.equity=[];
-            state.live.peakEquity=null;
-            void refreshAll();
-        });
+    $("#positionsTable").addEventListener("click",event=>{
+      const button=event.target.closest("[data-sort]");if(!button)return;
+      const key=button.dataset.sort;currentSort={key,direction:currentSort.key===key?-currentSort.direction:1};renderPositions();
     });
-
-    await refreshAll();
-    void startLiveStream();
-
-    setInterval(()=>{
-        if(!document.hidden&&!state.live.connected)void refreshAll();
-    },15000);
-
-    setInterval(()=>{
-        if(!document.hidden)void loadAccountRisk();
-    },10000);
-
-    document.addEventListener("visibilitychange",()=>{
-        if(document.hidden){
-            stopLiveStream(false);
-        }else{
-            void refreshAll();
-            void startLiveStream();
-        }
+    $("#tradesTable").addEventListener("click",event=>{
+      const button=event.target.closest("[data-trade-sort]");if(!button)return;
+      const key=button.dataset.tradeSort;tradeSort={key,direction:tradeSort.key===key?-tradeSort.direction:(key==="closed"?-1:1)};renderTrades();
     });
-
-    window.addEventListener("pageshow",()=>{
-        void refreshAll();
-        void startLiveStream();
+    $("#positionSearch").addEventListener("input",renderPositions);
+    $("#assetFilter").addEventListener("change",renderPositions);
+    $("#tradeSearch").addEventListener("input",renderTrades);
+    $("#tradeAssetFilter").addEventListener("change",renderTrades);
+    $("#exportCsv").addEventListener("click",exportCsv);
+    $("#exportTradesCsv").addEventListener("click",exportTrades);
+    $("#alertsButton").addEventListener("click",showAlerts);
+    $("#closeDrawer").addEventListener("click",closeDrawer);
+    $("#drawerBackdrop").addEventListener("click",closeDrawer);
+    $("#viewAllDecisions").addEventListener("click",event=>{event.preventDefault();showDecision(0);});
+    $("#resetZoom").addEventListener("click",()=>{
+      const days=$("#dateRange").value==="1M"?30:90;
+      activeRange=[Math.max(0,DEMO_DATA.equity.length-days),DEMO_DATA.equity.length-1];renderChart();
     });
-}
-
-function waitForKingbotSession(){
-    const ready=window.KINGBOT_API?.json&&window.KINGBOT_FIREBASE?.auth?.currentUser;
-    if(ready){
-        void bootAnalytics();
-        return;
-    }
-
-    window.addEventListener("kingbot:session-change",()=>void bootAnalytics(),{once:true});
-
-    document.addEventListener("DOMContentLoaded",()=>{
-        setTimeout(()=>{
-            if(!state.booted)void bootAnalytics();
-        },50);
-    },{once:true});
-}
-
-waitForKingbotSession();
-
-</script>
-<script src="system/session.js"></script>
-<script src="system/auth-gate.js"></script>
-<script src="system/access-control.js"></script>
-<script src="system/navigation.js"></script>
-<script src="system/voice-intelligence.js"></script>  
-    
+    $("#dateRange").addEventListener("change",event=>{
+      const days={"1M":30,"3M":90};
+      activeRange=[Math.max(0,DEMO_DATA.equity.length-days[event.target.value]),DEMO_DATA.equity.length-1];renderChart();
+      $("#equityPeriod").textContent=`Cumulative return · trailing ${days[event.target.value]} days`;
+    });
+    $("#themeToggle").addEventListener("click",()=>{
+      const next=document.documentElement.dataset.theme==="light"?"dark":"light";
+      document.documentElement.dataset.theme=next;$("#themeToggle span").textContent=next==="light"?"Dark mode":"Light mode";
+      $("#themeToggle").setAttribute("aria-label",`Switch to ${next==="light"?"dark":"light"} theme`);
+    });
+    $("#pauseButton").addEventListener("click",()=>{
+      if(isPaused)confirmAction("Resume bot?","The demo bot will return to a running state. This does not connect to or control a live account.","Resume bot",()=>setPaused(false));
+      else confirmAction("Pause bot?","New demo orders will be paused. Existing positions are unchanged. This control does not affect a live account.","Pause bot",()=>setPaused(true));
+    });
+    $("#stopBotButton").addEventListener("click",()=>confirmAction("Stop bot?","This will set the demo bot status to stopped. Open positions are not automatically closed. No live trading system is connected.","Stop bot",()=>{isPaused=true;const status=$("#botStatus");status.className="status-badge paused";status.innerHTML="<span>Stopped</span>";$("#pauseButton").disabled=true;}));
+    $("#cancelConfirm").addEventListener("click",closeConfirm);
+    $("#acceptConfirm").addEventListener("click",()=>{const action=pendingAction;closeConfirm();action?.();});
+    $("#confirmBackdrop").addEventListener("click",event=>{if(event.target.id==="confirmBackdrop")closeConfirm();});
+    let dataStateIndex=0;
+    $("#dataStateButton").addEventListener("click",()=>{const states=["live","stale","loading","error","empty"];dataStateIndex=(dataStateIndex+1)%states.length;setState(states[dataStateIndex]);});
+    $("#userButton").addEventListener("click",()=>openDrawer("Alex Morgan","Portfolio manager · Demo workspace",`<div class="drawer-section"><div class="drawer-label">Workspace</div><div class="drawer-copy">KINGBOT FINETECH · Institutional demo environment</div></div><div class="drawer-section"><div class="drawer-label">Permissions</div><div class="drawer-copy">Portfolio manager · Read and simulate actions</div></div><div class="drawer-section"><div class="drawer-label">Session</div><div class="drawer-copy">Connected to simulated portfolio feed. No live brokerage credentials or trading connection are present.</div></div>`));
+    document.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){closeDrawer();closeConfirm();}
+      if(event.key==="Tab"&&$("#confirmBackdrop").classList.contains("open")){
+        const focusable=[$("#cancelConfirm"),$("#acceptConfirm")];
+        if(event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+        else if(!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+      }
+      if(event.key==="Tab"&&$("#detailDrawer").classList.contains("open")){
+        const focusable=$$("#detailDrawer button,#detailDrawer a,#detailDrawer input").filter(el=>!el.disabled);
+        if(focusable.length&&event.shiftKey&&document.activeElement===focusable[0]){event.preventDefault();focusable.at(-1).focus();}
+        else if(focusable.length&&!event.shiftKey&&document.activeElement===focusable.at(-1)){event.preventDefault();focusable[0].focus();}
+      }
+    });
+    $$(".nav-link").forEach(link=>link.addEventListener("click",event=>{
+      event.preventDefault();$$(".nav-link").forEach(item=>{item.classList.remove("active");item.removeAttribute("aria-current");});
+      link.classList.add("active");link.setAttribute("aria-current","page");
+    }));
+    renderPositions();renderTrades();renderDecisions();renderHeatmap();renderChart();
+    new ResizeObserver(()=>renderChart()).observe($("#equityStage"));
+  </script>
 </body>
 </html>
