@@ -1,5 +1,3 @@
-const DEFINITIVE_REJECTION_STATUS = new Set([400, 401, 403, 404, 405, 409, 410, 413, 422]);
-
 export function isDefinitiveBrokerRejection(error) {
   const status = Number(error?.status ?? error?.statusCode);
   return Number.isInteger(status)
