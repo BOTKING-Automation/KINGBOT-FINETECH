@@ -52,6 +52,13 @@ async function submitJournaledBrokerOrder(journalId, submit, preflight = async (
       );
       invalidate();
     },
+    markNotSubmitted: async error => {
+      await pool.query(
+        "UPDATE kingbot_execution_journal SET status='NOT_SUBMITTED',error_message=$2,updated_at=NOW() WHERE id=$1",
+        [journalId, String(error?.message || "BROKER_PREFLIGHT_REJECTED").slice(0, 500)]
+      );
+      invalidate();
+    },
     markUnknown: async (error, order) => {
       await pool.query(
         "UPDATE kingbot_execution_journal SET status='SUBMISSION_UNKNOWN',broker_result=CASE WHEN $2::jsonb IS NULL THEN broker_result ELSE $2::jsonb END,error_message=$3,updated_at=NOW() WHERE id=$1",
