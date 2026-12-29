@@ -12,6 +12,7 @@ import { monitorBotDecision } from "./ai-bot-supervisor.js";
 import { getAiStrategySignal, warmAiStrategySignal, routeAiSignalToEngine, aiExecutionGateEnabled } from "./ai-trade-gate.js";
 import { recordMlFeedback } from "./ml-signal-client.js";
 import { authorizeOrder, normalizeRiskSettings } from "./risk-engine.js";
+import { submitJournaledOrder } from "./order-submission.js";
 import { calculateLadderV8Indicators, ladderRungLot, brokerLadderLots, normalizeLot, ladderLockStepPrice, ladderLockPrice, updateVelocitySamples, velocityPoints, withinLadderSession, ladderBasketRisk, LADDER_V8_DEFAULTS } from "./ladder-v8.js";
 import { ensureAuthSchema } from "./auth.js";
 import { ensureSubscriptionSchema, expireStaleSubscriptions } from "./subscriptions.js";
@@ -25,6 +26,32 @@ import { ensureMlArtifactsSchema } from "./ml-artifacts.js";
 const { Pool } = pg;
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: databaseSslOptions(process.env.DATABASE_URL) }) : null;
 const broker = new UserBrokerManager({pool});
+
+function brokerQuoteTimestampMs(value) {
+  const numeric = Number(value);
+  if (Number.isFinite(numeric) && numeric > 0) return numeric < 1e12 ? numeric * 1000 : numeric;
+  const parsed = Date.parse(String(value || ""));
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+async function submitJournaledBrokerOrder(journalId, submit, preflight = async () => {}) {
+  return submitJournaledOrder({
+    preflight,
+    submit,
+    persistAccepted: order => pool.query(
+      "UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,error_message=NULL,updated_at=NOW() WHERE id=$1",
+      [journalId, JSON.stringify(order)]
+    ),
+    markRejected: error => pool.query(
+      "UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",
+      [journalId, String(error?.message || "BROKER_ORDER_REJECTED").slice(0, 500)]
+    ),
+    markUnknown: (error, order) => pool.query(
+      "UPDATE kingbot_execution_journal SET status='SUBMISSION_UNKNOWN',broker_result=CASE WHEN $2::jsonb IS NULL THEN broker_result ELSE $2::jsonb END,error_message=$3,updated_at=NOW() WHERE id=$1",
+      [journalId, order === null || order === undefined ? null : JSON.stringify(order), String(error?.message || "BROKER_SUBMISSION_UNCONFIRMED").slice(0, 500)]
+    )
+  });
+}
 let stopping = false;
 let timer = null;
 let lastSubscriptionSweep = 0;
@@ -405,7 +432,7 @@ async function reconcileBrokerState(userId,status,positions){
   const cached=reconciliationCache.get(key);
   if(cached&&Date.now()-cached.at<RECONCILIATION_MS)return cached.data;
   const journal=await pool.query(
-    "SELECT client_id,decision_id,bot_id,symbol,side,status,broker_result,created_at FROM kingbot_execution_journal WHERE user_id=$1 AND status IN ('SUBMITTED','PENDING') AND created_at>NOW()-INTERVAL '24 hours' ORDER BY created_at DESC LIMIT 200",
+    "SELECT client_id,decision_id,bot_id,symbol,side,status,broker_result,created_at FROM kingbot_execution_journal WHERE user_id=$1 AND status IN ('SUBMITTED','PENDING','SUBMISSION_UNKNOWN') AND created_at>NOW()-INTERVAL '24 hours' ORDER BY created_at DESC LIMIT 200",
     [userId]
   );
   const brokerPositionIds=new Set(positions.flatMap(positionIdentities).map(String));
@@ -414,17 +441,27 @@ async function reconcileBrokerState(userId,status,positions){
   let closedMatches=0;
   const unresolved=[];
   let recentDeals=[];
+  let historyAvailable=false;
   try{
     const trades=await broker.getTrades({userId,startTime:new Date(Date.now()-24*60*60*1000),endTime:new Date()});
     recentDeals=Array.isArray(trades?.data?.deals)?trades.data.deals:[];
+    historyAvailable=true;
   }catch(error){
     console.warn("[KINGBOT RECON] trade history unavailable",JSON.stringify({userId,provider,error:String(error?.message||"TRADE_HISTORY_UNAVAILABLE").slice(0,180)}));
   }
   const brokerHistoryRefs=new Set(recentDeals.flatMap(function(deal){ return orderExecutionIds(deal); }).map(String));
+  const unverified=[];
   for(const row of journal.rows){
     const refs=orderExecutionIds(row.broker_result);
+    const ageMs=Math.max(0,Date.now()-new Date(row.created_at).getTime());
+    if(!refs.length){
+      if(row.status==="SUBMISSION_UNKNOWN"||row.status==="SUBMITTED"||(row.status==="PENDING"&&ageMs>30000)){
+        unverified.push({clientId:row.client_id,botId:row.bot_id,symbol:row.symbol,status:row.status,reason:"BROKER_REFERENCE_NOT_PERSISTED"});
+      }
+      continue;
+    }
     if(refs.some(ref=>brokerPositionIds.has(String(ref)))){knownMatches++;continue;}
-    if(refs.some(ref=>brokerHistoryRefs.has(String(ref)))){
+    if(historyAvailable&&refs.some(ref=>brokerHistoryRefs.has(String(ref)))){
       closedMatches++;
       if(row.decision_id){
         const matchedDeal=recentDeals.find(deal=>orderExecutionIds(deal).some(ref=>refs.includes(String(ref))));
@@ -433,10 +470,7 @@ async function reconcileBrokerState(userId,status,positions){
           const outcome=profit>0?"WIN":profit<0?"LOSS":"BREAKEVEN";
           try{
             const settled=await settleAdaptiveDecision(pool,userId,{decisionId:String(row.decision_id),outcome,pnl:profit});
-            if(settled){
-              await pool.query("UPDATE kingbot_execution_journal SET status='SETTLED',updated_at=NOW() WHERE user_id=$1 AND client_id=$2",[userId,row.client_id]);
-              // Durable delivery is reconstructed from settled decisions by the outbox sweep.
-            }
+            if(settled)await pool.query("UPDATE kingbot_execution_journal SET status='SETTLED',updated_at=NOW() WHERE user_id=$1 AND client_id=$2",[userId,row.client_id]);
           }catch(error){
             console.warn("[KINGBOT ADAPTIVE] settlement skipped",JSON.stringify({decisionId:row.decision_id,error:String(error?.message||"SETTLEMENT_FAILED").slice(0,160)}));
           }
@@ -444,17 +478,20 @@ async function reconcileBrokerState(userId,status,positions){
       }
       continue;
     }
-    if(refs.length)unresolved.push({clientId:row.client_id,botId:row.bot_id,symbol:row.symbol,refs:refs.slice(0,12)});
+    if(!historyAvailable)unverified.push({clientId:row.client_id,botId:row.bot_id,symbol:row.symbol,refs:refs.slice(0,12),reason:"BROKER_HISTORY_UNAVAILABLE"});
+    else unresolved.push({clientId:row.client_id,botId:row.bot_id,symbol:row.symbol,refs:refs.slice(0,12)});
   }
   const mismatch=unresolved.length;
+  const unknownCount=unverified.length;
   const data={
     checked:true,
-    status:mismatch===0?"MATCHED":"MISMATCH",
+    status:mismatch>0?"MISMATCH":unknownCount>0?"UNKNOWN":"MATCHED",
     brokerPositions:positions.length,
     journalOpen,
     knownPositionMatches:knownMatches,
     closedTradeMatches:closedMatches,
-    unresolvedReferences:mismatch,
+    unresolvedReferences:mismatch+unknownCount,
+    unknownSubmissions:unknownCount,
     checkedAt:new Date().toISOString()
   };
   await pool.query(
@@ -464,10 +501,10 @@ async function reconcileBrokerState(userId,status,positions){
        journal_open=EXCLUDED.journal_open,known_position_matches=EXCLUDED.known_position_matches,
        closed_trade_matches=EXCLUDED.closed_trade_matches,unresolved_references=EXCLUDED.unresolved_references,
        details=EXCLUDED.details,checked_at=NOW()`,
-    [userId,provider,accountId,data.status,data.brokerPositions,data.journalOpen,data.knownPositionMatches,data.closedTradeMatches,data.unresolvedReferences,JSON.stringify({unresolved,recentDealCount:recentDeals.length})]
+    [userId,provider,accountId,data.status,data.brokerPositions,data.journalOpen,data.knownPositionMatches,data.closedTradeMatches,data.unresolvedReferences,JSON.stringify({unresolved,unverified,historyAvailable,recentDealCount:recentDeals.length})]
   );
-  if(mismatch>0){
-    await audit(userId,"BROKER_RECONCILIATION_MISMATCH",{provider,accountId,...data,unresolved:unresolved.slice(0,20)});
+  if(mismatch>0||unknownCount>0){
+    await audit(userId,"BROKER_RECONCILIATION_NOT_CONFIRMED",{provider,accountId,...data,unresolved:unresolved.slice(0,20),unverified:unverified.slice(0,20)});
   }
   reconciliationCache.set(key,{at:Date.now(),data});
   return data;
@@ -1058,9 +1095,11 @@ async function execute(row){
 
   const quote=(await broker.getQuote(config.symbol,userId)).data||{};
   trace("QUOTE_READY",{symbol:config.symbol,quoteFresh:Boolean(quote.fresh),ageMs:Number(quote.ageMs||0)});
-  const bid=Number(quote.bid),ask=Number(quote.ask),quoteTime=new Date(quote.time||0).getTime();
-  if(!Number.isFinite(bid)||!Number.isFinite(ask)||ask<bid)throw new Error("INVALID_BROKER_QUOTE");
-  if(!Number.isFinite(quoteTime)||Date.now()-quoteTime>s.staleDataMs)throw new Error("STALE_BROKER_QUOTE");
+  const bid=Number(quote.bid),ask=Number(quote.ask);
+  const quoteTime=brokerQuoteTimestampMs(quote.sourceTimestamp??quote.time??quote.timestamp);
+  const quoteAgeMs=Number.isFinite(quoteTime)?Date.now()-quoteTime:Infinity;
+  if(!Number.isFinite(bid)||!Number.isFinite(ask)||bid<=0||ask<bid)throw new Error("INVALID_BROKER_QUOTE");
+  if(!Number.isFinite(quoteTime)||quoteAgeMs<0||quoteAgeMs>s.staleDataMs)throw new Error(quoteAgeMs<0?"FUTURE_DATED_BROKER_QUOTE":"STALE_BROKER_QUOTE");
 
   const executionTimeframe=String(config.timeframe||getBotDefinitions()[botId]?.timeframeProfile?.execution||"5m");
   const multiTimeframe=await getMultiTimeframeContext(userId,config.symbol,botId,executionTimeframe);
@@ -1113,11 +1152,11 @@ async function execute(row){
   const reconciliation=await reconcileBrokerState(userId,status,positions).catch(error=>({
     checked:false,status:"ERROR",reason:String(error?.message||"BROKER_RECONCILIATION_FAILED").slice(0,180)
   }));
-  const authorization=authorizeOrder({limits:s,executionMode:s.executionMode,killSwitch:s.killSwitch,globalKillSwitch:globalRisk.globalKillSwitch,globalTradingPaused:globalRisk.tradingPaused,equity:Number(account.equity),dayStartEquity:dayStart,peakEquity:peak,openPositions:positions.length,requestedRiskPct:s.maxRiskPerTradePct,spread,atr:botId==="ladder-flip"?(ind.v8Atr||ind.atr):ind.atr,dataAgeMs:Date.now()-quoteTime,consecutiveLosses:losses,skipSpreadAtr:botId==="ladder-flip"&&String(status.broker||"").toLowerCase()==="deriv"});
+  const authorization=authorizeOrder({limits:s,executionMode:s.executionMode,killSwitch:s.killSwitch,globalKillSwitch:globalRisk.globalKillSwitch,globalTradingPaused:globalRisk.tradingPaused,equity:Number(account.equity),dayStartEquity:dayStart,peakEquity:peak,openPositions:positions.length,requestedRiskPct:s.maxRiskPerTradePct,spread,atr:botId==="ladder-flip"?(ind.v8Atr||ind.atr):ind.atr,dataAgeMs:quoteAgeMs,consecutiveLosses:losses,skipSpreadAtr:botId==="ladder-flip"&&String(status.broker||"").toLowerCase()==="deriv"});
   const risk=authorization?.risk
     ? {...authorization.risk,allowed:Boolean(authorization.allowed),reason:authorization.reason||null}
     : authorization;
-  trace("RISK_EVALUATED",{signal:analysis.signal,score:analysis.score,riskAllowed:Boolean(risk?.allowed),blocked:risk?.blockedReasons||[],reason:risk?.reason||null,globalExecution:globalGate,brokerReconciliation:reconciliation?.status||"UNKNOWN"});
+  trace("RISK_EVALUATED",{signal:analysis.signal,score:analysis.score,riskAllowed:Boolean(risk?.allowed),blocked:risk?.blockedReasons||[],reason:risk?.reason||null,globalExecution:globalGate,brokerReconciliation:reconciliation?.status||"UNKNOWN",newExposureAllowed:openingReconciled});
 
   const aiMarket={
     symbol:config.symbol,timeframe:executionTimeframe,price:(bid+ask)/2,bid,ask,
@@ -1164,13 +1203,15 @@ async function execute(row){
     source:aiStrategySignal?.source||null
   });
 
-  let adaptiveExecutionDecision=null;
+  const openingReconciled=Boolean(reconciliation?.checked===true&&reconciliation.status==="MATCHED");
   const adaptiveExecutionEligible=Boolean(
     analysis.ok &&
     analysis.signal!=="NO_SIGNAL" &&
     risk?.allowed &&
+    openingReconciled &&
     (!aiExecutionGateEnabled() || aiTradeGate?.confirm)
   );
+  let adaptiveExecutionDecision=null;
   if(adaptiveExecutionEligible){
     try{
       adaptiveExecutionDecision=await recordExecutionAdaptiveDecision({userId,botId,config,analysis,marketSnapshot:aiMarket,risk,riskPercent:s.maxRiskPerTradePct,account,aiTradeGate,aiStrategySignal});
