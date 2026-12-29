@@ -6,10 +6,12 @@ on:
     paths:
       - "research/quantum_intelligence/**"
       - ".github/workflows/quantum-intelligence-walk-forward.yml"
+      - "backend/src/ml-prediction-archive.js"
   pull_request:
     paths:
       - "research/quantum_intelligence/**"
       - ".github/workflows/quantum-intelligence-walk-forward.yml"
+      - "backend/src/ml-prediction-archive.js"
 
 permissions:
   contents: read
@@ -28,7 +30,12 @@ jobs:
         run: |
           node --check research/quantum_intelligence/walk_forward_benchmark.mjs
           node --check research/quantum_intelligence/run_walk_forward_benchmark.mjs
+          node --check research/quantum_intelligence/archive_outcome_settlement.mjs
+          node --check research/quantum_intelligence/settle_prediction_archive.mjs
+          node --check research/quantum_intelligence/export_prediction_archive.mjs
       - name: Run research-only unit tests
         run: |
           node --test research/quantum_intelligence/meta_intelligence.test.mjs
           node --test research/quantum_intelligence/walk_forward_benchmark.test.mjs
+          node --test research/quantum_intelligence/archive_outcome_settlement.test.mjs
+          node --test backend/test/ml-prediction-archive.test.js
