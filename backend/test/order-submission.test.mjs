@@ -10,6 +10,7 @@ function callbacks(overrides = {}) {
     submit: async () => { events.push("submit"); return { orderId: "broker-123" }; },
     persistAccepted: async order => { events.push(["persist", order.orderId]); },
     markRejected: async error => { events.push(["rejected", error.message]); },
+    markNotSubmitted: async error => { events.push(["not-submitted", error.message]); },
     markUnknown: async (error, order) => { events.push(["unknown", error.message, order?.orderId || null]); },
     ...overrides
   };
@@ -29,7 +30,8 @@ test("does not submit when preflight authorization fails", async () => {
     error => error.submissionState === "NOT_SUBMITTED" && error.message === "LIVE_EXECUTION_NOT_AUTHORIZED"
   );
   assert.equal(c.events.includes("submit"), false);
-  assert.ok(c.events.some(event => Array.isArray(event) && event[0] === "rejected"));
+  assert.ok(c.events.some(event => Array.isArray(event) && event[0] === "not-submitted"));
+  assert.equal(c.events.some(event => Array.isArray(event) && event[0] === "rejected"), false);
 });
 
 test("marks explicit broker 4xx rejections as rejected", async () => {
