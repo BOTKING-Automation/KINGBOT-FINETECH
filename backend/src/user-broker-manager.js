@@ -812,7 +812,7 @@ export class UserBrokerManager {
     }
     if(entry.provider==="exness"){
       const quote=await entry.api.getQuote(requested);
-      return {connected:true,data:{...quote,time:quote.timestamp||quote.time||new Date().toISOString(),lossTickValue:quote.lossTickValue}};
+      return {connected:true,data:{...quote,time:quote.timestamp||quote.time||null,sourceTimestamp:quote.timestamp||quote.time||null,quoteVerified:Boolean(quote.timestamp||quote.time),quoteMode:"BROKER_STREAM",lossTickValue:quote.lossTickValue}};
     }
     if(entry.provider==="deriv"){
       return await entry.api.getQuote(requested);
