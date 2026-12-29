@@ -22,6 +22,8 @@ function forecast(overrides = {}) {
     trainedAt: (issuedAt - 10 * 86_400_000) / 1000,
     trainingDataAvailableThroughAt: (issuedAt - 2 * 86_400_000) / 1000,
     marketAsOfAt: (issuedAt - 30_000) / 1000,
+    marketEntryPrice: 2650.25,
+    marketAtr: 3.75,
     generatedAt: issuedAt / 1000,
     forwardHorizonBars: 6,
     timeframeSeconds: 300,
@@ -46,6 +48,8 @@ test("builds a provenance-complete forecast and starts evaluation after issuance
   assert.equal(row.timeframe, "5m");
   assert.equal(row.model_id, "strategic:5m@ai-strategies-v10@" + String(Math.trunc(issuedAt - 10 * 86_400_000)));
   assert.equal(row.correlation_group, "strategic@ai-strategies-v10");
+  assert.equal(row.market_entry_price, 2650.25);
+  assert.equal(row.market_atr, 3.75);
   assert.equal(Date.parse(row.issued_at), issuedAt);
   assert.ok(Date.parse(row.model_trained_at) <= Date.parse(row.issued_at));
   assert.ok(Date.parse(row.training_data_available_through_at) <= Date.parse(row.issued_at));
@@ -107,6 +111,15 @@ test("rejects a model training cutoff later than the market snapshot", () => {
   });
   assert.equal(result.rows.length, 0);
   assert.equal(result.excluded.TRAINING_DATA_CUTOFF_AFTER_MARKET_SNAPSHOT, 1);
+});
+
+test("excludes forecasts without a positive market reference price and ATR", () => {
+  const result = prepareMlPredictionArchiveRows({
+    forecasts: [forecast({ marketAtr: 0 })],
+    symbol: "XAUUSD"
+  });
+  assert.equal(result.rows.length, 0);
+  assert.equal(result.excluded.MARKET_REFERENCE_PRICE_OR_ATR_INVALID, 1);
 });
 
 test("excludes invalid probability vectors", () => {

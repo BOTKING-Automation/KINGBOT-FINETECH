@@ -1681,8 +1681,21 @@ def prediction_archive_metadata(item: dict[str, Any], market: dict[str, Any], ti
 
     normalized_bars = normalize_market_bars(raw_bars) if isinstance(raw_bars, list) else []
     market_as_of = None
-    if normalized_bars and "_timestamp" in normalized_bars[-1]:
-        market_as_of = float(normalized_bars[-1]["_timestamp"])
+    market_entry_price = None
+    market_atr_value = None
+    if normalized_bars:
+        if "_timestamp" in normalized_bars[-1]:
+            market_as_of = float(normalized_bars[-1]["_timestamp"])
+        try:
+            candidate_price = float(normalized_bars[-1]["close"])
+            candidate_atr = atr(normalized_bars, 14)
+            if math.isfinite(candidate_price) and candidate_price > 0:
+                market_entry_price = candidate_price
+            if candidate_atr is not None and math.isfinite(float(candidate_atr)) and float(candidate_atr) > 0:
+                market_atr_value = float(candidate_atr)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            market_entry_price = None
+            market_atr_value = None
 
     validation = item.get("validation") if isinstance(item.get("validation"), dict) else {}
     validation_type = str(validation.get("type") or "")
@@ -1700,6 +1713,8 @@ def prediction_archive_metadata(item: dict[str, Any], market: dict[str, Any], ti
         "validationType": validation_type or None,
         "trainingDataAvailableThroughAt": training_cutoff,
         "marketAsOfAt": market_as_of,
+        "marketEntryPrice": market_entry_price,
+        "marketAtr": market_atr_value,
         "timeframeSeconds": TIMEFRAME_SECONDS.get(str(timeframe or "").strip().lower()),
         "forwardHorizonBars": FORWARD_HORIZON,
         "labelMethod": "TRIPLE_BARRIER_FIRST_TOUCH_BAR_V1",

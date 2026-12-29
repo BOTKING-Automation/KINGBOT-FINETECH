@@ -415,6 +415,8 @@ class PredictionArchiveProvenanceTests(unittest.TestCase):
         self.assertEqual(metadata["validationType"], "global-common-window-purged-holdout")
         self.assertEqual(metadata["trainingDataAvailableThroughAt"], split_timestamp)
         self.assertEqual(metadata["marketAsOfAt"], float(bars[-1]["time"]))
+        self.assertGreater(metadata["marketEntryPrice"], 0)
+        self.assertGreater(metadata["marketAtr"], 0)
         self.assertEqual(metadata["timeframeSeconds"], 300)
         self.assertEqual(metadata["forwardHorizonBars"], service.FORWARD_HORIZON)
         self.assertEqual(metadata["labelMethod"], "TRIPLE_BARRIER_FIRST_TOUCH_BAR_V1")

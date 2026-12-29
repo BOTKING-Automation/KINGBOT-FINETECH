@@ -10,6 +10,7 @@ The worker asynchronously submits ready multi-timeframe model forecasts to the p
 
 - Stable model identity (modelKey, feature version and model training timestamp) and a declared strategy/feature correlation group.
 - Forecast issue time, model-fit completion time, training-data-available-through cutoff and latest OHLC bar timestamp.
+- The latest OHLC close and ATR(14) used as the reference price and volatility scale for the future triple-barrier label.
 - Symbol, timeframe, model regime and MTF role.
 - BUY / HOLD / SELL probability vector normalized to UP / FLAT / DOWN.
 - Label method, ATR barriers, forward-bar horizon and the future target interval.

@@ -439,6 +439,8 @@ async function predictMultiTimeframeMl({botId,market}={}){
       trainedAt:x.trainedAt??null,
       trainingDataAvailableThroughAt:x.trainingDataAvailableThroughAt??null,
       marketAsOfAt:x.marketAsOfAt??null,
+      marketEntryPrice:x.marketEntryPrice??null,
+      marketAtr:x.marketAtr??null,
       generatedAt:x.generatedAt??null,
       forwardHorizonBars:x.forwardHorizonBars??null,
       timeframeSeconds:x.timeframeSeconds??null,
