@@ -60,13 +60,13 @@ test("marks same-candle touches of both barriers FLAT as ambiguous", () => {
 
 test("uses archived fallback ATR threshold when neither barrier is touched", () => {
   const up = validResponse();
-  up.bars[5] = bar("2026-12-29T10:30:00.000Z", { close: 104 });
+  up.bars[5] = bar("2026-12-29T10:30:00.000Z", { high: 104, close: 104 });
   assert.equal(labelArchivedForecastOutcome(baseRow, up).actualOutcome, "UP");
   const down = validResponse();
-  down.bars[5] = bar("2026-12-29T10:30:00.000Z", { close: 96 });
+  down.bars[5] = bar("2026-12-29T10:30:00.000Z", { low: 96, close: 96 });
   assert.equal(labelArchivedForecastOutcome(baseRow, down).actualOutcome, "DOWN");
   const flat = validResponse();
-  flat.bars[5] = bar("2026-12-29T10:30:00.000Z", { close: 102 });
+  flat.bars[5] = bar("2026-12-29T10:30:00.000Z", { high: 102, close: 102 });
   assert.equal(labelArchivedForecastOutcome(baseRow, flat).actualOutcome, "FLAT");
 });
 
