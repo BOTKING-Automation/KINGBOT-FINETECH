@@ -1168,6 +1168,7 @@ async function execute(row){
   const reconciliation=await reconcileBrokerState(userId,status,positions).catch(error=>({
     checked:false,status:"ERROR",reason:String(error?.message||"BROKER_RECONCILIATION_FAILED").slice(0,180)
   }));
+  const openingReconciled=Boolean(reconciliation?.checked===true&&reconciliation.status==="MATCHED");
   const authorization=authorizeOrder({limits:s,executionMode:s.executionMode,killSwitch:s.killSwitch,globalKillSwitch:globalRisk.globalKillSwitch,globalTradingPaused:globalRisk.tradingPaused,equity:Number(account.equity),dayStartEquity:dayStart,peakEquity:peak,openPositions:positions.length,requestedRiskPct:s.maxRiskPerTradePct,spread,atr:botId==="ladder-flip"?(ind.v8Atr||ind.atr):ind.atr,dataAgeMs:quoteAgeMs,consecutiveLosses:losses,skipSpreadAtr:botId==="ladder-flip"&&String(status.broker||"").toLowerCase()==="deriv"});
   const risk=authorization?.risk
     ? {...authorization.risk,allowed:Boolean(authorization.allowed),reason:authorization.reason||null}
@@ -1219,7 +1220,6 @@ async function execute(row){
     source:aiStrategySignal?.source||null
   });
 
-  const openingReconciled=Boolean(reconciliation?.checked===true&&reconciliation.status==="MATCHED");
   const adaptiveExecutionEligible=Boolean(
     analysis.ok &&
     analysis.signal!=="NO_SIGNAL" &&
