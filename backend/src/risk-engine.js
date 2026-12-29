@@ -27,7 +27,7 @@ export function evaluateRisk(input={}){
   ["MAX_POSITIONS",openPositions<r.maxPositions],
   ["MAX_RISK_PER_TRADE",riskPct<=r.maxRiskPerTradePct],
   ["STALE_MARKET_DATA",dataAgeMs<=r.staleDataMs],
-  ["SPREAD_DATA_UNAVAILABLE",input.skipSpreadAtr!==true&&(!Number.isFinite(spread)||spread<0||!Number.isFinite(atr)||atr<=0)],
+  ["SPREAD_DATA_UNAVAILABLE",input.skipSpreadAtr===true||(Number.isFinite(spread)&&spread>=0&&Number.isFinite(atr)&&atr>0)],
   ["SPREAD_FILTER",input.skipSpreadAtr===true||(Number.isFinite(spread)&&Number.isFinite(atr)&&atr>0&&spread/atr<=r.maxSpreadAtrRatio)],
   ["LOSS_STREAK",!r.autoPauseOnLossStreak||consecutiveLosses<r.maxConsecutiveLosses]
  ];
