@@ -17,7 +17,7 @@ export function normalizeRiskSettings(input={},defaults=DEFAULTS){
 }
 export function evaluateRisk(input={}){
  const r=normalizeRiskSettings(input.limits||{});
- const equity=finite(input.equity),dayStart=finite(input.dayStartEquity),peak=finite(input.peakEquity,equity),openPositions=finite(input.openPositions),riskPct=finite(input.requestedRiskPct),spread=finite(input.spread),atr=finite(input.atr),dataAgeMs=finite(input.dataAgeMs,0),consecutiveLosses=Math.max(0,finite(input.consecutiveLosses));
+ const equity=finite(input.equity),dayStart=finite(input.dayStartEquity),peak=finite(input.peakEquity,equity),openPositions=finite(input.openPositions),riskPct=finite(input.requestedRiskPct),spread=finite(input.spread,NaN),atr=finite(input.atr,NaN),dataAgeMs=finite(input.dataAgeMs,Infinity),consecutiveLosses=Math.max(0,finite(input.consecutiveLosses));
  const dailyDd=dayStart>0?Math.max(0,(dayStart-equity)/dayStart*100):0;
  const totalDd=peak>0?Math.max(0,(peak-equity)/peak*100):0;
  const checks=[
@@ -26,7 +26,8 @@ export function evaluateRisk(input={}){
   ["MAX_POSITIONS",openPositions<r.maxPositions],
   ["MAX_RISK_PER_TRADE",riskPct<=r.maxRiskPerTradePct],
   ["STALE_MARKET_DATA",dataAgeMs<=r.staleDataMs],
-  ["SPREAD_FILTER",input.skipSpreadAtr===true||!(atr>0)||spread/atr<=r.maxSpreadAtrRatio],
+  ["SPREAD_DATA_UNAVAILABLE",input.skipSpreadAtr!==true&&(!Number.isFinite(spread)||spread<0||!Number.isFinite(atr)||atr<=0)],
+  ["SPREAD_FILTER",input.skipSpreadAtr===true||(Number.isFinite(spread)&&Number.isFinite(atr)&&atr>0&&spread/atr<=r.maxSpreadAtrRatio)],
   ["LOSS_STREAK",!r.autoPauseOnLossStreak||consecutiveLosses<r.maxConsecutiveLosses]
  ];
  const blocked=checks.filter(x=>!x[1]).map(x=>x[0]);
