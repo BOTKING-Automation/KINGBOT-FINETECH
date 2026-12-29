@@ -2083,7 +2083,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     $("ask").textContent=Number.isFinite(ask)?fmtNumber(ask,dec):Number.isFinite(mid)?fmtNumber(mid,dec):"—";
     $("spread").textContent=Number.isFinite(spread)?fmtNumber(spread,dec):"—";
     $("quoteTime").textContent=d.time?fmtTime(d.time):"—";
-    $("marketBroker").textContent=(state.account?.broker||d.source||"BROKER").toString().toUpperCase()+" LIVE STREAM";
+    $("marketBroker").textContent=(d.source||state.account?.broker||"BROKER").toString().toUpperCase()+" LIVE STREAM";
     $("marketBadge").textContent="LIVE TICK";
     $("marketBadge").className="panel-badge";
     $("syncMarketState").textContent="LIVE";
