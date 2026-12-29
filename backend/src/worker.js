@@ -741,16 +741,17 @@ async function executeLadderV8DerivStart({userId,botId,config,s,account,quote,in
     const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,decision_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,decisionId,s.executionMode,config.symbol,sideName,stake]);
     if(!journal.rowCount)continue;
     try{
-      await broker.assertExecutionAuthorized(userId);
-      const order=await broker.placeOrder({side:sideName,symbol:config.symbol,volume:stake,stopLoss,takeProfit,comment:"KINGBOT V8 DERIV R"+i,clientId,userId,currency:accountCurrency,multiplier,derivContractType:contractType});
-      await pool.query("UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,JSON.stringify(order)]);
+      const order=await submitJournaledBrokerOrder(
+        journal.rows[0].id,
+        ()=>broker.placeOrder({side:sideName,symbol:config.symbol,volume:stake,stopLoss,takeProfit,comment:"KINGBOT V8 DERIV R"+i,clientId,userId,currency:accountCurrency,multiplier,derivContractType:contractType}),
+        ()=>broker.assertExecutionAuthorized(userId)
+      );
       if(order?.contractId)contractIds.push(String(order.contractId));
       stakes.push(stake);
       lockedProfits.push(0);
       opened++;
       await audit(userId,"LADDER_V8_DERIV_RUNG_OPENED",{botId,symbol:config.symbol,side:sideName,rung:i+1,stake,stopLoss,contractId:order?.contractId,cycleId,contractType,multiplier});
     }catch(error){
-      await pool.query("UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,String(error?.message||"DERIV_ORDER_REJECTED").slice(0,500)]);
       if(opened===0)throw error;
       break;
     }
@@ -912,16 +913,17 @@ async function executeLadderV8Start({userId,botId,config,s,account,quote,ind,pos
     const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,decision_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,adaptiveExecutionDecision?.decisionId||null,s.executionMode,config.symbol,side,volume]);
     if(!journal.rowCount)continue;
     try{
-      await broker.assertExecutionAuthorized(userId);
-      const order=await broker.placeOrder({side,symbol:config.symbol,volume,stopLoss:sl,takeProfit:null,comment:"KINGBOT V8 LADDER R"+i,clientId,userId});
-      await pool.query("UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,JSON.stringify(order)]);
+      const order=await submitJournaledBrokerOrder(
+        journal.rows[0].id,
+        ()=>broker.placeOrder({side,symbol:config.symbol,volume,stopLoss:sl,takeProfit:null,comment:"KINGBOT V8 LADDER R"+i,clientId,userId}),
+        ()=>broker.assertExecutionAuthorized(userId)
+      );
       const id=order?.contractId!=null?String(order.contractId):"";
       if(id)positionIds.push(id);
       openedLots.push(volume);
       opened++;
       await audit(userId,"LADDER_V8_RUNG_OPENED",{botId,symbol:config.symbol,side,rung:i+1,volume,stopLoss:sl,contractId:id||null,cycleId});
     }catch(error){
-      await pool.query("UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,String(error?.message||"ORDER_REJECTED").slice(0,500)]);
       if(opened===0)throw error;
       break;
     }
