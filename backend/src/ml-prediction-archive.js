@@ -217,7 +217,7 @@ export async function ensureMlPredictionArchiveSchema(pool) {
     "  feature_version text NOT NULL,",
     "  prediction_role text NOT NULL CHECK (prediction_role IN ('regime','setup','execution')),",
     "  symbol text NOT NULL,",
-    "  timeframe text NOT NULL CHECK (timeframe IN ('1m','5m','15m','1h','4h')),"
+    "  timeframe text NOT NULL CHECK (timeframe IN ('1m','5m','15m','1h','4h')),",
     "  regime text NOT NULL,",
     "  issued_at timestamptz NOT NULL,",
     "  model_trained_at timestamptz NOT NULL,",
