@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="system/platform.css">
+<script src="system/session.js"></script>
 
 <style>
 :root{--bg:#010604;--panel:#04130a;--line:rgba(25,255,114,.13);--text:#effff3;--muted:#78927f;--cyan:#19e6ff;--blue:#4787ff;--violet:#a56cff;--gold:#f6c34b;--green:#31ff86;--pink:#ff4fd8;--matrix:#19ff72}
@@ -1114,7 +1115,7 @@ void restoreDerivOAuthReturn();
 </script>
 <script>
 (function(){
-  ["system/session.js","system/auth-gate.js","system/access-control.js","system/navigation.js"].forEach(function(src){
+  ["system/auth-gate.js","system/access-control.js","system/navigation.js"].forEach(function(src){
     var s=document.createElement("script");
     s.src=src;
     s.defer=true;
