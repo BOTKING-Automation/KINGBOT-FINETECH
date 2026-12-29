@@ -31,12 +31,12 @@ function splitName(displayName,email){
  const parts=safeName(displayName,email).split(/\s+/).filter(Boolean);
  return {firstName:parts[0]||"KINGBOT",lastName:parts.slice(1).join(" ")||"User"};
 }
-async function firebaseUser(req){
- try{return await verifyFirebaseToken(req);}catch{return null;}
+async function firebaseUser(req,{checkRevoked=false}={}){
+ try{return await verifyFirebaseToken(req,{checkRevoked});}catch{return null;}
 }
-export async function resolveFirebaseUser(pool,req){
+export async function resolveFirebaseUser(pool,req,{checkRevoked=false}={}){
  if(!pool)return null;
- const fb=await firebaseUser(req);
+ const fb=await firebaseUser(req,{checkRevoked});
  if(!fb||fb.email_verified!==true)return null;
 
  const q=await pool.query("SELECT id,firebase_uid,email,first_name,last_name,email_verified,phone_verified,admin_blocked FROM kingbot_users WHERE firebase_uid=$1 LIMIT 1",[fb.uid]);
