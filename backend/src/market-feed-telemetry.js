@@ -14,8 +14,10 @@ export function createMarketFeedTelemetry({ windowMs = DEFAULT_WINDOW_MS, maxSam
   let rejectedSamples = 0;
 
   function record(quote = {}, now = Date.now()) {
-    const ageMs = Number(quote.ageMs);
-    const transportAgeMs = Number(quote.transportAgeMs);
+    const hasAge = quote.ageMs !== null && quote.ageMs !== undefined && quote.ageMs !== "";
+    const hasTransportAge = quote.transportAgeMs !== null && quote.transportAgeMs !== undefined && quote.transportAgeMs !== "";
+    const ageMs = hasAge ? Number(quote.ageMs) : NaN;
+    const transportAgeMs = hasTransportAge ? Number(quote.transportAgeMs) : NaN;
     const provider = String(quote.provider || "unknown").toLowerCase();
     if (!Number.isFinite(ageMs) || ageMs < 0 || !Number.isFinite(transportAgeMs) || transportAgeMs < 0) {
       rejectedSamples += 1;
