@@ -432,7 +432,21 @@ async function predictMultiTimeframeMl({botId,market}={}){
       score:num(x.score),
       probabilities:x.probabilities||null,
       modelKey:x.modelKey||null,
-      trainedAt:x.trainedAt||null
+      symbol:x.symbol||null,
+      regime:x.regime||null,
+      featureVersion:x.featureVersion||null,
+      validationType:x.validationType||null,
+      trainedAt:x.trainedAt??null,
+      trainingDataAvailableThroughAt:x.trainingDataAvailableThroughAt??null,
+      marketAsOfAt:x.marketAsOfAt??null,
+      marketEntryPrice:x.marketEntryPrice??null,
+      marketAtr:x.marketAtr??null,
+      generatedAt:x.generatedAt??null,
+      forwardHorizonBars:x.forwardHorizonBars??null,
+      timeframeSeconds:x.timeframeSeconds??null,
+      labelMethod:x.labelMethod||null,
+      labelAtr:x.labelAtr??null,
+      labelFallbackAtr:x.labelFallbackAtr??null
     }))
   };
 }

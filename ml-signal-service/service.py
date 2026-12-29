@@ -37,6 +37,7 @@ SECRET = os.getenv("KINGBOT_ML_SIGNAL_SECRET", "").strip()
 MAX_BODY_BYTES = max(64_000, int(os.getenv("KINGBOT_ML_MAX_BODY_BYTES", "1500000")))
 MIN_BARS = max(120, int(os.getenv("KINGBOT_ML_MIN_BARS", "150")))
 FORWARD_HORIZON = max(1, int(os.getenv("KINGBOT_ML_FORWARD_BARS", "6")))
+TIMEFRAME_SECONDS = {"1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400}
 LABEL_ATR = max(0.1, min(3.0, float(os.getenv("KINGBOT_ML_LABEL_ATR", "0.6"))))
 LABEL_FALLBACK_ATR = max(0.1, min(LABEL_ATR, float(os.getenv("KINGBOT_ML_LABEL_FALLBACK_ATR", "0.35"))))
 LABEL_SENSITIVITY_FALLBACKS = (0.35, 0.45, 0.55, 0.60)
@@ -1670,6 +1671,58 @@ def record_feedback(
         "feedbackVersion": FEEDBACK_VERSION,
     }
 
+def prediction_archive_metadata(item: dict[str, Any], market: dict[str, Any], timeframe: str) -> dict[str, Any]:
+    """Return auditable prediction provenance; never infer a missing training cutoff."""
+    raw_bars = market.get("mlBars")
+    if not isinstance(raw_bars, list):
+        multi_timeframe = market.get("multiTimeframe")
+        execution = multi_timeframe.get("execution") if isinstance(multi_timeframe, dict) else None
+        raw_bars = execution.get("mlBars") if isinstance(execution, dict) else None
+
+    normalized_bars = normalize_market_bars(raw_bars) if isinstance(raw_bars, list) else []
+    market_as_of = None
+    market_entry_price = None
+    market_atr_value = None
+    if normalized_bars:
+        if "_timestamp" in normalized_bars[-1]:
+            market_as_of = float(normalized_bars[-1]["_timestamp"])
+        try:
+            candidate_price = float(normalized_bars[-1]["close"])
+            candidate_atr = atr(normalized_bars, 14)
+            if math.isfinite(candidate_price) and candidate_price > 0:
+                market_entry_price = candidate_price
+            if candidate_atr is not None and math.isfinite(float(candidate_atr)) and float(candidate_atr) > 0:
+                market_atr_value = float(candidate_atr)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            market_entry_price = None
+            market_atr_value = None
+
+    validation = item.get("validation") if isinstance(item.get("validation"), dict) else {}
+    validation_type = str(validation.get("type") or "")
+    raw_cutoff = validation.get("splitTimestamp")
+    training_cutoff = None
+    if validation_type == "global-common-window-purged-holdout":
+        try:
+            candidate = float(raw_cutoff)
+            if math.isfinite(candidate):
+                training_cutoff = candidate
+        except (TypeError, ValueError, OverflowError):
+            training_cutoff = None
+
+    return {
+        "validationType": validation_type or None,
+        "trainingDataAvailableThroughAt": training_cutoff,
+        "marketAsOfAt": market_as_of,
+        "marketEntryPrice": market_entry_price,
+        "marketAtr": market_atr_value,
+        "timeframeSeconds": TIMEFRAME_SECONDS.get(str(timeframe or "").strip().lower()),
+        "forwardHorizonBars": FORWARD_HORIZON,
+        "labelMethod": "TRIPLE_BARRIER_FIRST_TOUCH_BAR_V1",
+        "labelAtr": LABEL_ATR,
+        "labelFallbackAtr": LABEL_FALLBACK_ATR,
+    }
+
+
 def predict_model(strategy: str, symbol: str, timeframe: str, market: dict[str, Any]) -> dict[str, Any]:
     key = f"{strategy}:{timeframe.lower()}"
     with LOCK:
@@ -1707,6 +1760,8 @@ def predict_model(strategy: str, symbol: str, timeframe: str, market: dict[str, 
 
         focus = STRATEGY_FOCUS.get(strategy, set())
         focus_note = ",".join(sorted(focus))
+        prediction_generated_at = time.time()
+        archive_metadata = prediction_archive_metadata(item, market, timeframe)
 
         return {
             "ok": True,
@@ -1746,7 +1801,8 @@ def predict_model(strategy: str, symbol: str, timeframe: str, market: dict[str, 
             "modelKey": key,
             "featureVersion": item["feature_version"],
             "trainedAt": item["trained_at"],
-            "generatedAt": time.time(),
+            "generatedAt": prediction_generated_at,
+            **archive_metadata,
             "regimeAware": True,
             "supportedRegimes": REGIME_ORDER,
         }

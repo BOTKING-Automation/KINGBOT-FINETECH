@@ -392,6 +392,63 @@ class EngineFeatureParityTests(unittest.TestCase):
         self.assertTrue(np.allclose(probabilities[0], expected, atol=1e-6))
 
 
+class PredictionArchiveProvenanceTests(unittest.TestCase):
+    def test_prediction_provenance_requires_timestamped_market_and_global_purged_split(self):
+        bars = make_bars(90)
+        start = 1_700_000_000
+        for index, bar in enumerate(bars):
+            bar["time"] = start + index * 300
+        split_timestamp = float(start + 60 * 300)
+        item = {
+            "validation": {
+                "type": "global-common-window-purged-holdout",
+                "splitTimestamp": split_timestamp,
+            }
+        }
+
+        metadata = service.prediction_archive_metadata(
+            item,
+            {"mlBars": bars},
+            "5m",
+        )
+
+        self.assertEqual(metadata["validationType"], "global-common-window-purged-holdout")
+        self.assertEqual(metadata["trainingDataAvailableThroughAt"], split_timestamp)
+        self.assertEqual(metadata["marketAsOfAt"], float(bars[-1]["time"]))
+        self.assertGreater(metadata["marketEntryPrice"], 0)
+        self.assertGreater(metadata["marketAtr"], 0)
+        self.assertEqual(metadata["timeframeSeconds"], 300)
+        self.assertEqual(metadata["forwardHorizonBars"], service.FORWARD_HORIZON)
+        self.assertEqual(metadata["labelMethod"], "TRIPLE_BARRIER_FIRST_TOUCH_BAR_V1")
+        self.assertAlmostEqual(metadata["labelAtr"], service.LABEL_ATR)
+
+    def test_prediction_provenance_with_per_market_fallback_has_no_training_cutoff(self):
+        bars = make_bars(90)
+        start = 1_700_000_000
+        for index, bar in enumerate(bars):
+            bar["time"] = start + index * 300
+        item = {
+            "validation": {
+                "type": "per-market-temporal-holdout-with-label-embargo",
+                "splitTimestamp": start + 60 * 300,
+            }
+        }
+
+        metadata = service.prediction_archive_metadata(item, {"mlBars": bars}, "5m")
+
+        self.assertIsNone(metadata["trainingDataAvailableThroughAt"])
+        self.assertIsNotNone(metadata["marketAsOfAt"])
+
+    def test_prediction_provenance_without_market_timestamps_is_not_archiveable(self):
+        metadata = service.prediction_archive_metadata(
+            {"validation": {"type": "global-common-window-purged-holdout", "splitTimestamp": 1_700_000_000}},
+            {"mlBars": make_bars(90)},
+            "5m",
+        )
+        self.assertIsNone(metadata["marketAsOfAt"])
+        self.assertIsNotNone(metadata["trainingDataAvailableThroughAt"])
+
+
 class PersistentFeedbackTests(unittest.TestCase):
     def setUp(self):
         self.original_feedback = list(service.FEEDBACK_ROWS)
