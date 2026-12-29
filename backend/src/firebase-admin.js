@@ -17,8 +17,8 @@ export function getFirebaseAuth(){
  firebaseAuth=getAuth();
  return firebaseAuth;
 }
-export async function verifyFirebaseToken(req){
+export async function verifyFirebaseToken(req,{checkRevoked=false}={}){
  const header=String(req.headers.authorization||"");
  if(!header.startsWith("Bearer ")) return null;
- return getFirebaseAuth().verifyIdToken(header.slice(7).trim());
+ return getFirebaseAuth().verifyIdToken(header.slice(7).trim(),Boolean(checkRevoked));
 }
