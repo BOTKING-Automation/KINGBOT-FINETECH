@@ -1011,7 +1011,7 @@ function startAiStrategyModelTraining(twelveData){
       const target=Number(result?.targetModels||0);
       aiStrategyTrainingState={
         ...result,
-        state:target>0&&trained>=target?"READY":trained>0?"DEGRADED":"FAILED",
+        state:target>0&&trained>=target?"COMPLETED":trained>0?"DEGRADED":"FAILED",
         configured:true,
         running:false,
         startedAt:new Date(startedAt).toISOString(),
