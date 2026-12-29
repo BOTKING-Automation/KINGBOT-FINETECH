@@ -60,6 +60,26 @@ test("uses Deriv as the primary live stream when Twelve Data is not configured",
   assert.deepEqual(quote.failedProviders, []);
 });
 
+test("uses timestamped Twelve Data WebSocket quotes before Binance snapshots for crypto", async () => {
+  const fabric = new MarketDataFabric({
+    twelveData: {
+      enabled: true,
+      async latestQuotes(_symbols, options) {
+        assert.deepEqual(options, { allowRestFallback: false });
+        return [{ symbol: "BTCUSD", price: 67500, bid: 67499, ask: 67501, timestamp: Date.now(), source: "Twelve Data WebSocket", quoteMode: "LIVE_WEBSOCKET", available: true }];
+      }
+    },
+    derivFeed: { async getQuote() { throw new Error("DERIV_NOT_USED_FOR_CRYPTO"); } },
+    goldFeed: { async getQuote() { throw new Error("GOLD_NOT_USED_FOR_CRYPTO"); } }
+  });
+  const quote = await fabric.getQuote("BTCUSD");
+  assert.equal(quote.ok, true);
+  assert.equal(quote.provider, "twelve-data");
+  assert.equal(quote.quoteMode, "LIVE_WEBSOCKET");
+  assert.equal(quote.verified, true);
+  assert.equal(quote.executionAuthorized, false);
+});
+
 test("fails closed when no provider returns a fresh quote", async () => {
   const fabric = new MarketDataFabric({
     twelveData: { enabled: false },

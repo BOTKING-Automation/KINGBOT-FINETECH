@@ -30,7 +30,7 @@ const SOURCE_ORDER = {
   // Persistent streams lead wherever supported; REST/snapshot vendors remain explicit fallbacks.
   metals: ["deriv", "twelve-data", "gold-api"],
   forex: ["deriv", "twelve-data", "massive"],
-  crypto: ["binance", "twelve-data", "massive"],
+  crypto: ["twelve-data", "binance", "massive"],
   stocks: ["massive", "twelve-data"],
   indices: ["deriv", "massive", "twelve-data"],
   commodities: ["deriv", "massive", "twelve-data"],
@@ -286,7 +286,7 @@ export class MarketDataFabric {
       "twelve-data": { configured: Boolean(this.twelveData?.enabled), capability: "FX/crypto/selected instruments + OHLC", tier: "API_KEY" },
       "binance": { configured: true, capability: "crypto spot", tier: "FREE_PUBLIC" },
       massive: { configured: Boolean(this.massiveApiKey), capability: "stocks/forex/crypto/indices", tier: this.massiveApiKey ? "API_KEY" : "OPTIONAL" },
-      deriv: { configured: Boolean(this.derivFeed), capability: "broker/synthetic fallback", tier: "FREE_PUBLIC" }
+      deriv: { configured: Boolean(this.derivFeed), capability: "public market-reference WebSocket + synthetics", tier: "FREE_PUBLIC" }
     };
   }
 
