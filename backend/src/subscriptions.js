@@ -861,6 +861,34 @@ export async function ensureSubscriptionSchema(pool){
   await pool.query("ALTER TABLE kingbot_subscriptions ADD COLUMN IF NOT EXISTS payment_id UUID");
   await pool.query("UPDATE kingbot_subscriptions SET expires_at=started_at+INTERVAL '1 month' WHERE status='active' AND expires_at IS NULL");
   await pool.query("CREATE TABLE IF NOT EXISTS kingbot_bot_entitlements (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID NOT NULL REFERENCES kingbot_users(id) ON DELETE CASCADE, bot_id TEXT NOT NULL, subscription_id UUID REFERENCES kingbot_subscriptions(id) ON DELETE CASCADE, active BOOLEAN NOT NULL DEFAULT TRUE, granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), UNIQUE(user_id,bot_id,subscription_id))");
+  // Upgrade pre-subscription entitlement tables in place. CREATE TABLE IF NOT EXISTS
+  // does not add columns to an existing legacy table, and old schemas may enforce
+  // one entitlement per user/bot instead of one per subscription.
+  await pool.query("ALTER TABLE kingbot_bot_entitlements ADD COLUMN IF NOT EXISTS subscription_id UUID REFERENCES kingbot_subscriptions(id) ON DELETE CASCADE");
+  await pool.query("ALTER TABLE kingbot_bot_entitlements ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE");
+  await pool.query("ALTER TABLE kingbot_bot_entitlements ADD COLUMN IF NOT EXISTS granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
+  await pool.query(`
+    DO $
+    DECLARE legacy_constraint RECORD;
+    BEGIN
+      FOR legacy_constraint IN
+        SELECT c.conname
+        FROM pg_constraint c
+        WHERE c.conrelid='kingbot_bot_entitlements'::regclass
+          AND c.contype='u'
+          AND ARRAY(
+            SELECT a.attname::text
+            FROM unnest(c.conkey) AS key(attnum)
+            JOIN pg_attribute a
+              ON a.attrelid=c.conrelid AND a.attnum=key.attnum
+            ORDER BY a.attname::text
+          )=ARRAY['bot_id','user_id']::text[]
+      LOOP
+        EXECUTE format('ALTER TABLE kingbot_bot_entitlements DROP CONSTRAINT %I',legacy_constraint.conname);
+      END LOOP;
+    END $;
+  `);
+  await pool.query("CREATE INDEX IF NOT EXISTS idx_kb_bot_entitlements_subscription ON kingbot_bot_entitlements(user_id,bot_id,subscription_id)");
   await pool.query("CREATE TABLE IF NOT EXISTS kingbot_audit_log (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID REFERENCES kingbot_users(id) ON DELETE SET NULL, event_type TEXT NOT NULL, metadata JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
 }
 export function getPlans(){return PLANS;}
