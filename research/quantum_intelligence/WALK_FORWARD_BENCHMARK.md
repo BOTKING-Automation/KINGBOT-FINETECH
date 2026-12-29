@@ -27,7 +27,8 @@ Use a JSON file with this shape:
       "timeframe": "5m",
       "regime": "TREND_UP",
       "issuedAt": "2026-01-01T09:00:00Z",
-      "modelFitCutoffAt": "2025-12-31T00:00:00Z",
+      "modelTrainedAt": "2025-12-31T00:30:00Z",
+      "trainingDataAvailableThroughAt": "2025-12-30T23:59:59Z",
       "targetStartAt": "2026-01-01T09:05:00Z",
       "targetEndAt": "2026-01-01T09:10:00Z",
       "outcomeObservedAt": "2026-01-01T09:10:01Z",
@@ -44,7 +45,7 @@ Use a JSON file with this shape:
 
 Each event represents one instrument/timeframe/target interval and may have multiple model forecasts. Every model may forecast a given event only once. Rows must be sorted by issuedAt; each event's model rows must agree on event time, target interval, instrument, regime, observed outcome and outcome provenance.
 
-All timestamps must include Z or an explicit UTC offset. modelFitCutoffAt must be no later than issuedAt; issuedAt must be no later than targetStartAt; the target end must follow its start; and outcomeObservedAt must not precede targetEndAt. The outcome must be explicitly marked verified with its source. The three probabilities must be finite, within [0, 1], and sum to one within the configured tolerance.
+All timestamps must include Z or an explicit UTC offset. modelTrainedAt (fit completion) and trainingDataAvailableThroughAt (latest information used for fitting, including fully observed labels) must both be no later than issuedAt; issuedAt must be no later than targetStartAt; the target end must follow its start; and outcomeObservedAt must not precede targetEndAt. The outcome must be explicitly marked verified with its source. The three probabilities must be finite, within [0, 1], and sum to one within the configured tolerance.
 
 The benchmark archive should be exported from immutable, timestamped model-prediction logs and joined to independently verified future market outcomes. Do not reconstruct historical probabilities by running today's model over old candles and call those historical forecasts. That is a different backtest and requires a separate leakage-controlled training/replay protocol.
 

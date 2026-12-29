@@ -35,7 +35,8 @@ function makeRecords({ eventCount = 100, observationDelayDays = 0 } = {}) {
         timeframe: "5m",
         regime: "TREND_UP",
         issuedAt: iso(issued),
-        modelFitCutoffAt: iso(issued - 30 * DAY),
+        modelTrainedAt: iso(issued - 60_000),
+        trainingDataAvailableThroughAt: iso(issued - DAY),
         targetStartAt: iso(targetStart),
         targetEndAt: iso(targetEnd),
         outcomeObservedAt: iso(observed),
@@ -84,10 +85,16 @@ test("purges prior events whose verified outcomes were not yet observable at the
   assert.ok(report.folds.some(fold => fold.purgedUnsettledEventCount > 0));
 });
 
-test("rejects a model fit cutoff later than its forecast issuance", () => {
+test("rejects model training completed after forecast issuance", () => {
   const rows = makeRecords({ eventCount: 30 });
-  rows[0].modelFitCutoffAt = "2026-01-02T00:00:00Z";
-  assert.throws(() => validatePredictionRecords(rows), /MODEL_FIT_AFTER_FORECAST/);
+  rows[0].modelTrainedAt = "2026-01-02T00:00:00Z";
+  assert.throws(() => validatePredictionRecords(rows), /MODEL_TRAINED_AFTER_FORECAST/);
+});
+
+test("rejects training data that was not yet available at forecast issuance", () => {
+  const rows = makeRecords({ eventCount: 30 });
+  rows[0].trainingDataAvailableThroughAt = "2026-01-02T00:00:00Z";
+  assert.throws(() => validatePredictionRecords(rows), /TRAINING_DATA_CUTOFF_AFTER_FORECAST/);
 });
 
 test("rejects unverified actual outcomes", () => {
@@ -116,10 +123,16 @@ test("rejects duplicate model forecasts for the same event", () => {
   assert.throws(() => validatePredictionRecords(rows), /DUPLICATE_MODEL_EVENT/);
 });
 
-test("rejects inconsistent outcomes or market context for a shared event", () => {
+test("rejects inconsistent outcomes or provenance for a shared event", () => {
   const rows = makeRecords({ eventCount: 30 });
-  rows[1].actualOutcome = "DOWN";
+  rows[1].outcomeSource = "DIFFERENT_LABEL_SOURCE";
   assert.throws(() => validatePredictionRecords(rows), /EVENT_CONTEXT_MISMATCH/);
+});
+
+test("requires a stable correlation lineage for each model identifier", () => {
+  const rows = makeRecords({ eventCount: 30 });
+  rows[2].correlationGroup = "unrelated-lineage";
+  assert.throws(() => validatePredictionRecords(rows), /MODEL_CORRELATION_GROUP_MISMATCH/);
 });
 
 test("rejects non-chronological prediction archives", () => {

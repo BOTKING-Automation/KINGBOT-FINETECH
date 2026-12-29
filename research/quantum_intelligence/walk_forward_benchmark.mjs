@@ -48,7 +48,8 @@ function eventContextKey(record) {
     record.targetStartAtMs,
     record.targetEndAtMs,
     record.outcomeObservedAtMs,
-    record.actualOutcome
+    record.actualOutcome,
+    record.outcomeSource
   ].join("|");
 }
 
@@ -63,6 +64,7 @@ export function validatePredictionRecords(records, { probabilityTolerance = DEFA
   const seenPredictionIds = new Set();
   const seenModelEvents = new Set();
   const eventContexts = new Map();
+  const modelLineages = new Map();
   const normalizedRecords = [];
   let previousIssuedAt = -Infinity;
 
@@ -77,6 +79,11 @@ export function validatePredictionRecords(records, { probabilityTolerance = DEFA
     const eventId = requireText(row.eventId, "eventId", rowNumber);
     const modelId = requireText(row.modelId, "modelId", rowNumber);
     const correlationGroup = requireText(row.correlationGroup, "correlationGroup", rowNumber);
+    const priorLineage = modelLineages.get(modelId);
+    if (priorLineage && priorLineage !== correlationGroup) {
+      throw new Error("WALK_FORWARD_MODEL_CORRELATION_GROUP_MISMATCH_ROW_" + rowNumber);
+    }
+    modelLineages.set(modelId, correlationGroup);
     const symbol = requireText(row.symbol, "symbol", rowNumber).toUpperCase();
     const timeframe = requireText(row.timeframe, "timeframe", rowNumber).toLowerCase();
     const regime = requireText(row.regime, "regime", rowNumber).toUpperCase();
@@ -95,13 +102,21 @@ export function validatePredictionRecords(records, { probabilityTolerance = DEFA
     }
 
     const issuedAtMs = parseTimestamp(row.issuedAt, "issuedAt", rowNumber);
-    const modelFitCutoffAtMs = parseTimestamp(row.modelFitCutoffAt, "modelFitCutoffAt", rowNumber);
+    const modelTrainedAtMs = parseTimestamp(row.modelTrainedAt, "modelTrainedAt", rowNumber);
+    const trainingDataAvailableThroughAtMs = parseTimestamp(
+      row.trainingDataAvailableThroughAt,
+      "trainingDataAvailableThroughAt",
+      rowNumber
+    );
     const targetStartAtMs = parseTimestamp(row.targetStartAt, "targetStartAt", rowNumber);
     const targetEndAtMs = parseTimestamp(row.targetEndAt, "targetEndAt", rowNumber);
     const outcomeObservedAtMs = parseTimestamp(row.outcomeObservedAt, "outcomeObservedAt", rowNumber);
 
-    if (modelFitCutoffAtMs > issuedAtMs) {
-      throw new Error("WALK_FORWARD_MODEL_FIT_AFTER_FORECAST_ROW_" + rowNumber);
+    if (modelTrainedAtMs > issuedAtMs) {
+      throw new Error("WALK_FORWARD_MODEL_TRAINED_AFTER_FORECAST_ROW_" + rowNumber);
+    }
+    if (trainingDataAvailableThroughAtMs > issuedAtMs) {
+      throw new Error("WALK_FORWARD_TRAINING_DATA_CUTOFF_AFTER_FORECAST_ROW_" + rowNumber);
     }
     if (!(issuedAtMs <= targetStartAtMs && targetStartAtMs < targetEndAtMs)) {
       throw new Error("WALK_FORWARD_TARGET_WINDOW_INVALID_ROW_" + rowNumber);
@@ -141,7 +156,8 @@ export function validatePredictionRecords(records, { probabilityTolerance = DEFA
       timeframe,
       regime,
       issuedAtMs,
-      modelFitCutoffAtMs,
+      modelTrainedAtMs,
+      trainingDataAvailableThroughAtMs,
       targetStartAtMs,
       targetEndAtMs,
       outcomeObservedAtMs,
