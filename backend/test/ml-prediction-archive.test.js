@@ -183,4 +183,7 @@ test("creates an isolated private archive schema", async () => {
   assert.match(statement, /outcome_bars_sha256 text/);
   assert.match(statement, /outcome_bar_count integer/);
   assert.match(statement, /ADD COLUMN IF NOT EXISTS outcome_bars_sha256/);
+  assert.match(statement, /DROP CONSTRAINT IF EXISTS ck_kb_ml_archive_outcome_bar_provenance/);
+  assert.match(statement, /ADD CONSTRAINT ck_kb_ml_archive_outcome_bar_provenance/);
+  assert.match(statement, /outcome_bars_sha256 ~/);
 });
