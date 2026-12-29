@@ -38,6 +38,7 @@ export async function submitJournaledOrder({
   submit,
   persistAccepted,
   markRejected,
+  markNotSubmitted,
   markUnknown,
   maxPersistAttempts = 2
 } = {}) {
@@ -47,7 +48,7 @@ export async function submitJournaledOrder({
   try {
     await preflight();
   } catch (error) {
-    await tryJournalUpdate(markRejected, error);
+    await tryJournalUpdate(markNotSubmitted || markRejected, error);
     throw tagged(error, "NOT_SUBMITTED", "BROKER_PREFLIGHT_REJECTED");
   }
 
