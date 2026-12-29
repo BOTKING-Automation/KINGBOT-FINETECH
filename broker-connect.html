@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="system/platform.css">
+<script src="system/session.js"></script>
 
 <style>
 :root{--bg:#010604;--panel:#04130a;--line:rgba(25,255,114,.13);--text:#effff3;--muted:#78927f;--cyan:#19e6ff;--blue:#4787ff;--violet:#a56cff;--gold:#f6c34b;--green:#31ff86;--pink:#ff4fd8;--matrix:#19ff72}
@@ -440,7 +441,7 @@ function textFor(){
       $("credentialHelp").textContent="Bridge credentials are sent over HTTPS to the authenticated KINGBOT backend and are not stored in browser localStorage.";
     }
   }else {$("credentials").classList.remove("show");$("mt5BridgePanel").style.display="none";$("mt5VpsPanel").style.display="none";}
-  if(step===3&&selected!=="deriv")$("accountSelect").classList.add("show");else $("accountSelect").classList.remove("show");
+  if(step===3)$("accountSelect").classList.add("show");else $("accountSelect").classList.remove("show");
   if(selected!=="deriv")$("flowStatus").textContent=step===1?"Waiting for broker account confirmation.":step===2?(selected==="exness"?"Create or manage the Exness API key in Key Management, then return with the issued credentials.":(native?"Native API authorization is selected for this broker.":"Bridge credential entry is ready.")):(step===3?"Choose one account to continue.":"Account authorization is ready.");
 }
 function selectBroker(slug){
@@ -787,17 +788,43 @@ async function startDerivOAuth(){
 
 async function restoreDerivOAuthReturn(){
   const params=new URLSearchParams(location.search);
-  const pendingId=String(params.get("deriv_pending_id")||"").trim();
-  const mode=String(params.get("deriv_execution_mode")||"DEMO").toUpperCase();
+  const storageKey="KINGBOT_DERIV_PENDING_AUTH";
+  const pendingFromUrl=String(params.get("deriv_pending_id")||"").trim();
+  let stored=null;
+  try{stored=JSON.parse(sessionStorage.getItem(storageKey)||"null");}catch{}
+  const storedFresh=stored&&stored.pendingId&&Number(stored.savedAt)>0&&Date.now()-Number(stored.savedAt)<10*60*1000;
+  const pendingId=pendingFromUrl||(storedFresh?String(stored.pendingId):"");
+  const rawMode=String(params.get("deriv_execution_mode")||(storedFresh?stored.executionMode:"DEMO")).toUpperCase();
+  const mode=rawMode==="LIVE"?"LIVE":"DEMO";
   const error=String(params.get("deriv_error")||"").trim();
+  const cleanReturnUrl=()=>{
+    const clean=new URL(location.href);
+    ["deriv_pending_id","deriv_execution_mode","deriv_error","deriv_error_description"].forEach(key=>clean.searchParams.delete(key));
+    history.replaceState({},document.title,clean.pathname+clean.search+clean.hash);
+  };
   if(error){
     setStatus("DERIV OAUTH ERROR · "+error);
-    history.replaceState({},document.title,location.pathname);
+    try{sessionStorage.removeItem(storageKey);}catch{}
+    cleanReturnUrl();
     return;
   }
-  if(!pendingId)return;
+  if(!pendingId){
+    if(stored&&!storedFresh){try{sessionStorage.removeItem(storageKey);}catch{}}
+    return;
+  }
+
+  let storedSafely=false;
+  try{
+    sessionStorage.setItem(storageKey,JSON.stringify({
+      pendingId,
+      executionMode:mode,
+      savedAt:Date.now()
+    }));
+    storedSafely=true;
+  }catch{}
+
   selected="deriv";
-  selectedExecution=mode==="LIVE"?"LIVE":"DEMO";
+  selectedExecution=mode;
   const card=document.querySelector('.broker[data-broker="deriv"]');
   document.querySelectorAll(".broker").forEach(el=>el.classList.toggle("selected",el.dataset.broker==="deriv"));
   if(card){
@@ -818,6 +845,8 @@ async function restoreDerivOAuthReturn(){
   $("nextStep").style.display="none";
   $("accountSelect").classList.add("show");
   $("accountList").innerHTML='<div class="flow-copy"><strong>VERIFYING DERIV AUTHORIZATION…</strong><br>Loading the accounts authorized for KINGBOT.</div>';
+  showDrawer();
+
   try{
     const t=await firebaseToken();
     const r=await fetch(API_BASE+"/broker/deriv/oauth/pending?pendingId="+encodeURIComponent(pendingId),{
@@ -825,17 +854,25 @@ async function restoreDerivOAuthReturn(){
     });
     const d=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(d.error||"DERIV_OAUTH_PENDING_FAILED");
-    window.__KINGBOT_DERIV_PENDING={pendingId:d.pendingId,executionMode:d.executionMode};
+    window.__KINGBOT_DERIV_PENDING={
+      pendingId:d.pendingId,
+      executionMode:d.executionMode||mode
+    };
     renderAccounts(d.accounts||[]);
     textFor();
-    setStatus("DERIV AUTHORIZED ✓ · Select exactly one account for KINGBOT AI Strategies.");
-    history.replaceState({},document.title,location.pathname);
+    $("accountSelect").classList.add("show");
+    showDrawer();
+    setStatus((d.accounts||[]).length
+      ?"DERIV AUTHORIZED ✓ · Select exactly one DEMO account for KINGBOT AI Strategies."
+      :"DERIV AUTHORIZED · No accounts were returned by the broker.");
+    if(storedSafely)cleanReturnUrl();
   }catch(e){
-    $("accountList").innerHTML="";
+    $("accountList").innerHTML='<div class="flow-copy"><strong>ACCOUNT RESTORATION FAILED</strong><br>'+String(e.message||"Deriv authorization could not be restored.").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>';
+    $("accountSelect").classList.add("show");
+    showDrawer();
     setStatus(String(e.message||"Deriv authorization session could not be restored.").slice(0,220));
   }
 }
-
 async function trackBrokerPartner(slug){
   try{
     const t=await firebaseToken();
@@ -1035,6 +1072,7 @@ $("authorizeBtn").addEventListener("click",async()=>{
       $("flowCopy").innerHTML="<strong>STEP 4 · DERIV CONNECTION COMPLETE</strong><br>Authorization, account ownership and broker connection were verified. KINGBOT is now bound to the selected Deriv account.";
       setStatus("DERIV CONNECTED ✓ · "+(accountType==="real"?"LIVE / REAL":"DEMO · LIVE BROKER")+" · "+selectedAccount);
       btn.textContent="CONNECTED ✓";
+      try{sessionStorage.removeItem("KINGBOT_DERIV_PENDING_AUTH");}catch{}
       window.__KINGBOT_DERIV_PENDING=null;
       applyConnectionLock({connected:true,broker:"deriv",accountId:selectedAccount,executionMode:accountType==="real"?"LIVE":"DEMO"});
       return;
@@ -1114,7 +1152,7 @@ void restoreDerivOAuthReturn();
 </script>
 <script>
 (function(){
-  ["system/session.js","system/auth-gate.js","system/access-control.js","system/navigation.js"].forEach(function(src){
+  ["system/auth-gate.js","system/access-control.js","system/navigation.js"].forEach(function(src){
     var s=document.createElement("script");
     s.src=src;
     s.defer=true;
