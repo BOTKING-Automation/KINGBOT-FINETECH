@@ -8,7 +8,7 @@ test("accepts a fresh timestamped broker bid/ask quote", () => {
     symbol: "XAUUSD", bid: 4300.1, ask: 4300.3, time: new Date(now - 300).toISOString()
   }, { now, maxAgeMs: 5000 });
   assert.equal(result.ok, true);
-  assert.equal(result.quote.spread, 0.2);
+  assert.ok(Math.abs(result.quote.spread - 0.2) < 1e-9);
   assert.equal(result.quote.quoteRole, "BROKER_EXECUTION");
 });
 
