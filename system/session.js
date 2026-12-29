@@ -69,6 +69,10 @@ function withTimeout(promise,ms){
 }
 async function apiRequest(path,options={}){
  const firebase=await firebaseClient();
+ // Firebase restores persisted browser sessions asynchronously. Wait for its
+ // initial auth-state event before sending protected API requests; otherwise
+ // a page-load request can race ahead with no bearer token.
+ try{await firebase?.waitForAuthReady?.(10000);}catch{}
  const headers=new Headers(options.headers||{});
  headers.set("Accept","application/json");
  if(options.body&&!headers.has("Content-Type"))headers.set("Content-Type","application/json");
@@ -80,7 +84,9 @@ async function apiRequest(path,options={}){
   return fetch(apiUrl(path),{...options,headers:requestHeaders,credentials:"omit",cache:"no-store"});
  };
  let response=await send(token);
- if(response.status===401&&token){
+ // Retry a 401 once with a refreshed ID token, even when the first request
+ // was sent before Firebase exposed its cached token.
+ if(response.status===401){
   try{const refreshed=await firebase?.getToken(true);if(refreshed)response=await send(refreshed);}catch{}
  }
  return response;
