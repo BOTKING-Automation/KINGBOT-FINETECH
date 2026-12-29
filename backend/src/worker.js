@@ -50,7 +50,11 @@ async function ensureWorkerSchema(){
   await ensureGlobalRiskSchema(pool);
   await ensureAdaptiveIntelligenceSchema(pool);
   await ensureMlArtifactsSchema(pool);
-  await ensureMlPredictionArchiveSchema(pool);
+  // Forecast archiving is auxiliary telemetry: a schema/permission problem must
+  // never prevent the existing worker, risk controls or order loop from starting.
+  await ensureMlPredictionArchiveSchema(pool).catch(error=>{
+    console.warn("[KINGBOT ML ARCHIVE] schema unavailable; forecast telemetry disabled:",error?.message||error);
+  });
   // Normalize historical access failures that were incorrectly persisted as engine errors.
   await pool.query("UPDATE kingbot_bot_runtime SET state='STOPPED',updated_at=NOW() WHERE state='ERROR' AND last_error='SUBSCRIPTION_NOT_ACTIVE'");
   await pool.query("CREATE TABLE IF NOT EXISTS kingbot_account_risk_state (user_id UUID NOT NULL REFERENCES kingbot_users(id) ON DELETE CASCADE,provider TEXT NOT NULL,account_id TEXT NOT NULL,baseline_date DATE NOT NULL,day_start_equity NUMERIC NOT NULL,peak_equity NUMERIC NOT NULL,updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),PRIMARY KEY(user_id,provider,account_id))");
