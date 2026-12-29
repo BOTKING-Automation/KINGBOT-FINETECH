@@ -56,7 +56,7 @@
     state.loading=true;emit("refresh:start");
     try{
       let core=null;
-      try{core=await request("/api/command/snapshot",{forceToken:false});}
+      try{core=await request("/command/snapshot",{forceToken:false});}
       catch(error){
         state.auth={ok:false,authenticated:false,error:String(error?.message||error)};
         state.broker=null;state.account=null;state.subscription=null;state.risk=null;state.runtime=null;state.botSelection=null;
@@ -83,7 +83,7 @@
       state.market={ok:true,quotes:core.marketQuotes||[],generatedAt:core.generatedAt,latencyMs:core.latencyMs};
       if(includeMarket){
         try{
-          const live=await request("/api/markets/live?synthetics=true");
+          const live=await request("/markets/live?synthetics=true");
           state.market={...state.market,live};
         }catch{}
       }
