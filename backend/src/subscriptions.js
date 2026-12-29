@@ -126,10 +126,23 @@ export async function requireUser(pool, req, res) {
   return u;
 }
 export async function requireRecentAuth(pool, req, res, maxAgeSeconds=600) {
-  const u=await requireUser(pool,req,res);
-  if(!u)return null;
+  // Sensitive credential changes require a recent, non-revoked Firebase identity.
+  const u=await resolveFirebaseUser(pool,req,{checkRevoked:true});
+  if(!u){
+    res.status(401).json({ok:false,error:"AUTHENTICATION_REQUIRED",message:"Sign in again before changing live-trading authorization."});
+    return null;
+  }
+  if(!u.email_verified){
+    res.status(403).json({ok:false,error:"EMAIL_VERIFICATION_REQUIRED"});
+    return null;
+  }
+  if(u.admin_blocked){
+    res.status(403).json({ok:false,error:"ACCOUNT_DISABLED"});
+    return null;
+  }
   const authTime=Number(u.firebaseAuthTime||0);
-  if(!Number.isFinite(authTime)||authTime<=0||Math.floor(Date.now()/1000)-authTime>maxAgeSeconds){
+  const ageSeconds=Math.floor(Date.now()/1000)-authTime;
+  if(!Number.isFinite(authTime)||authTime<=0||ageSeconds<0||ageSeconds>maxAgeSeconds){
     res.status(401).json({ok:false,error:"RECENT_AUTH_REQUIRED",message:"A fresh sign-in is required before changing live-trading authorization."});
     return null;
   }
