@@ -868,7 +868,7 @@ export async function ensureSubscriptionSchema(pool){
   await pool.query("ALTER TABLE kingbot_bot_entitlements ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT TRUE");
   await pool.query("ALTER TABLE kingbot_bot_entitlements ADD COLUMN IF NOT EXISTS granted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()");
   await pool.query(`
-    DO $
+    DO $kb$
     DECLARE legacy_constraint RECORD;
     BEGIN
       FOR legacy_constraint IN
@@ -886,7 +886,8 @@ export async function ensureSubscriptionSchema(pool){
       LOOP
         EXECUTE format('ALTER TABLE kingbot_bot_entitlements DROP CONSTRAINT %I',legacy_constraint.conname);
       END LOOP;
-    END $;
+    END
+    $kb$;
   `);
   await pool.query("CREATE INDEX IF NOT EXISTS idx_kb_bot_entitlements_subscription ON kingbot_bot_entitlements(user_id,bot_id,subscription_id)");
   await pool.query("CREATE TABLE IF NOT EXISTS kingbot_audit_log (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), user_id UUID REFERENCES kingbot_users(id) ON DELETE SET NULL, event_type TEXT NOT NULL, metadata JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
