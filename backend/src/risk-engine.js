@@ -17,7 +17,8 @@ export function normalizeRiskSettings(input={},defaults=DEFAULTS){
 }
 export function evaluateRisk(input={}){
  const r=normalizeRiskSettings(input.limits||{});
- const equity=finite(input.equity),dayStart=finite(input.dayStartEquity),peak=finite(input.peakEquity,equity),openPositions=finite(input.openPositions),riskPct=finite(input.requestedRiskPct),spread=finite(input.spread,NaN),atr=finite(input.atr,NaN),dataAgeMs=finite(input.dataAgeMs,Infinity),consecutiveLosses=Math.max(0,finite(input.consecutiveLosses));
+ const present=value=>value!==null&&value!==undefined&&value!=="";
+ const equity=finite(input.equity),dayStart=finite(input.dayStartEquity),peak=finite(input.peakEquity,equity),openPositions=finite(input.openPositions),riskPct=finite(input.requestedRiskPct),spread=present(input.spread)?finite(input.spread,NaN):NaN,atr=present(input.atr)?finite(input.atr,NaN):NaN,dataAgeMs=present(input.dataAgeMs)?finite(input.dataAgeMs,Infinity):Infinity,consecutiveLosses=Math.max(0,finite(input.consecutiveLosses));
  const dailyDd=dayStart>0?Math.max(0,(dayStart-equity)/dayStart*100):0;
  const totalDd=peak>0?Math.max(0,(peak-equity)/peak*100):0;
  const checks=[
