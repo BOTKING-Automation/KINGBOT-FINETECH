@@ -36,7 +36,8 @@ export function validateBrokerExecutionQuote(quote = {}, { now = Date.now(), max
       ageMs,
       quoteMode: quote.quoteMode || "BROKER_EXECUTION_QUOTE",
       quoteRole: "BROKER_EXECUTION",
-      executionAuthorized: true
+      executionAuthorized: false,
+      executionAuthority: "PRICE_VALIDATION_ONLY"
     }
   };
 }
