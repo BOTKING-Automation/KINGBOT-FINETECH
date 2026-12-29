@@ -787,6 +787,7 @@ export async function ensureAiMarketScannerSchema(pool) {
 const AI_STRATEGY_BOTS = ["strategic","flipper","breakout","smc-pro","ladder-flip"];
 const TRAINING_SYMBOLS = DEFAULT_SYMBOLS;
 const TRAINING_HISTORY_LIMIT = Math.max(360,Math.min(1000,Number(process.env.KINGBOT_ML_HISTORY_LIMIT||1000)));
+const TRAINING_MIN_BARS = Math.max(150,Number(process.env.KINGBOT_ML_MIN_BARS||150));
 const TRAINING_HISTORY_CACHE_MS = Math.max(5*60*1000,Number(process.env.KINGBOT_ML_HISTORY_CACHE_MS||6*60*60*1000));
 const TRAIN_REQUEST_SPACING_MS = Math.max(1000,Math.min(10000,Number(process.env.KINGBOT_ML_TRAIN_SPACING_MS||2500)));
 const trainingHistoryCache = new Map();
@@ -934,9 +935,9 @@ async function trainAiStrategyModels(twelveData){
       const fetched=await Promise.all(TRAINING_SYMBOLS.map(async symbol=>{
         try{
           const bars=await getTrainingBars(symbol,timeframe,twelveData);
-          return Array.isArray(bars)&&bars.length>=120
+          return Array.isArray(bars)&&bars.length>=TRAINING_MIN_BARS
             ? {ok:true,symbol,bars}
-            : {ok:false,symbol,error:"INSUFFICIENT_HISTORY"};
+            : {ok:false,symbol,error:"INSUFFICIENT_HISTORY_"+(Array.isArray(bars)?bars.length:0)+"_OF_"+TRAINING_MIN_BARS};
         }catch(error){
           return {ok:false,symbol,error:String(error?.message||"HISTORY_UNAVAILABLE").slice(0,500)};
         }
