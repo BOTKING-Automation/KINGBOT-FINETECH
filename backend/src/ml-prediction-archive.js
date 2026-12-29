@@ -321,3 +321,5 @@ export async function recordMlPredictionArchive(pool, { forecasts, symbol } = {}
     excluded: prepared.excluded
   };
 }
+
+// Research telemetry: deliberately isolated from production signal selection and order execution.
