@@ -839,8 +839,13 @@ async function executeLadderV8DerivManage({userId,botId,config,s,account,quote,p
         const clientId="kbv8d_"+crypto.randomUUID();
         const pyramidStopLoss=Number(Math.max(0.01,Math.min(nextStake*0.9,Number(ind.v8Atr||ind.atr)*cfg.atrSLMult*Number(state.deriv_multiplier||100))).toFixed(2));
         const pyramidTakeProfit=Number(Math.max(nextStake*1.05,nextStake+pyramidStopLoss*Number(cfg.takeProfitRR||2.0)).toFixed(2));
-        await broker.assertExecutionAuthorized(userId);
-      const order=await broker.placeOrder({side,symbol:config.symbol,volume:nextStake,stopLoss:pyramidStopLoss,takeProfit:pyramidTakeProfit,comment:"KINGBOT V8 DERIV PYRAMID R"+state.rungsOpened,clientId,userId,currency:String(account.currency||"USD"),multiplier:Number(state.deriv_multiplier||100),derivContractType:state.deriv_contract_type});
+        const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,s.executionMode,config.symbol,side,nextStake]);
+        if(!journal.rowCount)throw new Error("DUPLICATE_EXECUTION_REQUEST");
+        const order=await submitJournaledBrokerOrder(
+          journal.rows[0].id,
+          ()=>broker.placeOrder({side,symbol:config.symbol,volume:nextStake,stopLoss:pyramidStopLoss,takeProfit:pyramidTakeProfit,comment:"KINGBOT V8 DERIV PYRAMID R"+state.rungsOpened,clientId,userId,currency:String(account.currency||"USD"),multiplier:Number(state.deriv_multiplier||100),derivContractType:state.deriv_contract_type}),
+          ()=>broker.assertExecutionAuthorized(userId)
+        );
         if(order?.contractId){
           state.positionIds=[...state.positionIds.map(String),String(order.contractId)];
           stakes.push(nextStake);
@@ -851,7 +856,7 @@ async function executeLadderV8DerivManage({userId,botId,config,s,account,quote,p
           await audit(userId,"LADDER_V8_DERIV_PYRAMID",{botId,symbol:config.symbol,rung:state.rungsOpened,stake:nextStake,contractId:order.contractId,velocity:v,cycleId:state.cycle_id});
         }
       }catch(error){
-        action="DERIV_V8_PYRAMID_REJECTED";
+        action=error?.submissionState==="SUBMISSION_UNKNOWN"?"DERIV_V8_PYRAMID_SUBMISSION_UNKNOWN":"DERIV_V8_PYRAMID_REJECTED";
       }
     }else if(nextStake>0){
       action="DERIV_V8_PYRAMID_RISK_GATED";
@@ -1028,9 +1033,11 @@ async function executeLadderV8Manage({userId,botId,config,s,account,quote,positi
       const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,s.executionMode,config.symbol,Number(state.direction)>0?"BUY":"SELL",nextLot]);
       if(journal.rowCount){
         try{
-          await broker.assertExecutionAuthorized(userId);
-      const order=await broker.placeOrder({side:Number(state.direction)>0?"BUY":"SELL",symbol:config.symbol,volume:nextLot,stopLoss:sl,takeProfit:null,comment:"KINGBOT V8 PYRAMID R"+rungsOpened,clientId,userId});
-          await pool.query("UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,JSON.stringify(order)]);
+          const order=await submitJournaledBrokerOrder(
+            journal.rows[0].id,
+            ()=>broker.placeOrder({side:Number(state.direction)>0?"BUY":"SELL",symbol:config.symbol,volume:nextLot,stopLoss:sl,takeProfit:null,comment:"KINGBOT V8 PYRAMID R"+rungsOpened,clientId,userId}),
+            ()=>broker.assertExecutionAuthorized(userId)
+          );
           const ids=await discoverNewLadderPositionIds(userId,config.symbol,Number(state.direction)>0?"BUY":"SELL",beforeIds,order);
           positionIds.push(...ids);
           rungLots.push(nextLot);
@@ -1039,7 +1046,7 @@ async function executeLadderV8Manage({userId,botId,config,s,account,quote,positi
           action="LADDER_V8_PYRAMID";
           await audit(userId,"LADDER_V8_PYRAMID",{botId,symbol:config.symbol,rung:rungsOpened,volume:nextLot,velocity:v,positionIds:ids,cycleId:state.cycle_id});
         }catch(error){
-          await pool.query("UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,String(error?.message||"ORDER_REJECTED").slice(0,500)]);
+          action=error?.submissionState==="SUBMISSION_UNKNOWN"?"LADDER_V8_PYRAMID_SUBMISSION_UNKNOWN":"LADDER_V8_PYRAMID_REJECTED";
         }
       }
     }else action="LADDER_V8_PYRAMID_RISK_GATED";
@@ -1323,15 +1330,12 @@ async function execute(row){
         const clientId="kb_"+crypto.randomUUID();
         const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,decision_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,adaptiveExecutionDecision?.decisionId||null,s.executionMode,config.symbol,side,stake]);
         if(!journal.rowCount)throw new Error("DUPLICATE_EXECUTION_REQUEST");
-        try{
-          await broker.assertExecutionAuthorized(userId);
-          order=await broker.placeOrder({side,symbol:config.symbol,volume:stake,stopLoss,takeProfit,comment:"KINGBOT AI "+botId,clientId,userId,currency:String(account.currency||"USD"),multiplier:100,derivContractType:side==="BUY"?"MULTUP":"MULTDOWN"});
-          await pool.query("UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,JSON.stringify(order)]);
-          action="AI_ORDER_SUBMITTED";
-        }catch(error){
-          await pool.query("UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,String(error?.message||"ORDER_REJECTED").slice(0,500)]);
-          throw error;
-        }
+        order=await submitJournaledBrokerOrder(
+          journal.rows[0].id,
+          ()=>broker.placeOrder({side,symbol:config.symbol,volume:stake,stopLoss,takeProfit,comment:"KINGBOT AI "+botId,clientId,userId,currency:String(account.currency||"USD"),multiplier:100,derivContractType:side==="BUY"?"MULTUP":"MULTDOWN"}),
+          ()=>broker.assertExecutionAuthorized(userId)
+        );
+        action=order?"AI_ORDER_SUBMITTED":"BROKER_SUBMISSION_UNKNOWN";
       }
     }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&!risk.allowed)action="RISK_BLOCKED";
     else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&aiExecutionGateEnabled()&&!aiTradeGate?.confirm)action=aiTradeGate?.status||"AI_STRATEGY_CONFIRMATION_BLOCKED";
@@ -1357,14 +1361,12 @@ async function execute(row){
     const clientId="kb_"+crypto.randomUUID();
     const journal=await pool.query("INSERT INTO kingbot_execution_journal(user_id,bot_id,client_id,decision_id,execution_mode,symbol,side,volume,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PENDING',NOW()) ON CONFLICT(client_id) DO NOTHING RETURNING id",[userId,botId,clientId,adaptiveExecutionDecision?.decisionId||null,s.executionMode,config.symbol,side,volume]);
     if(!journal.rowCount)throw new Error("DUPLICATE_EXECUTION_REQUEST");
-    try{
-      order=await broker.placeOrder({side,symbol:config.symbol,volume,stopLoss,takeProfit,comment:"KINGBOT",clientId,userId,multiplier:String(status.broker||"").toLowerCase()==="deriv"?100:undefined});
-      await pool.query("UPDATE kingbot_execution_journal SET status='SUBMITTED',broker_result=$2::jsonb,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,JSON.stringify(order)]);
-      action="ORDER_SUBMITTED";
-    }catch(error){
-      await pool.query("UPDATE kingbot_execution_journal SET status='REJECTED',error_message=$2,updated_at=NOW() WHERE id=$1",[journal.rows[0].id,String(error?.message||"ORDER_REJECTED").slice(0,500)]);
-      throw error;
-    }
+    order=await submitJournaledBrokerOrder(
+      journal.rows[0].id,
+      ()=>broker.placeOrder({side,symbol:config.symbol,volume,stopLoss,takeProfit,comment:"KINGBOT",clientId,userId,multiplier:String(status.broker||"").toLowerCase()==="deriv"?100:undefined}),
+      ()=>broker.assertExecutionAuthorized(userId)
+    );
+    action=order?"ORDER_SUBMITTED":"BROKER_SUBMISSION_UNKNOWN";
   }else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&!risk.allowed){action="RISK_BLOCKED";}
   else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&!aiTradeGate){action="AI_SIGNAL_PENDING";}
   else if(analysis.ok&&analysis.signal!=="NO_SIGNAL"&&risk.allowed&&!aiTradeGate?.confirm){action=aiTradeGate?.status||"AI_SIGNAL_REJECTED";}
