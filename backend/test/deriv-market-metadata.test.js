@@ -188,35 +188,41 @@ test("portfolio polling recovers after its retry cooldown and clears the backoff
 });
 
 
-test("24-hour reconciliation and 7-day risk history share one profit_table request", async () => {
+test("identical whole-second history ranges share one profit_table request", async () => {
   const client = new DerivTraderClient();
   let requests = 0;
+  const payloads = [];
   const end = new Date();
-  const sevenDaysAgo = new Date(end.getTime() - 7 * 86400000);
-  const oneDayAgo = new Date(end.getTime() - 86400000);
+  const start = new Date(end.getTime() - 7 * 86400000);
 
   client.request = async payload => {
     requests += 1;
-    assert.equal(payload.profit_table, 1);
-    assert.equal(payload.sort, "DESC");
-    assert.ok(payload.date_from <= Math.floor(sevenDaysAgo.getTime() / 1000));
+    payloads.push(payload);
     await new Promise(resolve => setTimeout(resolve, 10));
     return { profit_table: { transactions: [{ contract_id: 98765, buy_price: 2, payout: 3 }] } };
   };
 
-  const [riskHistory, reconciliationHistory] = await Promise.all([
-    client.getTrades({ startTime: sevenDaysAgo, endTime: end }),
-    client.getTrades({ startTime: oneDayAgo, endTime: end })
+  const [first, concurrent] = await Promise.all([
+    client.getTrades({ startTime: start, endTime: end }),
+    client.getTrades({
+      startTime: new Date(start.getTime() + 250),
+      endTime: new Date(end.getTime() + 250)
+    })
   ]);
 
-  assert.equal(riskHistory.data.deals.length, 1);
-  assert.equal(reconciliationHistory.data.deals.length, 1);
-  assert.equal(riskHistory.data.deals[0].profit, 1);
+  assert.equal(first.data.deals.length, 1);
+  assert.equal(concurrent.data.deals.length, 1);
+  assert.equal(first.data.deals[0].profit, 1);
   assert.equal(requests, 1);
+  assert.equal(payloads[0].date_from, Math.floor(start.getTime() / 1000));
+  assert.equal(payloads[0].date_to, Math.floor(end.getTime() / 1000));
 
-  await client.getTrades({ startTime: oneDayAgo, endTime: end });
-  assert.equal(requests, 1);
+  // A different selected range must not be replaced by the cached 7-day result.
+  await client.getTrades({ startTime: new Date(end.getTime() - 86400000), endTime: end });
+  assert.equal(requests, 2);
+  assert.equal(payloads[1].date_from, Math.floor((end.getTime() - 86400000) / 1000));
 });
+
 
 test("profit_table rate limits activate a shared fail-closed history cooldown", async () => {
   const client = new DerivTraderClient();
