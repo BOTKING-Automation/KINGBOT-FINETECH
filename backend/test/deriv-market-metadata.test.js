@@ -192,7 +192,7 @@ test("identical whole-second history ranges share one profit_table request", asy
   const client = new DerivTraderClient();
   let requests = 0;
   const payloads = [];
-  const end = new Date();
+  const end = new Date(Math.floor(Date.now() / 1000) * 1000);
   const start = new Date(end.getTime() - 7 * 86400000);
 
   client.request = async payload => {
