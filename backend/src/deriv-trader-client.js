@@ -4,6 +4,11 @@ import { getDerivMarketFeed } from "./deriv-market-feed.js";
 const API_BASE = "https://api.derivws.com";
 const DERIV_PUBLIC_WS = "wss://api.derivws.com/trading/v1/options/ws/public";
 
+const CONTRACT_CATALOG_CACHE_MS = 60_000;
+const CONTRACT_CATALOG_RETRY_BASE_MS = 5_000;
+const CONTRACT_CATALOG_RETRY_MAX_MS = 30_000;
+const SYMBOL_SPECIFICATION_CACHE_MS = 60_000;
+
 function finite(value){
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
@@ -28,6 +33,11 @@ export class DerivTraderClient {
     this.marketPending=new Map();
     this.marketSymbolCache=null;
     this.marketSymbolCacheAt=0;
+    this.contractCatalogCache=new Map();
+    this.contractCatalogInflight=new Map();
+    this.contractCatalogRetry=new Map();
+    this.symbolSpecificationCache=new Map();
+    this.symbolSpecificationInflight=new Map();
     this.portfolioCache=null;
     this.portfolioCacheAt=0;
     this.portfolioInflight=null;
@@ -569,10 +579,44 @@ export class DerivTraderClient {
     return await this.publicMarkets();
   }
 
-  async getContractsFor(symbol){
-    const s=await this.resolveMarketSymbol(symbol);
-    const response=await this.marketOneShot({contracts_for:s},{timeoutMs:10000});
-    return response?.contracts_for||response?.contracts||{};
+  async getContractsFor(symbol,{force=false}={}){
+    const requested=String(symbol||"").trim();
+    if(!requested)throw new Error("DERIV_SYMBOL_REQUIRED");
+    const key=requested.toUpperCase();
+    const now=Date.now();
+    const cached=this.contractCatalogCache.get(key);
+    if(!force&&cached&&cached.expiresAt>now)return cached.value;
+
+    const cooldown=this.contractCatalogRetry.get(key);
+    if(!force&&cooldown&&cooldown.retryAt>now){
+      const remaining=Math.max(1,Math.ceil((cooldown.retryAt-now)/1000));
+      throw new Error("DERIV_CONTRACT_CATALOG_COOLDOWN:"+remaining+"s:"+cooldown.reason);
+    }
+
+    const inflight=this.contractCatalogInflight.get(key);
+    if(inflight)return await inflight;
+
+    const request=(async()=>{
+      const resolved=await this.resolveMarketSymbol(requested);
+      const response=await this.marketOneShot({contracts_for:resolved},{timeoutMs:10000});
+      const value=response?.contracts_for||response?.contracts||{};
+      this.contractCatalogCache.set(key,{value,expiresAt:Date.now()+CONTRACT_CATALOG_CACHE_MS});
+      this.contractCatalogRetry.delete(key);
+      return value;
+    })().catch(error=>{
+      const message=String(error?.message||"DERIV_CONTRACT_CATALOG_FAILED").slice(0,180);
+      const transient=/DERIV_MARKET_REQUEST_TIMEOUT|DERIV_PUBLIC_WEBSOCKET_CLOSED|DERIV_PUBLIC_WEBSOCKET_CONNECT_TIMEOUT|ECONNRESET|EPIPE|socket hang up|rate.?limit/i.test(message);
+      if(transient){
+        const attempts=Math.min(8,Number(this.contractCatalogRetry.get(key)?.attempts||0)+1);
+        const delayMs=Math.min(CONTRACT_CATALOG_RETRY_MAX_MS,CONTRACT_CATALOG_RETRY_BASE_MS*(2**Math.min(attempts-1,3)));
+        this.contractCatalogRetry.set(key,{attempts,retryAt:Date.now()+delayMs,reason:message});
+      }
+      throw error;
+    }).finally(()=>{
+      this.contractCatalogInflight.delete(key);
+    });
+    this.contractCatalogInflight.set(key,request);
+    return await request;
   }
 
   async getProposal({symbol,contractType,stake,currency,multiplier,subscribe=0,stopLoss,takeProfit}={}){
@@ -669,24 +713,47 @@ export class DerivTraderClient {
     return response.sell;
   }
 
-  async getSymbolSpecification(symbol){
+  async getSymbolSpecification(symbol,{includeContracts=false,force=false}={}){
     const s=String(symbol||"").trim();
-    const markets=await this.getMarkets();
-    const market=markets.find(x=>String(x.symbol).toUpperCase()===s.toUpperCase());
-    const contracts=await this.getContractsFor(s);
-    return {
-      symbol:market?.symbol||s,
-      point:Number(market?.pipSize)||0.00001,
-      tickSize:Number(market?.pipSize)||0.00001,
-      tickValue:1,
-      minVolume:1,
-      maxVolume:100000,
-      volumeStep:0.01,
-      stopsLevel:0,
-      pipSize:Number(market?.pipSize)||null,
-      contractModel:"OPTIONS",
-      availableContracts:contracts
-    };
+    if(!s)throw new Error("DERIV_SYMBOL_REQUIRED");
+    const key=s.toUpperCase();
+    let base=null;
+    const cached=this.symbolSpecificationCache.get(key);
+    if(!force&&cached&&cached.expiresAt>Date.now()){
+      base=cached.value;
+    }else{
+      let inflight=this.symbolSpecificationInflight.get(key);
+      if(!inflight){
+        inflight=(async()=>{
+          const markets=await this.getMarkets();
+          const market=markets.find(x=>String(x.symbol).toUpperCase()===key);
+          const pipSize=Number(market?.pipSize)||null;
+          const value={
+            symbol:market?.symbol||s,
+            point:pipSize||0.00001,
+            tickSize:pipSize||0.00001,
+            tickValue:1,
+            minVolume:1,
+            maxVolume:100000,
+            volumeStep:0.01,
+            stopsLevel:0,
+            pipSize,
+            contractModel:"OPTIONS"
+          };
+          this.symbolSpecificationCache.set(key,{value,expiresAt:Date.now()+SYMBOL_SPECIFICATION_CACHE_MS});
+          return value;
+        })().finally(()=>{
+          this.symbolSpecificationInflight.delete(key);
+        });
+        this.symbolSpecificationInflight.set(key,inflight);
+      }
+      base=await inflight;
+    }
+
+    // Contract catalogs are only requested by callers that explicitly need to
+    // validate an entry. Normal scans need point/volume metadata, not contracts_for.
+    if(includeContracts)return {...base,availableContracts:await this.getContractsFor(s)};
+    return {...base};
   }
 
   async getHistoricalCandles(symbol,timeframe="1m",limit=100){
