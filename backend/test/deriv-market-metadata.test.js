@@ -186,3 +186,78 @@ test("portfolio polling recovers after its retry cooldown and clears the backoff
   assert.equal(requests, 2);
   assert.deepEqual(client.portfolioRetry, { attempts: 0, retryAt: 0, reason: "" });
 });
+
+
+test("24-hour reconciliation and 7-day risk history share one profit_table request", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+  const end = new Date();
+  const sevenDaysAgo = new Date(end.getTime() - 7 * 86400000);
+  const oneDayAgo = new Date(end.getTime() - 86400000);
+
+  client.request = async payload => {
+    requests += 1;
+    assert.equal(payload.profit_table, 1);
+    assert.equal(payload.sort, "DESC");
+    assert.ok(payload.date_from <= Math.floor(sevenDaysAgo.getTime() / 1000));
+    await new Promise(resolve => setTimeout(resolve, 10));
+    return { profit_table: { transactions: [{ contract_id: 98765, buy_price: 2, payout: 3 }] } };
+  };
+
+  const [riskHistory, reconciliationHistory] = await Promise.all([
+    client.getTrades({ startTime: sevenDaysAgo, endTime: end }),
+    client.getTrades({ startTime: oneDayAgo, endTime: end })
+  ]);
+
+  assert.equal(riskHistory.data.deals.length, 1);
+  assert.equal(reconciliationHistory.data.deals.length, 1);
+  assert.equal(riskHistory.data.deals[0].profit, 1);
+  assert.equal(requests, 1);
+
+  await client.getTrades({ startTime: oneDayAgo, endTime: end });
+  assert.equal(requests, 1);
+});
+
+test("profit_table rate limits activate a shared fail-closed history cooldown", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+  client.request = async () => {
+    requests += 1;
+    throw new Error("You have reached the rate limit for profit_table.");
+  };
+
+  await assert.rejects(
+    client.getTrades({ startTime: new Date(Date.now() - 7 * 86400000), endTime: new Date() }),
+    /rate limit for profit_table/i
+  );
+  await assert.rejects(
+    client.getTrades({ startTime: new Date(Date.now() - 86400000), endTime: new Date() }),
+    /DERIV_TRADE_HISTORY_COOLDOWN/
+  );
+
+  assert.equal(requests, 1);
+  assert.equal(client.tradesRetry.attempts, 1);
+  assert.ok(client.tradesRetry.retryAt > Date.now());
+  assert.equal(client.tradesRequestCache, null);
+});
+
+test("profit_table history polling recovers after cooldown and clears its backoff", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+  client.request = async () => {
+    requests += 1;
+    if (requests === 1) throw new Error("You have reached the rate limit for profit_table.");
+    return { profit_table: { transactions: [] } };
+  };
+
+  await assert.rejects(
+    client.getTrades({ startTime: new Date(Date.now() - 7 * 86400000), endTime: new Date() }),
+    /rate limit for profit_table/i
+  );
+  client.tradesRetry.retryAt = Date.now() - 1;
+
+  const result = await client.getTrades({ startTime: new Date(Date.now() - 7 * 86400000), endTime: new Date() });
+  assert.deepEqual(result.data.deals, []);
+  assert.equal(requests, 2);
+  assert.deepEqual(client.tradesRetry, { attempts: 0, retryAt: 0, reason: "" });
+});
