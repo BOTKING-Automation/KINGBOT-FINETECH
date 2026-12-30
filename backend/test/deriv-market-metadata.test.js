@@ -97,3 +97,92 @@ test("contract catalogs are fetched only when explicitly requested with a specif
   assert.equal(contractRequests, 1);
   assert.equal(withContracts.availableContracts.available[0].contract_type, "MULTUP");
 });
+
+test("full and lightweight position reads share one successful portfolio request", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+  const contracts = [{
+    contract_id: 12345,
+    underlying_symbol: "frxXAUUSD",
+    contract_type: "MULTUP",
+    buy_price: 1,
+    entry_spot: 2000
+  }];
+
+  client.request = async payload => {
+    requests += 1;
+    assert.deepEqual(payload, { portfolio: 1 });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    return { portfolio: { contracts } };
+  };
+  client.enrichContract = async contract => client.mapContract(contract);
+
+  const [snapshot, live] = await Promise.all([
+    client.getPortfolioSnapshot(),
+    client.getLivePositions()
+  ]);
+
+  assert.equal(snapshot.length, 1);
+  assert.equal(live.length, 1);
+  assert.equal(snapshot[0].id, 12345);
+  assert.equal(live[0].id, 12345);
+  assert.equal(requests, 1);
+
+  await client.getPortfolioSnapshot();
+  await client.getLivePositions();
+  assert.equal(requests, 1);
+});
+
+test("portfolio rate-limit failures share a fail-closed cooldown across position methods", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+
+  client.request = async () => {
+    requests += 1;
+    throw new Error("You have reached the rate limit for portfolio.");
+  };
+
+  await assert.rejects(
+    client.getPositions(),
+    /rate limit for portfolio/i
+  );
+
+  await assert.rejects(
+    client.getLivePositions(),
+    /DERIV_PORTFOLIO_COOLDOWN/
+  );
+
+  // An explicit force refresh must not bypass a broker rate-limit cooldown.
+  await assert.rejects(
+    client.getLivePositions({ force: true }),
+    /DERIV_PORTFOLIO_COOLDOWN/
+  );
+
+  assert.equal(requests, 1);
+  assert.equal(client.portfolioRetry.attempts, 1);
+  assert.ok(client.portfolioRetry.retryAt > Date.now());
+  assert.equal(client.portfolioRequestCache, null);
+});
+
+test("portfolio polling recovers after its retry cooldown and clears the backoff", async () => {
+  const client = new DerivTraderClient();
+  let requests = 0;
+
+  client.request = async () => {
+    requests += 1;
+    if (requests === 1) {
+      throw new Error("You have reached the rate limit for portfolio.");
+    }
+    return { portfolio: { contracts: [] } };
+  };
+
+  await assert.rejects(client.getPositions(), /rate limit for portfolio/i);
+  assert.equal(requests, 1);
+
+  client.portfolioRetry.retryAt = Date.now() - 1;
+
+  const positions = await client.getLivePositions();
+  assert.deepEqual(positions, []);
+  assert.equal(requests, 2);
+  assert.deepEqual(client.portfolioRetry, { attempts: 0, retryAt: 0, reason: "" });
+});
