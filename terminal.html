@@ -1494,7 +1494,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
 
   const $=(id)=>document.getElementById(id);
   const esc=(v)=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
-  const state={selection:null,engine:null,runtimeBots:[],account:null,quote:null,risk:null,history:[],historyRangeDays:7,historyLastAt:0,cycle:0,lastSyncAt:null,marketSymbol:null,tickSeries:[],live:{running:false,reader:null,abort:null,reconnectTimer:null,reconnectDelayMs:1000,lastSnapshotAt:0,lastQuoteAt:0,lastQuoteServerAt:null,lastQuoteCount:0,lastSnapshotLatencyMs:null,events:0}};
+  const state={selection:null,engine:null,runtimeBots:[],account:null,quote:null,brokerQuote:null,risk:null,history:[],historyRangeDays:7,historyLastAt:0,cycle:0,lastSyncAt:null,marketSymbol:null,tickSeries:[],live:{running:false,reader:null,abort:null,reconnectTimer:null,reconnectDelayMs:1000,lastSnapshotAt:0,lastQuoteAt:0,lastQuoteServerAt:null,lastQuoteCount:0,lastSnapshotLatencyMs:null,events:0}};
   const tradingViewSymbols={
     XAUUSD:"OANDA:XAUUSD",XAGUSD:"OANDA:XAGUSD",EURUSD:"OANDA:EURUSD",GBPUSD:"OANDA:GBPUSD",USDJPY:"OANDA:USDJPY",
     BTCUSDT:"BINANCE:BTCUSDT",ETHUSDT:"BINANCE:ETHUSDT",SOLUSDT:"BINANCE:SOLUSDT",BNBUSDT:"BINANCE:BNBUSDT",
@@ -1544,14 +1544,19 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     return tradingViewScriptPromise;
   }
 
-  function hasFreshBrokerQuote(){
-    const receivedAt=Number(state.live.lastQuoteAt);
-    const quote=state.quote?.data;
-    if(!Number.isFinite(receivedAt)||receivedAt<=0||!quote)return false;
-    const sourceAge=Number(quote.ageMs);
-    const age=Date.now()-receivedAt+(Number.isFinite(sourceAge)?Math.max(0,sourceAge):0);
+  function hasFreshMarketQuote(){
+    const receivedAt=Number(state.live.lastQuoteAt),quote=state.quote?.data;
+    if(!Number.isFinite(receivedAt)||receivedAt<=0||!quote||quote.quoteRole!=="MARKET_REFERENCE")return false;
+    const sourceAge=Number(quote.ageMs),age=Date.now()-receivedAt+(Number.isFinite(sourceAge)?Math.max(0,sourceAge):Infinity);
     const hasPrice=[quote.price,quote.bid,quote.ask].some(value=>value!==null&&value!==undefined&&value!==""&&Number.isFinite(Number(value)));
-    return age<=10000&&hasPrice;
+    return age<=5000&&hasPrice;
+  }
+
+  function hasFreshBrokerQuote(){
+    const quote=state.brokerQuote?.data,receivedAt=Number(state.brokerQuote?.receivedAt);
+    if(!quote||quote.quoteRole!=="BROKER_SNAPSHOT"||!Number.isFinite(receivedAt))return false;
+    const hasPrice=[quote.price,quote.bid,quote.ask].some(value=>value!==null&&value!==undefined&&value!==""&&Number.isFinite(Number(value)));
+    return Date.now()-receivedAt<=10000&&hasPrice;
   }
 
   function drawStandbyFrame(timestamp=0,staticFrame=false){
@@ -1667,7 +1672,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     const marketKey=String(rawSymbol||"").trim().toUpperCase();
     const marketChanged=marketKey!==currentChartMarketKey;
     if(marketChanged)currentChartMarketKey=marketKey;
-    if(!hasFreshBrokerQuote()){showChartStandby();return}
+    if(!hasFreshMarketQuote()){showChartStandby();return}
     if(!marketChanged&&["loading","live","broker","unsupported","error"].includes(chartPresentation))return;
     const generation=++chartLoadGeneration;
     stopStandbyAnimation();
@@ -1942,7 +1947,8 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
   function renderItHeartbeat(){
     const live=state.live;
     const now=Date.now();
-    const quoteAge=live.lastQuoteAt?Math.max(0,now-live.lastQuoteAt):null;
+    const sourceQuoteAge=Number(state.quote?.data?.ageMs);
+    const quoteAge=live.lastQuoteAt?Math.max(0,now-live.lastQuoteAt)+(Number.isFinite(sourceQuoteAge)?Math.max(0,sourceQuoteAge):0):null;
     const snapshotAge=live.lastSnapshotAt?Math.max(0,now-live.lastSnapshotAt):null;
     const quoteClass=quoteAge===null?"warn":quoteAge<=750?"good":quoteAge<=2500?"warn":"bad";
     const snapshotClass=snapshotAge===null?"warn":snapshotAge<=1600?"good":snapshotAge<=3500?"warn":"bad";
@@ -1956,11 +1962,11 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     itBar("itQuoteBar",quoteAge);
     itBar("itAccountBar",snapshotAge);
     itBar("itPositionBar",snapshotAge);
-    const connected=Boolean(live.running);
-    itSet("itStream",connected?"ONLINE":"OFFLINE",connected?"good":"bad");
-    $("itStreamSub").textContent=connected?"authenticated event stream":"waiting for reconnect";
+    const connected=Boolean(live.running),marketFresh=hasFreshMarketQuote();
+    itSet("itStream",connected?(marketFresh?"LIVE":"WAITING"):"OFFLINE",connected?(marketFresh?"good":"warn"):"bad");
+    $("itStreamSub").textContent=connected?(marketFresh?"timestamped market-reference ticks":"transport open · waiting for fresh tick"):"waiting for reconnect";
     $("itSocketState").textContent=connected?"CONNECTED":"DISCONNECTED";
-    $("itBusState").textContent=connected?"LIVE BUS":"RECONNECTING";
+    $("itBusState").textContent=connected?(marketFresh?"MARKET TICKS":"WAITING FOR TICKS"):"RECONNECTING";
     $("itDiagState").textContent=connected?"MONITORING":"DEGRADED";
     $("itBeat").textContent="ONLINE";
     $("itBeatSub").textContent="browser event loop healthy";
@@ -2060,12 +2066,35 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     const price=Number(q?.price);if(!Number.isFinite(price))return;
     state.tickSeries.push({time:Date.now(),price});
     if(state.tickSeries.length>240)state.tickSeries.splice(0,state.tickSeries.length-240);
-    $("chartSymbol").textContent=q?.symbol||state.marketSymbol||"—";$("chartPrice").textContent=fmtNumber(price,price>=100?2:5);$("chartTickCount").textContent=state.tickSeries.length+" TICKS";if(chartPresentation==="broker")$("chartBadge").textContent="LIVE BROKER TICKS";$("chartLatency").textContent=(Number(q?.ageMs)||0)+"ms";
+    $("chartSymbol").textContent=q?.symbol||state.marketSymbol||"—";$("chartPrice").textContent=fmtNumber(price,price>=100?2:5);$("chartTickCount").textContent=state.tickSeries.length+" TICKS";if(chartPresentation==="broker")$("chartBadge").textContent="LIVE MARKET REFERENCE TICKS";$("chartLatency").textContent=(Number(q?.ageMs)||0)+"ms";
     if(["broker","loading","unsupported","error"].includes(chartPresentation))drawTickChart();
+  }
+
+  function renderBrokerSnapshotQuote(q){
+    const d=q||{};
+    if(d.price==null&&d.bid==null&&d.ask==null)return;
+    const normalized={...d,quoteRole:"BROKER_SNAPSHOT",quoteMode:"BROKER_POLL"};
+    state.brokerQuote={data:normalized,receivedAt:Date.now()};
+    if(hasFreshMarketQuote())return;
+    const bid=Number(normalized.bid),ask=Number(normalized.ask),price=Number(normalized.price);
+    const mid=Number.isFinite(price)&&price>0?price:(Number.isFinite(bid)&&Number.isFinite(ask)&&ask>=bid?(bid+ask)/2:Number.isFinite(bid)?bid:Number.isFinite(ask)?ask:NaN);
+    const spread=Number.isFinite(bid)&&Number.isFinite(ask)?ask-bid:NaN;
+    const symbol=normalized.symbol||state.marketSymbol||"—",dec=Number.isFinite(mid)?(mid>=100?2:5):2;
+    $("marketSymbol").textContent=symbol;$("marketPrice").textContent=Number.isFinite(mid)?fmtNumber(mid,dec):"—";
+    $("bid").textContent=Number.isFinite(bid)?fmtNumber(bid,dec):"—";$("ask").textContent=Number.isFinite(ask)?fmtNumber(ask,dec):"—";
+    $("spread").textContent=Number.isFinite(spread)?fmtNumber(spread,dec):"—";$("quoteTime").textContent=normalized.time?fmtTime(normalized.time):"BROKER SNAPSHOT RECEIVED";
+    $("marketBroker").textContent=String(normalized.source||state.account?.broker||"CONNECTED BROKER").toUpperCase()+" · POLLED SNAPSHOT";
+    $("marketBadge").textContent="BROKER SNAPSHOT";$("marketBadge").className="panel-badge";
+    $("syncMarketState").textContent="SNAPSHOT";$("syncMarketState").className="sync-state syncing";
+    $("syncMarketMain").textContent=symbol+" · "+(Number.isFinite(mid)?fmtNumber(mid,dec):"—");$("syncMarketTime").textContent=fmtTime(new Date().toISOString());
   }
 
   function renderLiveQuote(q){
     const d=q||{};
+    if(d.quoteRole!=="MARKET_REFERENCE")return;
+    const sourceTime=Date.parse(d.time||d.sourceTimestamp||"");
+    const sourceAge=Number(d.ageMs);
+    if(!Number.isFinite(sourceTime)||!Number.isFinite(sourceAge)||sourceAge>5000)return;
     const bid=Number(d.bid);
     const ask=Number(d.ask);
     const price=Number(d.price);
@@ -2083,8 +2112,8 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     $("ask").textContent=Number.isFinite(ask)?fmtNumber(ask,dec):Number.isFinite(mid)?fmtNumber(mid,dec):"—";
     $("spread").textContent=Number.isFinite(spread)?fmtNumber(spread,dec):"—";
     $("quoteTime").textContent=d.time?fmtTime(d.time):"—";
-    $("marketBroker").textContent=(d.source||state.account?.broker||"BROKER").toString().toUpperCase()+" LIVE STREAM";
-    $("marketBadge").textContent="LIVE TICK";
+    $("marketBroker").textContent=(d.source||"MARKET DATA PROVIDER").toString().toUpperCase()+" · MARKET REFERENCE";
+    $("marketBadge").textContent="LIVE MARKET TICK";
     $("marketBadge").className="panel-badge";
     $("syncMarketState").textContent="LIVE";
     $("syncMarketState").className="sync-state live";
@@ -2224,6 +2253,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
       const nextMarket = requestedMarket || state.engine?.symbol || null;
       if(nextMarket!==state.marketSymbol){
         state.quote=null;
+        state.brokerQuote=null;
         state.live.lastQuoteAt=0;
         state.tickSeries=[];
       }
@@ -2288,7 +2318,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
       }
       if(Array.isArray(payload?.positions))renderPositions(payload.positions);
       if(Array.isArray(payload?.orders))renderOrders(payload.orders);
-      if(payload?.quote)renderLiveQuote(payload.quote);
+      if(payload?.brokerQuote||payload?.quote)renderBrokerSnapshotQuote(payload.brokerQuote||payload.quote);
       state.live.lastSnapshotAt=Date.now();state.live.lastSnapshotLatencyMs=Number(payload?.latencyMs);state.live.events++;$("itTapeEvent").textContent="SNAPSHOT #"+state.live.events;itPush("SNAPSHOT",(Array.isArray(payload?.positions)?payload.positions.length:0)+" positions · broker "+(payload?.latencyMs??"—")+"ms");
       $("syncAccountState").textContent="LIVE";
       $("syncAccountState").className="sync-state live";
@@ -2300,10 +2330,15 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
     }
     if(eventName==="status"){
       const status=String(payload?.state||"").toUpperCase();
-      if(status==="CONNECTED"){
-        $("topStatus").textContent="LIVE STREAM";
-        $("itSocketState").textContent="CONNECTED";$("itStream").textContent="ONLINE";$("itStream").className="v good";$("itStreamSub").textContent="authenticated event stream";itPush("STREAM","Connected to authenticated terminal channel");
-        setSync("backend","LIVE","REALTIME STREAM",payload?.generatedAt||new Date().toISOString());
+      if(status==="SUBSCRIBED"){
+        $("topStatus").textContent="WAITING FOR MARKET TICK";$("itSocketState").textContent="CONNECTED";$("itStream").textContent="WAITING";$("itStream").className="v warn";$("itStreamSub").textContent=String(payload?.provider||"market feed")+" · awaiting source tick";
+        itPush("STREAM","Subscription opened; transport is not labelled live until a timestamped tick arrives");setSync("market","SYNCING","WAITING FOR TIMESTAMPED MARKET TICK",payload?.generatedAt||new Date().toISOString());
+      }else if(status==="LIVE"){
+        $("topStatus").textContent="LIVE MARKET FEED";$("itSocketState").textContent="CONNECTED";$("itStream").textContent="LIVE";$("itStream").className="v good";$("itStreamSub").textContent=String(payload?.source||payload?.provider||"market feed");
+        itPush("STREAM","Fresh market-reference ticks received");setSync("market","LIVE","MARKET REFERENCE · "+String(payload?.provider||"").toUpperCase(),payload?.generatedAt||new Date().toISOString());
+      }else if(status==="DEGRADED"||status==="STALE"){
+        $("topStatus").textContent="MARKET FEED DEGRADED";$("itStream").textContent="DEGRADED";$("itStream").className="v warn";$("itStreamSub").textContent=String(payload?.reason||"No fresh market tick");
+        setSync("market","ERROR","NO FRESH MARKET STREAM",payload?.generatedAt||new Date().toISOString());
       }else if(status==="ERROR"){
         $("topStatus").textContent="STREAM ERROR";
         addActivity("Realtime stream: "+String(payload?.reason||"unknown"));itPush("ERROR",String(payload?.reason||"unknown"));
@@ -2353,8 +2388,8 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
       if(!response.body)throw new Error("LIVE_STREAM_BODY_UNAVAILABLE");
       state.live.running=true;
       state.live.reconnectDelayMs=1000;
-      $("topStatus").textContent="LIVE STREAM";
-      $("itStream").textContent="ONLINE";$("itStream").className="v good";$("itStreamSub").textContent="authenticated event stream";$("itSocketState").textContent="CONNECTED";$("itBusState").textContent="LIVE BUS";itPush("STREAM","Realtime terminal stream connected · "+state.marketSymbol);
+      $("topStatus").textContent="WAITING FOR MARKET TICK";
+      $("itStream").textContent="WAITING";$("itStream").className="v warn";$("itStreamSub").textContent="authenticated transport open · awaiting timestamped price tick";$("itSocketState").textContent="CONNECTED";$("itBusState").textContent="STREAM OPEN";itPush("STREAM","Terminal transport connected · waiting for actual market ticks · "+state.marketSymbol);
       addActivity("Realtime terminal stream connected · "+state.marketSymbol);
 
       const reader=response.body.getReader();
@@ -2407,7 +2442,7 @@ body.kb-terminal-page #account-overview>.grid-4 .metric-value{min-width:0!import
       if(x.account)renderAccount(x.account);
       renderPositions(Array.isArray(x.positions)?x.positions:[]);
       renderOrders(Array.isArray(x.orders)?x.orders:[]);
-      if(x.quote)renderLiveQuote(x.quote);
+      if(x.brokerQuote||x.quote)renderBrokerSnapshotQuote(x.brokerQuote||x.quote);
       state.risk={bots:x.risk?[x.risk]:[],executionControl:x.executionControl||null};
       renderEngine(state.engine,state.selection);
       setSync("backend","LIVE",String(x.provider||x.account?.broker||"BROKER").toUpperCase()+" · "+String(x.account?.accountType||"ACCOUNT").toUpperCase(),x.generatedAt);

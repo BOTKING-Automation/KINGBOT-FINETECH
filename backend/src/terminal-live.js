@@ -3,8 +3,10 @@
  * Deriv prices are forwarded directly from the shared native WebSocket tick feed.
  */
 import { getDerivMarketFeed } from "./deriv-market-feed.js";
+import { normalizeMarketReferenceTick } from "./market-quote-contract.js";
+import { recordMarketFeedTick } from "./market-feed-telemetry.js";
 
-export function registerTerminalLive(app, { requireUser, pool, broker, firstFinite }) {
+export function registerTerminalLive(app, { requireUser, pool, broker, firstFinite, twelveData = null, derivFeed = getDerivMarketFeed() }) {
   app.get("/api/terminal/live", async (req, res) => {
     const user = await requireUser(pool, req, res);
     if (!user) return;
@@ -36,31 +38,64 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
     const symbol = String(req.query?.symbol || "").trim();
     const streamStartedAt = Date.now();
     let sending = false;
-    let directQuoteActive = false;
     let quoteSubscriptionAttempted = false;
     let unsubscribeQuote = null;
+    let marketReferenceLiveAnnounced = false;
+    let lastDerivTickAt = 0;
 
     const writeQuote = tick => {
       if (closed) return;
-      const price = Number(tick?.price);
-      if (!Number.isFinite(price) || price <= 0) return;
-      const receivedAt = Number(tick?.receivedAt) || Date.now();
-      const epoch = Number(tick?.epoch);
-      writeSse("quote", {
-        quote: {
-          symbol: symbol || tick?.symbol || null,
-          brokerSymbol: tick?.brokerSymbol || tick?.symbol || null,
-          bid: firstFinite(tick?.bid, price),
-          ask: firstFinite(tick?.ask, price),
-          price,
-          time: tick?.time || (Number.isFinite(epoch) && epoch > 0 ? new Date(epoch * 1000).toISOString() : new Date(receivedAt).toISOString()),
-          epoch: Number.isFinite(epoch) ? epoch : null,
-          ageMs: Math.max(0, Date.now() - receivedAt),
-          source: "DERIV NATIVE WEBSOCKET",
-          provider: "deriv",
-          serverReceivedAt: new Date().toISOString()
+      const provider = String(tick?.provider || "deriv").toLowerCase();
+      if (provider === "deriv") lastDerivTickAt = Date.now();
+      if (provider === "twelve-data" && lastDerivTickAt > 0 && Date.now() - lastDerivTickAt <= 5000) return;
+      const normalized = normalizeMarketReferenceTick(tick, { symbol, maxAgeMs: 5000 });
+      if (!normalized.ok) return;
+      const quote = normalized.quote;
+      recordMarketFeedTick(quote);
+      writeSse("quote", { quote });
+      if (!marketReferenceLiveAnnounced) {
+        marketReferenceLiveAnnounced = true;
+        writeSse("status", { state: "LIVE", provider: quote.provider, source: quote.source, symbol, generatedAt: quote.serverReceivedAt });
+      }
+    };
+
+    const startMarketReferenceSubscription = async () => {
+      if (!symbol || quoteSubscriptionAttempted || closed) return;
+      quoteSubscriptionAttempted = true;
+      const unsubscribers = [];
+      const providers = [];
+      const key = String(symbol).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const subscribed = new Set(twelveData?.status?.().subscribedSymbols || []);
+      const twelveDataSupported = [...subscribed].some(value => String(value).toUpperCase().replace(/[^A-Z0-9]/g, "") === key);
+      if (twelveDataSupported && typeof twelveData?.onQuote === "function") {
+        unsubscribers.push(twelveData.onQuote(tick => {
+          const tickKey = String(tick?.symbol || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (tickKey === key) writeQuote({ ...tick, provider: "twelve-data" });
+        }));
+        providers.push("twelve-data-websocket");
+      }
+
+      let derivError = null;
+      try {
+        const stopDeriv = await derivFeed.onTick(symbol, tick => writeQuote({ ...tick, provider: "deriv" }));
+        if (typeof stopDeriv === "function") unsubscribers.push(stopDeriv);
+        providers.push("deriv-public-websocket");
+      } catch (feedError) { derivError = feedError; }
+
+      unsubscribeQuote = () => {
+        for (const stop of unsubscribers) {
+          try { stop(); } catch {}
         }
-      });
+      };
+      if (providers.length) {
+        if (!marketReferenceLiveAnnounced) {
+          writeSse("status", { state: "SUBSCRIBED", provider: providers.join(" + "), symbol, quoteRole: "MARKET_REFERENCE", executionAuthorized: false, generatedAt: new Date().toISOString() });
+        }
+        return;
+      }
+
+      quoteSubscriptionAttempted = false;
+      writeSse("status", { state: "DEGRADED", provider: "market-reference", symbol, reason: String(derivError?.message || "NO_STREAM_PROVIDER_FOR_SYMBOL").slice(0, 180) });
     };
 
     const send = async () => {
@@ -72,42 +107,10 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
           writeSse("error", { ok: false, error: "BROKER_NOT_CONNECTED" });
           return;
         }
-        const isDeriv = String(mapping.provider || "").toLowerCase() === "deriv";
-        if (isDeriv && symbol && !quoteSubscriptionAttempted) {
-          quoteSubscriptionAttempted = true;
-          try {
-            const feed = getDerivMarketFeed();
-            unsubscribeQuote = await feed.onTick(symbol, writeQuote);
-            directQuoteActive = true;
-            writeSse("status", {
-              state: "CONNECTED",
-              provider: "deriv-native-websocket",
-              symbol,
-              generatedAt: new Date().toISOString()
-            });
-            try {
-              const initialQuote = await feed.getQuote(symbol, { maxAgeMs: 5000, timeoutMs: 5000 });
-              if (initialQuote) writeQuote(initialQuote);
-            } catch (quoteError) {
-              writeSse("status", {
-                state: "CONNECTED",
-                provider: "deriv-native-websocket",
-                symbol,
-                reason: "WAITING_FOR_NEXT_TICK",
-                detail: String(quoteError?.message || "INITIAL_TICK_NOT_YET_AVAILABLE").slice(0, 140)
-              });
-            }
-          } catch (feedError) {
-            quoteSubscriptionAttempted = false;
-            directQuoteActive = false;
-            writeSse("status", {
-              state: "DEGRADED",
-              provider: "deriv-native-websocket",
-              symbol,
-              reason: String(feedError?.message || "DERIV_TICK_STREAM_UNAVAILABLE").slice(0, 180)
-            });
-          }
-        }
+        if (symbol && !quoteSubscriptionAttempted) startMarketReferenceSubscription().catch(error => {
+          quoteSubscriptionAttempted = false;
+          writeSse("status", { state: "DEGRADED", provider: "market-reference", symbol, reason: String(error?.message || "MARKET_STREAM_SUBSCRIPTION_FAILED").slice(0, 180) });
+        });
 
         let entry;
         try {
@@ -125,7 +128,7 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
           entry?.api?.getAccount ? entry.api.getAccount() : Promise.resolve({ data: entry?.accountInfo || {} }),
           entry?.api?.getPositions ? entry.api.getPositions() : Promise.resolve({ data: [] }),
           entry?.api?.getOrders ? entry.api.getOrders() : Promise.resolve({ data: [] }),
-          symbol && entry?.api?.getQuote && !directQuoteActive ? entry.api.getQuote(symbol) : Promise.resolve(null),
+          symbol && entry?.api?.getQuote ? entry.api.getQuote(symbol) : Promise.resolve(null),
         ]);
 
         if (accountResult.status !== "fulfilled") {
@@ -186,18 +189,22 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
         const balance = firstFinite(raw.balance);
         const equity = firstFinite(raw.equity);
 
-        let quote = null;
+        let brokerQuote = null;
         if (quoteResult.status === "fulfilled" && quoteResult.value) {
           const q = quoteResult.value?.data || quoteResult.value;
-          if (q) {
-            quote = {
-              symbol: q.symbol || symbol || null,
-              bid: q.bid ?? q.buy ?? null,
-              ask: q.ask ?? q.sell ?? null,
-              price: q.price ?? null,
-              time: q.time || q.timestamp || null,
-            };
-          }
+          if (q) brokerQuote = {
+            symbol: q.symbol || symbol || null,
+            bid: q.bid ?? q.buy ?? null,
+            ask: q.ask ?? q.sell ?? null,
+            price: q.price ?? q.close ?? null,
+            time: q.time || q.timestamp || null,
+            receivedAt: new Date().toISOString(),
+            source: String(mapping.provider || "connected-broker").toUpperCase() + " BROKER QUOTE SNAPSHOT",
+            quoteRole: "BROKER_SNAPSHOT",
+            quoteMode: "BROKER_POLL",
+            executionAuthorized: false,
+            executionAuthority: "NONE"
+          };
         }
 
         writeSse("snapshot", {
@@ -216,7 +223,8 @@ export function registerTerminalLive(app, { requireUser, pool, broker, firstFini
             accountStatus: raw.account_status || raw.status ? String(raw.account_status || raw.status).toUpperCase() : null,
           },
           positions,
-          quote,
+          quote: brokerQuote,
+          brokerQuote,
           at: new Date().toISOString(),
           generatedAt: new Date().toISOString(),
           latencyMs: Math.max(0, Date.now() - streamStartedAt),
