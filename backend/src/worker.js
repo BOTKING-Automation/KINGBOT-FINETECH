@@ -283,6 +283,7 @@ const workerPositionInflight=new Map();
 const workerCandleCache=new Map();
 const workerTradeHistoryCache=new Map();
 const workerLossCache=new Map();
+const WORKER_TRADE_HISTORY_CACHE_MS=10000;
 const ACCOUNT_CACHE_MS=2500;
 const POSITION_CACHE_MS=5000;
 const LOSS_CACHE_MS=5000;
@@ -319,9 +320,10 @@ async function getWorkerTradeHistory(userId){
   const now=Date.now();
   const cached=workerTradeHistoryCache.get(key);
   if(cached?.retryAt>now)throw new Error(cached.error||"DERIV_TRADE_HISTORY_COOLDOWN");
-  if(cached?.data&&now-cached.at<30000)return cached.data;
+  if(cached?.data&&now-cached.at<WORKER_TRADE_HISTORY_CACHE_MS)return cached.data;
   try{
     const data=await broker.getTrades({userId,startTime:new Date(now-7*86400000),endTime:new Date(now)});
+    if(!Array.isArray(data?.data?.deals))throw new Error("DERIV_TRADE_HISTORY_RESPONSE_INVALID");
     workerTradeHistoryCache.set(key,{at:Date.now(),data,retryAt:0,error:null});
     return data;
   }catch(error){
