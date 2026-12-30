@@ -11,6 +11,9 @@ const SYMBOL_SPECIFICATION_CACHE_MS = 60_000;
 const PORTFOLIO_CACHE_MS = 5_000;
 const PORTFOLIO_RETRY_BASE_MS = 10_000;
 const PORTFOLIO_RETRY_MAX_MS = 60_000;
+const TRADE_HISTORY_CACHE_MS = 30_000;
+const TRADE_HISTORY_RETRY_BASE_MS = 15_000;
+const TRADE_HISTORY_RETRY_MAX_MS = 120_000;
 
 function finite(value){
   const n = Number(value);
@@ -52,6 +55,9 @@ export class DerivTraderClient {
     this.fastPortfolioCacheAt=0;
     this.fastPortfolioInflight=null;
     this.tradesCache=new Map();
+    this.tradesRequestCache=null;
+    this.tradesRequestInflight=null;
+    this.tradesRetry={attempts:0,retryAt:0,reason:""};
     this.accountBalance=null;
     this.accountBalanceAt=0;
     this.balanceSubscriptionId=null;
@@ -560,36 +566,84 @@ export class DerivTraderClient {
   }
 
   async getTrades({startTime,endTime}={}){
-    const cacheKey=String(startTime||"")+"|"+String(endTime||"");
-    const cached=this.tradesCache.get(cacheKey);
-    if(cached&&Date.now()-cached.at<30000)return cached.value;
-    const body={profit_table:1,limit:500,sort:"DESC"};
-    if(startTime)body.date_from=Math.floor(new Date(startTime).getTime()/1000);
-    if(endTime)body.date_to=Math.floor(new Date(endTime).getTime()/1000);
-    const response=await this.request(body);
-    const transactions=Array.isArray(response?.profit_table?.transactions)?response.profit_table.transactions:[];
-    const deals=transactions.map(item=>{
-      const buy=finite(item?.buy_price);
-      const payout=finite(item?.payout);
-      const sell=finite(item?.sell_price);
-      const profit=buy!==null && payout!==null
-        ? payout-buy
-        : (buy!==null && sell!==null ? sell-buy : null);
-      return {
-        ...item,
-        profit,
-        realizedPnl:profit
+    const now=Date.now();
+    const requestedStart=startTime?new Date(startTime).getTime():now-7*86400000;
+    const requestedEnd=endTime?new Date(endTime).getTime():now;
+    if(!Number.isFinite(requestedStart)||!Number.isFinite(requestedEnd)||requestedEnd<requestedStart){
+      throw new Error("DERIV_TRADE_HISTORY_RANGE_INVALID");
+    }
+
+    // Worker risk checks ask for 7-day loss history while reconciliation asks
+    // for 24-hour history. One shared 7-day superset satisfies both consumers
+    // without issuing two separate profit_table requests.
+    const rangeStart=Math.min(requestedStart,now-7*86400000);
+    const rangeEnd=Math.max(requestedEnd,now);
+    const covers=record=>Boolean(record&&record.rangeStart<=requestedStart&&record.rangeEnd+TRADE_HISTORY_CACHE_MS>=requestedEnd);
+    const cached=this.tradesRequestCache;
+    if(covers(cached)&&now-cached.at<TRADE_HISTORY_CACHE_MS)return cached.value;
+
+    const inflight=this.tradesRequestInflight;
+    if(inflight){
+      const value=await inflight.promise;
+      if(covers(inflight))return value;
+      return await this.getTrades({startTime,endTime});
+    }
+
+    const retry=this.tradesRetry||{attempts:0,retryAt:0,reason:""};
+    if(retry.retryAt>now){
+      const remaining=Math.max(1,Math.ceil((retry.retryAt-now)/1000));
+      throw new Error("DERIV_TRADE_HISTORY_COOLDOWN:"+remaining+"s:"+retry.reason);
+    }
+
+    const request=(async()=>{
+      const response=await this.request({
+        profit_table:1,
+        limit:500,
+        sort:"DESC",
+        date_from:Math.floor(rangeStart/1000),
+        date_to:Math.floor(rangeEnd/1000)
+      });
+      const transactions=Array.isArray(response?.profit_table?.transactions)?response.profit_table.transactions:[];
+      const deals=transactions.map(item=>{
+        const buy=finite(item?.buy_price);
+        const payout=finite(item?.payout);
+        const sell=finite(item?.sell_price);
+        const profit=buy!==null && payout!==null
+          ? payout-buy
+          : (buy!==null && sell!==null ? sell-buy : null);
+        return {
+          ...item,
+          profit,
+          realizedPnl:profit
+        };
+      });
+      const value={
+        connected:true,
+        data:{
+          orders:[],
+          deals
+        }
       };
-    });
-    const value={
-      connected:true,
-      data:{
-        orders:[],
-        deals
+      this.tradesRequestCache={at:Date.now(),rangeStart,rangeEnd,value};
+      this.tradesRetry={attempts:0,retryAt:0,reason:""};
+      return value;
+    })();
+    const entry={rangeStart,rangeEnd,promise:request};
+    this.tradesRequestInflight=entry;
+    try{
+      return await request;
+    }catch(error){
+      const message=String(error?.message||"DERIV_TRADE_HISTORY_REQUEST_FAILED").slice(0,180);
+      const transient=/rate.?limit|too many requests|429|profit_table|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
+      if(transient){
+        const attempts=Math.min(8,Number(this.tradesRetry?.attempts||0)+1);
+        const delayMs=Math.min(TRADE_HISTORY_RETRY_MAX_MS,TRADE_HISTORY_RETRY_BASE_MS*(2**Math.min(attempts-1,3)));
+        this.tradesRetry={attempts,retryAt:Date.now()+delayMs,reason:message};
       }
-    };
-    this.tradesCache.set(cacheKey,{at:Date.now(),value});
-    return value;
+      throw error;
+    }finally{
+      if(this.tradesRequestInflight===entry)this.tradesRequestInflight=null;
+    }
   }
 
   async getQuote(symbol){
