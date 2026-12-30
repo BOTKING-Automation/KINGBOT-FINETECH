@@ -238,7 +238,7 @@ async function consecutiveLosses(userId){
   }
   if(cached&&Number.isFinite(cached.value)&&now-cached.at<LOSS_CACHE_MS)return cached.value;
   try{
-    const trades=await broker.getTrades({userId,startTime:new Date(now-7*86400000),endTime:new Date(now)});
+    const trades=await getWorkerTradeHistory(userId);
     const deals=Array.isArray(trades?.data?.deals)?trades.data.deals:[];
     let count=0;
     for(const d of deals.sort((a,b)=>new Date(b.time||b.brokerTime||0)-new Date(a.time||a.brokerTime||0))){
@@ -281,6 +281,7 @@ const workerAccountCache=new Map();
 const workerPositionCache=new Map();
 const workerPositionInflight=new Map();
 const workerCandleCache=new Map();
+const workerTradeHistoryCache=new Map();
 const workerLossCache=new Map();
 const ACCOUNT_CACHE_MS=2500;
 const POSITION_CACHE_MS=5000;
@@ -312,6 +313,24 @@ function workerBrokerRetryDelayMs(error,fallbackMs){
   const match=message.match(/DERIV_(?:PORTFOLIO|TRADE_HISTORY)_COOLDOWN:(\d+)s/i);
   if(match)return Math.max(1000,Number(match[1])*1000);
   return Math.max(1000,Number(fallbackMs)||5000);
+}
+async function getWorkerTradeHistory(userId){
+  const key=String(userId);
+  const now=Date.now();
+  const cached=workerTradeHistoryCache.get(key);
+  if(cached?.retryAt>now)throw new Error(cached.error||"DERIV_TRADE_HISTORY_COOLDOWN");
+  if(cached?.data&&now-cached.at<30000)return cached.data;
+  try{
+    const data=await broker.getTrades({userId,startTime:new Date(now-7*86400000),endTime:new Date(now)});
+    workerTradeHistoryCache.set(key,{at:Date.now(),data,retryAt:0,error:null});
+    return data;
+  }catch(error){
+    const message=String(error?.message||"TRADE_HISTORY_UNAVAILABLE").slice(0,220);
+    const fallback=/rate.?limit|too many requests|429|profit_table/i.test(message)?15000:5000;
+    const retryAt=Date.now()+workerBrokerRetryDelayMs(error,fallback);
+    workerTradeHistoryCache.set(key,{at:Date.now(),data:null,retryAt,error:message});
+    throw error;
+  }
 }
 async function getWorkerPositions(userId){
   const key=String(userId);
@@ -497,7 +516,7 @@ async function reconcileBrokerState(userId,status,positions){
   let recentDeals=[];
   let historyAvailable=false;
   try{
-    const trades=await broker.getTrades({userId,startTime:new Date(Date.now()-24*60*60*1000),endTime:new Date()});
+    const trades=await getWorkerTradeHistory(userId);
     recentDeals=Array.isArray(trades?.data?.deals)?trades.data.deals:[];
     historyAvailable=true;
   }catch(error){
