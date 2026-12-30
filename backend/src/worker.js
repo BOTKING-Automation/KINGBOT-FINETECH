@@ -309,7 +309,7 @@ async function getWorkerAccount(userId){
 }
 function workerBrokerRetryDelayMs(error,fallbackMs){
   const message=String(error?.message||"");
-  const match=message.match(/DERIV_PORTFOLIO_COOLDOWN:(\d+)s/i);
+  const match=message.match(/DERIV_(?:PORTFOLIO|TRADE_HISTORY)_COOLDOWN:(\d+)s/i);
   if(match)return Math.max(1000,Number(match[1])*1000);
   return Math.max(1000,Number(fallbackMs)||5000);
 }
