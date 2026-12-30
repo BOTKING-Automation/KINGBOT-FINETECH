@@ -502,7 +502,7 @@ export class DerivTraderClient {
       return contracts;
     })().catch(error=>{
       const message=String(error?.message||"DERIV_PORTFOLIO_REQUEST_FAILED").slice(0,180);
-      const transient=/rate.?limit|too many requests|(?:^|\\D)429(?:\\D|$)|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
+      const transient=/rate.?limit|too many requests|429|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
       if(transient){
         const attempts=Math.min(8,Number(this.portfolioRetry?.attempts||0)+1);
         const delayMs=Math.min(PORTFOLIO_RETRY_MAX_MS,PORTFOLIO_RETRY_BASE_MS*(2**Math.min(attempts-1,3)));
