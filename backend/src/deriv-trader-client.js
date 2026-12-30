@@ -8,6 +8,9 @@ const CONTRACT_CATALOG_CACHE_MS = 60_000;
 const CONTRACT_CATALOG_RETRY_BASE_MS = 5_000;
 const CONTRACT_CATALOG_RETRY_MAX_MS = 30_000;
 const SYMBOL_SPECIFICATION_CACHE_MS = 60_000;
+const PORTFOLIO_CACHE_MS = 5_000;
+const PORTFOLIO_RETRY_BASE_MS = 10_000;
+const PORTFOLIO_RETRY_MAX_MS = 60_000;
 
 function finite(value){
   const n = Number(value);
@@ -41,6 +44,10 @@ export class DerivTraderClient {
     this.portfolioCache=null;
     this.portfolioCacheAt=0;
     this.portfolioInflight=null;
+    this.portfolioRequestCache=null;
+    this.portfolioRequestCacheAt=0;
+    this.portfolioRequestInflight=null;
+    this.portfolioRetry={attempts:0,retryAt:0,reason:""};
     this.fastPortfolioCache=null;
     this.fastPortfolioCacheAt=0;
     this.fastPortfolioInflight=null;
@@ -470,16 +477,51 @@ export class DerivTraderClient {
     return mapped;
   }
 
+  async getPortfolioContracts({force=false,timeoutMs=10000}={}){
+    const now=Date.now();
+    // Share one portfolio request across every consumer. Deriv rate limits this
+    // endpoint, so the cache and in-flight request must be common to both the
+    // enriched and lightweight position paths.
+    if(!force&&this.portfolioRequestCache&&now-this.portfolioRequestCacheAt<PORTFOLIO_CACHE_MS){
+      return this.portfolioRequestCache;
+    }
+    if(this.portfolioRequestInflight)return await this.portfolioRequestInflight;
+
+    const retry=this.portfolioRetry||{attempts:0,retryAt:0,reason:""};
+    if(retry.retryAt>now){
+      const remaining=Math.max(1,Math.ceil((retry.retryAt-now)/1000));
+      throw new Error("DERIV_PORTFOLIO_COOLDOWN:"+remaining+"s:"+retry.reason);
+    }
+
+    const request=(async()=>{
+      const response=await this.request({portfolio:1},{timeoutMs});
+      const contracts=Array.isArray(response?.portfolio?.contracts)?response.portfolio.contracts:[];
+      this.portfolioRequestCache=contracts;
+      this.portfolioRequestCacheAt=Date.now();
+      this.portfolioRetry={attempts:0,retryAt:0,reason:""};
+      return contracts;
+    })().catch(error=>{
+      const message=String(error?.message||"DERIV_PORTFOLIO_REQUEST_FAILED").slice(0,180);
+      const transient=/rate.?limit|too many requests|(?:^|\\D)429(?:\\D|$)|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
+      if(transient){
+        const attempts=Math.min(8,Number(this.portfolioRetry?.attempts||0)+1);
+        const delayMs=Math.min(PORTFOLIO_RETRY_MAX_MS,PORTFOLIO_RETRY_BASE_MS*(2**Math.min(attempts-1,3)));
+        this.portfolioRetry={attempts,retryAt:Date.now()+delayMs,reason:message};
+      }
+      throw error;
+    }).finally(()=>{
+      this.portfolioRequestInflight=null;
+    });
+    this.portfolioRequestInflight=request;
+    return await request;
+  }
+
   async getPortfolioSnapshot({force=false}={}){
     const now=Date.now();
-    // Deriv limits portfolio/profit_table calls. Cache and deduplicate
-    // concurrent callers so /account, /positions and /orders do not fan out
-    // into multiple portfolio requests for the same user.
     if(!force&&this.portfolioCache&&now-this.portfolioCacheAt<3000)return this.portfolioCache;
     if(this.portfolioInflight)return await this.portfolioInflight;
     this.portfolioInflight=(async()=>{
-      const response=await this.request({portfolio:1});
-      const contracts=Array.isArray(response?.portfolio?.contracts)?response.portfolio.contracts:[];
+      const contracts=await this.getPortfolioContracts({force,timeoutMs:10000});
       const mapped=[];
       for(const contract of contracts){
         try{mapped.push(await this.enrichContract(contract));}
@@ -500,8 +542,7 @@ export class DerivTraderClient {
     if(!force&&this.fastPortfolioCache&&now-this.fastPortfolioCacheAt<3000)return this.fastPortfolioCache;
     if(this.fastPortfolioInflight)return await this.fastPortfolioInflight;
     this.fastPortfolioInflight=(async()=>{
-      const response=await this.request({portfolio:1},{timeoutMs:6000});
-      const contracts=Array.isArray(response?.portfolio?.contracts)?response.portfolio.contracts:[];
+      const contracts=await this.getPortfolioContracts({force,timeoutMs:6000});
       const mapped=contracts.map(contract=>this.mapContract(contract));
       this.fastPortfolioCache=mapped;
       this.fastPortfolioCacheAt=Date.now();
