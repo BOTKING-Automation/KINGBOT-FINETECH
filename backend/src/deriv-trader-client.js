@@ -55,8 +55,7 @@ export class DerivTraderClient {
     this.fastPortfolioCacheAt=0;
     this.fastPortfolioInflight=null;
     this.tradesCache=new Map();
-    this.tradesRequestCache=null;
-    this.tradesRequestInflight=null;
+    this.tradesInflight=new Map();
     this.tradesRetry={attempts:0,retryAt:0,reason:""};
     this.accountBalance=null;
     this.accountBalanceAt=0;
@@ -572,22 +571,16 @@ export class DerivTraderClient {
     if(!Number.isFinite(requestedStart)||!Number.isFinite(requestedEnd)||requestedEnd<requestedStart){
       throw new Error("DERIV_TRADE_HISTORY_RANGE_INVALID");
     }
+    // Key to whole seconds because Deriv accepts epoch-second date bounds.
+    // This shares concurrent worker reads without broadening terminal history ranges.
+    const startSec=Math.floor(requestedStart/1000);
+    const endSec=Math.floor(requestedEnd/1000);
+    const cacheKey=startSec+"|"+endSec;
+    const cached=this.tradesCache.get(cacheKey);
+    if(cached&&now-cached.at<TRADE_HISTORY_CACHE_MS)return cached.value;
 
-    // Worker risk checks ask for 7-day loss history while reconciliation asks
-    // for 24-hour history. One shared 7-day superset satisfies both consumers
-    // without issuing two separate profit_table requests.
-    const rangeStart=Math.min(requestedStart,now-7*86400000);
-    const rangeEnd=Math.max(requestedEnd,now);
-    const covers=record=>Boolean(record&&record.rangeStart<=requestedStart&&record.rangeEnd+TRADE_HISTORY_CACHE_MS>=requestedEnd);
-    const cached=this.tradesRequestCache;
-    if(covers(cached)&&now-cached.at<TRADE_HISTORY_CACHE_MS)return cached.value;
-
-    const inflight=this.tradesRequestInflight;
-    if(inflight){
-      const value=await inflight.promise;
-      if(covers(inflight))return value;
-      return await this.getTrades({startTime,endTime});
-    }
+    const inflight=this.tradesInflight.get(cacheKey);
+    if(inflight)return await inflight;
 
     const retry=this.tradesRetry||{attempts:0,retryAt:0,reason:""};
     if(retry.retryAt>now){
@@ -600,8 +593,8 @@ export class DerivTraderClient {
         profit_table:1,
         limit:500,
         sort:"DESC",
-        date_from:Math.floor(rangeStart/1000),
-        date_to:Math.floor(rangeEnd/1000)
+        date_from:startSec,
+        date_to:endSec
       });
       const transactions=Array.isArray(response?.profit_table?.transactions)?response.profit_table.transactions:[];
       const deals=transactions.map(item=>{
@@ -624,12 +617,15 @@ export class DerivTraderClient {
           deals
         }
       };
-      this.tradesRequestCache={at:Date.now(),rangeStart,rangeEnd,value};
+      this.tradesCache.set(cacheKey,{at:Date.now(),value});
+      // Keep the per-client range cache bounded.
+      for(const [key,entry] of this.tradesCache){
+        if(Date.now()-entry.at>TRADE_HISTORY_CACHE_MS*4)this.tradesCache.delete(key);
+      }
       this.tradesRetry={attempts:0,retryAt:0,reason:""};
       return value;
     })();
-    const entry={rangeStart,rangeEnd,promise:request};
-    this.tradesRequestInflight=entry;
+    this.tradesInflight.set(cacheKey,request);
     try{
       return await request;
     }catch(error){
@@ -642,7 +638,7 @@ export class DerivTraderClient {
       }
       throw error;
     }finally{
-      if(this.tradesRequestInflight===entry)this.tradesRequestInflight=null;
+      if(this.tradesInflight.get(cacheKey)===request)this.tradesInflight.delete(cacheKey);
     }
   }
 
