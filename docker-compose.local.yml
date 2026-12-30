@@ -81,7 +81,7 @@ services:
     image: kingbot-fintech-api:local
     restart: unless-stopped
     init: true
-    command: ["node", "backend/src/worker-web.js"]
+    command: ["node", "src/worker-web.js"]
     env_file:
       - .env
     environment:
