@@ -87,3 +87,11 @@ test("disabled AI requirement does not falsely require the model service",()=>{
   assert.equal(readiness.ready,true);
   assert.equal(readiness.checks.aiRequired,false);
 });
+
+test("readiness blocks new execution when broker reconciliation is unknown",()=>{
+  const readiness=buildBotReadiness(readyInput({
+    brokerStatus:{configured:true,workerVerified:true,reconciliationStatus:"UNKNOWN",executionMode:"DEMO"}
+  }));
+  assert.equal(readiness.ready,false);
+  assert.ok(readiness.blockers.includes("BROKER_RECONCILIATION_NOT_CONFIRMED"));
+});

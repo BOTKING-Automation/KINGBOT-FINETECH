@@ -52,8 +52,9 @@ export function buildBotReadiness({
   if(brokerStatus?.executionMode&&upper(brokerStatus.executionMode)!==executionMode){
     blockers.push("BROKER_EXECUTION_MODE_MISMATCH");
   }
-  if(brokerStatus?.reconciliationStatus==="MISMATCH"){
-    blockers.push("BROKER_RECONCILIATION_MISMATCH");
+  const reconciliationStatus=upper(brokerStatus?.reconciliationStatus||"UNKNOWN");
+  if(reconciliationStatus!=="MATCHED"){
+    blockers.push(reconciliationStatus==="MISMATCH"?"BROKER_RECONCILIATION_MISMATCH":"BROKER_RECONCILIATION_NOT_CONFIRMED");
   }
   if(executionMode==="LIVE"){
     if(liveAuthorizationRequired&&!liveAuthorization?.authorized)blockers.push("LIVE_EXECUTION_NOT_AUTHORIZED");
