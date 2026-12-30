@@ -8,7 +8,8 @@ const CONTRACT_CATALOG_CACHE_MS = 60_000;
 const CONTRACT_CATALOG_RETRY_BASE_MS = 5_000;
 const CONTRACT_CATALOG_RETRY_MAX_MS = 30_000;
 const SYMBOL_SPECIFICATION_CACHE_MS = 60_000;
-const PORTFOLIO_CACHE_MS = 5_000;
+// Portfolio is a slower-changing account snapshot; keep live quote streaming independent.
+const PORTFOLIO_CACHE_MS = 10_000;
 const PORTFOLIO_RETRY_BASE_MS = 10_000;
 const PORTFOLIO_RETRY_MAX_MS = 60_000;
 const TRADE_HISTORY_CACHE_MS = 30_000;
