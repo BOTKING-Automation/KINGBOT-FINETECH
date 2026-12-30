@@ -16,14 +16,31 @@ const DEFAULT_ORIGINS = [
   "http://127.0.0.1:5502"
 ];
 
-export function allowedOrigins(){
-  const configured = [
-    String(process.env.FRONTEND_ORIGINS || ""),
-    String(process.env.FRONTEND_ORIGIN || "")
-  ].join(",").split(",").map(x => x.trim()).filter(Boolean);
-  // Keep the published frontends and localhost development ports available
-  // even when FRONTEND_ORIGIN is explicitly configured in production.
-  return new Set([...DEFAULT_ORIGINS, ...configured]);
+const PRODUCTION_ORIGINS = [
+  "https://botking-automation.github.io",
+  "https://kingbot-finetech.vercel.app"
+];
+
+export function allowedOrigins({
+  production = String(process.env.NODE_ENV || "").toLowerCase() === "production",
+  configuredOrigins = null
+} = {}){
+  const configured = (Array.isArray(configuredOrigins)
+    ? configuredOrigins
+    : [String(process.env.FRONTEND_ORIGINS || ""), String(process.env.FRONTEND_ORIGIN || "")])
+    .flatMap(value => String(value || "").split(","))
+    .map(value => value.trim())
+    .filter(Boolean);
+
+  // Production must never inherit localhost/dev origins from the development defaults.
+  const extras = production
+    ? configured.filter(origin => {
+        try { return new URL(origin).protocol === "https:"; }
+        catch { return false; }
+      })
+    : configured;
+
+  return new Set([...(production ? PRODUCTION_ORIGINS : DEFAULT_ORIGINS), ...extras]);
 }
 
 export function corsOptions(){

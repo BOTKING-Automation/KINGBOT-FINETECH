@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { requireUser } from "./subscriptions.js";
+import { requireUser, requireRecentAuth } from "./subscriptions.js";
 import { mt5BridgeRegistry, TOKEN_TTL_DAYS } from "./mt5-bridge.js";
 
 export function createMt5BridgeRouter({pool,broker}={}){
   const router=Router();
   router.post("/token",async(req,res)=>{
-    const user=await requireUser(pool,req,res);if(!user)return;
+    const user=await requireRecentAuth(pool,req,res);if(!user)return;
     try{
       const requestedMode=String(req.body?.executionMode||"DEMO").toUpperCase();
       if(!["DEMO","LIVE"].includes(requestedMode))return res.status(400).json({ok:false,error:"INVALID_EXECUTION_MODE"});
@@ -29,7 +29,7 @@ export function createMt5BridgeRouter({pool,broker}={}){
   });
 
   router.post("/switch",async(req,res)=>{
-    const user=await requireUser(pool,req,res);if(!user)return;
+    const user=await requireRecentAuth(pool,req,res);if(!user)return;
     try{
       const requestedMode=String(req.body?.executionMode||"DEMO").toUpperCase();
       if(!["DEMO","LIVE"].includes(requestedMode))return res.status(400).json({ok:false,error:"INVALID_EXECUTION_MODE"});
@@ -65,7 +65,7 @@ export function createMt5BridgeRouter({pool,broker}={}){
     catch(error){res.status(503).json({ok:false,error:"MT5_BRIDGE_STATUS_UNAVAILABLE",reason:error?.message||"MT5_BRIDGE_STATUS_UNAVAILABLE"});}
   });
   router.post("/revoke",async(req,res)=>{
-    const user=await requireUser(pool,req,res);if(!user)return;
+    const user=await requireRecentAuth(pool,req,res);if(!user)return;
     try{
       const result=await mt5BridgeRegistry.revokeToken({userId:user.id,tokenId:req.body?.tokenId});
       await broker.disconnect(user.id).catch(()=>{});
