@@ -230,10 +230,15 @@ async function getMultiTimeframeContext(userId,symbol,botId,executionTimeframe){
 }
 
 async function consecutiveLosses(userId){
-  const cached=workerLossCache.get(String(userId));
-  if(cached && Date.now()-cached.at<LOSS_CACHE_MS)return cached.value;
+  const key=String(userId);
+  const now=Date.now();
+  const cached=workerLossCache.get(key);
+  if(cached?.retryAt>now){
+    throw new Error("TRADE_HISTORY_UNAVAILABLE_FOR_RISK:"+(cached.error||"DERIV_TRADE_HISTORY_COOLDOWN"));
+  }
+  if(cached&&Number.isFinite(cached.value)&&now-cached.at<LOSS_CACHE_MS)return cached.value;
   try{
-    const trades=await broker.getTrades({userId,startTime:new Date(Date.now()-7*86400000),endTime:new Date()});
+    const trades=await broker.getTrades({userId,startTime:new Date(now-7*86400000),endTime:new Date(now)});
     const deals=Array.isArray(trades?.data?.deals)?trades.data.deals:[];
     let count=0;
     for(const d of deals.sort((a,b)=>new Date(b.time||b.brokerTime||0)-new Date(a.time||a.brokerTime||0))){
@@ -241,11 +246,16 @@ async function consecutiveLosses(userId){
       if(!Number.isFinite(profit)||profit===0)continue;
       if(profit<0)count++; else break;
     }
-    workerLossCache.set(String(userId),{at:Date.now(),value:count});
+    workerLossCache.set(key,{at:Date.now(),value:count,retryAt:0,error:null});
     return count;
-  }catch{
-    if(cached)return cached.value;
-    return 0;
+  }catch(error){
+    const message=String(error?.message||"TRADE_HISTORY_UNAVAILABLE").slice(0,220);
+    const fallback=/rate.?limit|too many requests|429|profit_table/i.test(message)?15000:5000;
+    const retryAt=Date.now()+workerBrokerRetryDelayMs(error,fallback);
+    workerLossCache.set(key,{at:Date.now(),value:null,retryAt,error:message});
+    // An unknown loss streak is not a zero-loss streak. Abort this evaluation
+    // before risk authorization rather than silently weakening the loss gate.
+    throw new Error("TRADE_HISTORY_UNAVAILABLE_FOR_RISK:"+message);
   }
 }
 
@@ -269,6 +279,7 @@ async function entitled(userId,botId){
 const ladderVelocityBuffers=new Map();
 const workerAccountCache=new Map();
 const workerPositionCache=new Map();
+const workerPositionInflight=new Map();
 const workerCandleCache=new Map();
 const workerLossCache=new Map();
 const ACCOUNT_CACHE_MS=2500;
@@ -296,13 +307,40 @@ async function getWorkerAccount(userId){
   workerAccountCache.set(key,{at:Date.now(),data});
   return data;
 }
+function workerBrokerRetryDelayMs(error,fallbackMs){
+  const message=String(error?.message||"");
+  const match=message.match(/DERIV_PORTFOLIO_COOLDOWN:(\d+)s/i);
+  if(match)return Math.max(1000,Number(match[1])*1000);
+  return Math.max(1000,Number(fallbackMs)||5000);
+}
 async function getWorkerPositions(userId){
   const key=String(userId);
+  const now=Date.now();
   const cached=workerPositionCache.get(key);
-  if(cached && Date.now()-cached.at<POSITION_CACHE_MS)return cached.data;
-  const data=(await broker.getPositions(userId)).data||[];
-  workerPositionCache.set(key,{at:Date.now(),data});
-  return data;
+  if(cached?.retryAt>now)throw new Error(cached.error||"BROKER_POSITIONS_TEMPORARILY_UNAVAILABLE");
+  if(cached?.data&&now-cached.at<POSITION_CACHE_MS)return cached.data;
+  const inflight=workerPositionInflight.get(key);
+  if(inflight)return await inflight;
+
+  const request=(async()=>{
+    try{
+      const data=(await broker.getPositions(userId)).data||[];
+      workerPositionCache.set(key,{at:Date.now(),data,retryAt:0,error:null});
+      return data;
+    }catch(error){
+      const message=String(error?.message||"BROKER_POSITIONS_UNAVAILABLE").slice(0,220);
+      const fallback=/rate.?limit|too many requests|429/i.test(message)?10000:5000;
+      const retryAt=Date.now()+workerBrokerRetryDelayMs(error,fallback);
+      workerPositionCache.set(key,{at:Date.now(),data:null,retryAt,error:message});
+      throw error;
+    }
+  })();
+  workerPositionInflight.set(key,request);
+  try{
+    return await request;
+  }finally{
+    if(workerPositionInflight.get(key)===request)workerPositionInflight.delete(key);
+  }
 }
 
 async function enqueueSettledMlFeedback() {
@@ -499,8 +537,9 @@ async function reconcileBrokerState(userId,status,positions){
   const mismatch=unresolved.length;
   const unknownCount=unverified.length;
   const data={
-    checked:true,
-    status:mismatch>0?"MISMATCH":unknownCount>0?"UNKNOWN":"MATCHED",
+    checked:historyAvailable,
+    status:!historyAvailable?"UNKNOWN":mismatch>0?"MISMATCH":unknownCount>0?"UNKNOWN":"MATCHED",
+    historyAvailable,
     brokerPositions:positions.length,
     journalOpen,
     knownPositionMatches:knownMatches,
