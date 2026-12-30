@@ -56,6 +56,7 @@ export class DerivTraderClient {
     this.fastPortfolioInflight=null;
     this.tradesCache=new Map();
     this.tradesInflight=new Map();
+    this.tradesActiveInflight=null;
     this.tradesRetry={attempts:0,retryAt:0,reason:""};
     this.accountBalance=null;
     this.accountBalanceAt=0;
@@ -581,6 +582,10 @@ export class DerivTraderClient {
 
     const inflight=this.tradesInflight.get(cacheKey);
     if(inflight)return await inflight;
+    if(this.tradesActiveInflight){
+      await this.tradesActiveInflight.promise;
+      return await this.getTrades({startTime,endTime});
+    }
 
     const retry=this.tradesRetry||{attempts:0,retryAt:0,reason:""};
     if(retry.retryAt>now){
@@ -596,7 +601,10 @@ export class DerivTraderClient {
         date_from:startSec,
         date_to:endSec
       });
-      const transactions=Array.isArray(response?.profit_table?.transactions)?response.profit_table.transactions:[];
+      if(!Array.isArray(response?.profit_table?.transactions)){
+        throw new Error("DERIV_TRADE_HISTORY_RESPONSE_INVALID");
+      }
+      const transactions=response.profit_table.transactions;
       const deals=transactions.map(item=>{
         const buy=finite(item?.buy_price);
         const payout=finite(item?.payout);
@@ -625,12 +633,14 @@ export class DerivTraderClient {
       this.tradesRetry={attempts:0,retryAt:0,reason:""};
       return value;
     })();
+    const entry={key:cacheKey,promise:request};
     this.tradesInflight.set(cacheKey,request);
+    this.tradesActiveInflight=entry;
     try{
       return await request;
     }catch(error){
       const message=String(error?.message||"DERIV_TRADE_HISTORY_REQUEST_FAILED").slice(0,180);
-      const transient=/rate.?limit|too many requests|429|profit_table|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
+      const transient=/rate.?limit|too many requests|429|profit_table|DERIV_TRADE_HISTORY_RESPONSE_INVALID|DERIV_REQUEST_TIMEOUT|DERIV_WEBSOCKET_CLOSED|DERIV_NOT_CONNECTED|ECONNRESET|EPIPE|socket hang up/i.test(message);
       if(transient){
         const attempts=Math.min(8,Number(this.tradesRetry?.attempts||0)+1);
         const delayMs=Math.min(TRADE_HISTORY_RETRY_MAX_MS,TRADE_HISTORY_RETRY_BASE_MS*(2**Math.min(attempts-1,3)));
@@ -639,6 +649,7 @@ export class DerivTraderClient {
       throw error;
     }finally{
       if(this.tradesInflight.get(cacheKey)===request)this.tradesInflight.delete(cacheKey);
+      if(this.tradesActiveInflight===entry)this.tradesActiveInflight=null;
     }
   }
 
