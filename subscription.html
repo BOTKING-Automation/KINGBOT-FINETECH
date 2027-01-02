@@ -813,6 +813,7 @@
     @media(prefers-reduced-motion:reduce){#plans .plan-card::before,#plans .plan-price{animation:none!important}}
   </style>
   <link rel="stylesheet" href="system/subscription-luxe.css?v=1">
+<link rel="stylesheet" href="system/kingbot-2027-professional.css?v=1">
 </head>
 
 <body class="kb-subscription-page">
@@ -972,8 +973,8 @@
                   </div>
                   <label for="basicBotId">Choose your Basic bot</label>
                   <select id="basicBotId">
-                    <option value="strategic">KINGBOT STRATEGIC</option>
-                    <option value="breakout">KINGBOT BREAKOUT</option>
+                    <option value="strategic">KINGBOT MERIDIAN AI</option>
+                    <option value="breakout">KINGBOT IMPULSE AI</option>
                   </select>
                   <div class="bot-choice-note">Your Basic subscription unlocks only the one engine selected here for the active monthly period.</div>
                 </div>
@@ -1134,11 +1135,11 @@
     };
 
     const HOME_PLANS={
-      strategic:{name:"STRATEGIC",price:350,tier:"SIGNATURE",icon:"✦",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
-      flipper:{name:"FLIPPER",price:550,tier:"ELITE",icon:"✧",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
-      breakout:{name:"BREAKOUT",price:700,tier:"PREMIUM",icon:"◈",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
-      "smc-pro":{name:"SMC PRO",price:850,tier:"PROPRIETARY",icon:"♛",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
-      "ladder-flip":{name:"LADDER FLIP V8",price:1100,tier:"BLACK LABEL",icon:"⌘",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]}
+      strategic:{name:"MERIDIAN AI",price:350,tier:"SIGNATURE",icon:"✦",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
+      flipper:{name:"VECTOR AI",price:550,tier:"ELITE",icon:"✧",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
+      breakout:{name:"IMPULSE AI",price:700,tier:"PREMIUM",icon:"◈",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
+      "smc-pro":{name:"STRUCTURE AI",price:850,tier:"PROPRIETARY",icon:"♛",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]},
+      "ladder-flip":{name:"ASCEND AI",price:1100,tier:"BLACK LABEL",icon:"⌘",features:["One dedicated engine licence","KINGBOT platform access","Account-level risk controls","Subscription access oversight"]}
     };
     let billingMonths=new URLSearchParams(location.search).get("months")==="3"?3:1;
     let plans=[];
