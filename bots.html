@@ -258,7 +258,7 @@ function renderBots(){
  $("botGrid").innerHTML=bots.map((b,i)=>{
   const entitled=Boolean(b.entitled);
   const state=entitled?"SUBSCRIBED":"NOT INCLUDED";
-  return '<button type="button" class="bot '+(classMap[b.id]||"")+' '+(selected?.id===b.id?"active":"")+'" data-id="'+esc(b.id)+'" '+(entitled?"":"aria-disabled=\"true\"")+'><div class="bot-media"><img src="'+(imageMap[b.id]||"assets/images/hero-bot.png")+'" alt="'+esc(b.name)+'" loading="lazy" onerror="this.style.display=\'none\'"></div><div class="bot-body"><span class="bot-chip"><span class="dot"></span>SYSTEM '+String(i+1).padStart(2,"0")+' // '+state+'</span><strong>'+esc(engineBrandName(b.id,b.name))+'</strong><small>'+esc(roleMap[b.id]||b.mode)+(entitled?"":" · OPEN SUBSCRIPTION TO UNLOCK")+'</small></div></button>';
+  return '<button type="button" class="bot '+(classMap[b.id]||"")+' '+(selected?.id===b.id?"active":"")+'" data-id="'+esc(b.id)+'" '+(entitled?"":"aria-disabled=\"true\"")+'><div class="bot-media"><img src="'+(imageMap[b.id]||"assets/images/hero-bot.png")+'" alt="'+esc(engineBrandName(b.id,b.name))+'" loading="lazy" onerror="this.style.display=\'none\'"></div><div class="bot-body"><span class="bot-chip"><span class="dot"></span>SYSTEM '+String(i+1).padStart(2,"0")+' // '+state+'</span><strong>'+esc(engineBrandName(b.id,b.name))+'</strong><small>'+esc(roleMap[b.id]||b.mode)+(entitled?"":" · OPEN SUBSCRIPTION TO UNLOCK")+'</small></div></button>';
 }).join("");
 
  document.querySelectorAll(".bot").forEach(x=>x.addEventListener("click",()=>{
