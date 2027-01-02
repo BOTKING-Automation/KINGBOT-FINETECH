@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="system/workspace-refresh.css?v=1">
   <link rel="stylesheet" href="system/command-center-professional.css?v=cortex-v2">
   <link rel="stylesheet" href="system/aurora-premium.css?v=aurora-v3">
+<link rel="stylesheet" href="system/kingbot-2027-professional.css?v=1">
 </head>
 <body class="kb-command-page">
   <div data-kingbot-navigation></div>
@@ -275,7 +276,14 @@
       el.classList.remove("good","warn","bad","neutral");
       if(tone)el.classList.add(tone);
     };
-    const normalizeName = function(value){ return String(value||"").replace(/^KINGBOT\s*/i,"").trim(); };
+    const engineBrandNames = {"strategic":"MERIDIAN AI","flipper":"VECTOR AI","breakout":"IMPULSE AI","smc-pro":"STRUCTURE AI","ladder-flip":"ASCEND AI"};
+    const normalizeName = function(value, id){
+      const key=String(id||"").trim().toLowerCase();
+      if(engineBrandNames[key]) return engineBrandNames[key];
+      const raw=String(value||"").replace(/^KINGBOT\s*/i,"").trim();
+      const aliases={"strategic":"MERIDIAN AI","flipper":"VECTOR AI","breakout":"IMPULSE AI","smc pro":"STRUCTURE AI","ladder flip v8":"ASCEND AI"};
+      return aliases[raw.toLowerCase()]||raw||"KINGBOT ENGINE";
+    };
 
     function renderMarket(quotes){
       const host=$("marketWatch");
@@ -320,7 +328,7 @@
           const selected=selection&&selection.botId===bot.botId;
           return '<div class="engine-card'+(selected?" selected":"")+'">'+
             '<span class="engine-mark">'+esc((bot.name||bot.botId||"KB").replace(/[^A-Z0-9]/gi,"").slice(0,2).toUpperCase())+'</span>'+
-            '<div class="engine-main"><b>'+esc(normalizeName(bot.name||bot.botId||"KINGBOT ENGINE"))+'</b><small>'+esc(symbol)+' · '+esc(timeframe)+'</small>'+
+            '<div class="engine-main"><b>'+esc(normalizeName(bot.name||bot.botId||"KINGBOT ENGINE",bot.botId))+'</b><small>'+esc(symbol)+' · '+esc(timeframe)+'</small>'+
             (selected?'<em>ACCOUNT SELECTION</em>':'')+'</div>'+
             '<span class="engine-status '+(active?"good":state==="ERROR"?"bad":"warn")+'">'+esc(state)+'</span>'+
           '</div>';
@@ -328,7 +336,7 @@
         setText("runtimeCount",items.length+" ENGINES");
       }
       const chosen=selection||null;
-      setText("selectedEngine",chosen?normalizeName(chosen.name||chosen.botId):"NO ENGINE SELECTED");
+      setText("selectedEngine",chosen?normalizeName(chosen.name||chosen.botId,chosen.botId):"NO ENGINE SELECTED");
       setText("selectedMarket",chosen?String(chosen.symbol||"MARKET NOT SET")+" / "+String(chosen.timeframe||"—"):"—");
     }
 
