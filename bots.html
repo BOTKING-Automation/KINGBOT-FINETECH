@@ -252,7 +252,7 @@ function engineBrandName(id,fallback){
  return aliases[raw.toLowerCase()]||raw||"KINGBOT ENGINE";
 }
 function renderBots(){
- const imageMap={"strategic":"assets/images/bots/strategic.png","flipper":"assets/images/bots/flipper.png","breakout":"assets/images/bots/breakout.png","smc-pro":"assets/images/bots/smc-pro.png","ladder-flip":"assets/images/bots/ladder-flip.png"};
+ const imageMap={"strategic":"assets/images/bots/meridian-ai.svg","flipper":"assets/images/bots/vector-ai.svg","breakout":"assets/images/bots/impulse-ai.svg","smc-pro":"assets/images/bots/structure-ai.svg","ladder-flip":"assets/images/bots/ascend-ai.svg"};
  const roleMap={"strategic":"MULTI-TIMEFRAME QUANT RESEARCH","flipper":"ADAPTIVE TREND & MOMENTUM","breakout":"VOLATILITY & BREAKOUT","smc-pro":"MARKET STRUCTURE & LIQUIDITY","ladder-flip":"SYSTEMATIC POSITION ENGINE"};
  const classMap={"strategic":"bot-strategic","flipper":"bot-flipper","breakout":"bot-breakout","smc-pro":"bot-smc","ladder-flip":"bot-ladder"};
  $("botGrid").innerHTML=bots.map((b,i)=>{
@@ -381,7 +381,7 @@ async function selectBot(id){
  changeBotMode=false;
  $("botGrid").classList.remove("change-mode");
  renderBots();
- const imageMap={"strategic":"assets/images/bots/strategic.png","flipper":"assets/images/bots/flipper.png","breakout":"assets/images/bots/breakout.png","smc-pro":"assets/images/bots/smc-pro.png","ladder-flip":"assets/images/bots/ladder-flip.png"};
+ const imageMap={"strategic":"assets/images/bots/meridian-ai.svg","flipper":"assets/images/bots/vector-ai.svg","breakout":"assets/images/bots/impulse-ai.svg","smc-pro":"assets/images/bots/structure-ai.svg","ladder-flip":"assets/images/bots/ascend-ai.svg"};
  const roleMap={"strategic":"MULTI-TIMEFRAME QUANT RESEARCH","flipper":"ADAPTIVE TREND & MOMENTUM","breakout":"VOLATILITY & BREAKOUT","smc-pro":"MARKET STRUCTURE & LIQUIDITY","ladder-flip":"SYSTEMATIC POSITION ENGINE"};
  $("detailImage").src=imageMap[selected.id]||"assets/images/hero-bot.png";$("detailImage").alt=engineBrandName(selected.id,selected.name);$("detailCode").textContent="BOT ENGINE // "+(selected.entitled?"ENTITLED":"LOCKED");$("detailRole").textContent=roleMap[selected.id]||selected.mode;$("botTitle").textContent=engineBrandName(selected.id,selected.name);$("botDesc").textContent=selected.strategies.join(" · ");
  try{
