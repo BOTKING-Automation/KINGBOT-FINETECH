@@ -247,7 +247,7 @@ const ENGINE_BRAND_NAMES={"strategic":"MERIDIAN AI","flipper":"VECTOR AI","break
 function engineBrandName(id,fallback){
  const key=String(id||"").trim().toLowerCase();
  if(ENGINE_BRAND_NAMES[key])return ENGINE_BRAND_NAMES[key];
- const raw=String(fallback||"").replace(/^KINGBOT\\s*/i,"").trim();
+ const raw=String(fallback||"").replace(/^KINGBOT\s*/i,"").trim();
  const aliases={"strategic":"MERIDIAN AI","flipper":"VECTOR AI","breakout":"IMPULSE AI","smc pro":"STRUCTURE AI","ladder flip v8":"ASCEND AI"};
  return aliases[raw.toLowerCase()]||raw||"KINGBOT ENGINE";
 }
