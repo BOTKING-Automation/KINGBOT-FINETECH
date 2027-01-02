@@ -433,3 +433,84 @@ body:has(#planId) textarea{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Full product suite — KINGBOT EXECUTION and KINGBOT EDGE */
+.kb-public-landing .kb-product-suite{
+  margin:42px 0 0;padding:32px;border:1px solid rgba(147,190,222,.16);
+  border-radius:22px;background:linear-gradient(145deg,rgba(12,25,41,.92),rgba(7,15,27,.96));
+  box-shadow:0 18px 48px rgba(0,0,0,.16)
+}
+.kb-public-landing .kb-product-suite-heading{
+  display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px
+}
+.kb-public-landing .kb-product-suite-heading h3{
+  margin:8px 0 0;color:#edf6ff;font:700 clamp(23px,3vw,34px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.045em
+}
+.kb-public-landing .kb-product-suite-heading>p{
+  max-width:430px;margin:0;color:#94a9c0;font-size:13px;line-height:1.75
+}
+.kb-public-landing .kb-suite-family{padding-top:23px;border-top:1px solid rgba(147,190,222,.14)}
+.kb-public-landing .kb-suite-family-edge{margin-top:28px}
+.kb-public-landing .kb-suite-family-heading{
+  display:grid;grid-template-columns:190px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:17px
+}
+.kb-public-landing .kb-suite-family-heading>span{
+  padding-top:5px;color:#79dce8;font:700 10px/1.5 "IBM Plex Mono",monospace;letter-spacing:.12em
+}
+.kb-public-landing .kb-suite-family-heading h4{
+  margin:0 0 5px;color:#eaf4ff;font:700 19px/1.25 "Space Grotesk",sans-serif
+}
+.kb-public-landing .kb-suite-family-heading p{
+  max-width:680px;margin:0;color:#91a5bd;font-size:12px;line-height:1.7
+}
+.kb-public-landing .kb-suite-grid{display:grid;gap:12px}
+.kb-public-landing .kb-suite-grid-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kb-public-landing .kb-suite-grid-two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:780px}
+.kb-public-landing .kb-suite-card{
+  min-width:0;padding:20px;border:1px solid rgba(147,190,222,.15);border-radius:15px;
+  background:linear-gradient(155deg,rgba(19,37,59,.92),rgba(9,19,33,.98));
+  display:flex;flex-direction:column;min-height:220px
+}
+.kb-public-landing .kb-suite-card-featured{
+  border-color:rgba(117,231,245,.42);box-shadow:inset 0 0 0 1px rgba(117,231,245,.06),0 12px 28px rgba(0,0,0,.15)
+}
+.kb-public-landing .kb-suite-code{
+  color:#87dfe9;font:600 9px "IBM Plex Mono",monospace;letter-spacing:.13em
+}
+.kb-public-landing .kb-suite-card h5{
+  margin:20px 0 7px;color:#f0f7ff;font:700 16px/1.25 "Space Grotesk",sans-serif;letter-spacing:-.025em
+}
+.kb-public-landing .kb-suite-card p{
+  min-height:38px;margin:0;color:#9dafc4;font-size:11px;line-height:1.6
+}
+.kb-public-landing .kb-suite-price{
+  display:flex;align-items:baseline;gap:8px;margin:18px 0 15px
+}
+.kb-public-landing .kb-suite-price strong{
+  color:#fff;font:700 29px "Space Grotesk",sans-serif;letter-spacing:-.06em
+}
+.kb-public-landing .kb-suite-price small{color:#89a0b9;font-size:10px}
+.kb-public-landing .kb-suite-card>a{
+  display:flex;justify-content:space-between;gap:10px;margin-top:auto;padding-top:14px;
+  border-top:1px solid rgba(147,190,222,.13);color:#8be5ed;
+  font:700 9px "IBM Plex Mono",monospace;letter-spacing:.08em;text-decoration:none
+}
+.kb-public-landing .kb-suite-card>a:hover{color:#fff}
+.kb-public-landing .kb-suite-footnote,
+.kb-public-landing .kb-suite-disclaimer{
+  margin:12px 0 0;color:#8298b2;font-size:10px;line-height:1.7
+}
+.kb-public-landing .kb-suite-disclaimer{margin-top:22px}
+@media(max-width:900px){
+  .kb-public-landing .kb-product-suite{padding:24px}
+  .kb-public-landing .kb-suite-family-heading{grid-template-columns:150px minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .kb-public-landing .kb-product-suite{padding:19px;margin-top:30px}
+  .kb-public-landing .kb-product-suite-heading{display:block}
+  .kb-public-landing .kb-product-suite-heading>p{margin-top:12px}
+  .kb-public-landing .kb-suite-family-heading{grid-template-columns:1fr;gap:5px}
+  .kb-public-landing .kb-suite-grid-three,
+  .kb-public-landing .kb-suite-grid-two{grid-template-columns:1fr;max-width:none}
+  .kb-public-landing .kb-suite-card{min-height:0;padding:18px}
+}
